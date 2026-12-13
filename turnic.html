@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turni domeniche e festivi – MPM Market Balduina</title>
+<meta name="claude:search" content="Pianificatore dei turni di domenica e festivi italiani per cassieri e banchisti. Si inseriscono i nomi e le persone richieste per turno, e la pagina distribuisce mattine e pomeriggi in modo equilibrato, con riepilogo per persona.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&family=JetBrains+Mono:wght@500;700&family=Oswald:wght@600;700&family=Playfair+Display:ital,wght@1,700;1,800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f6f7;--card:#fff;--ink:#182b36;--mute:#5b6d77;--line:#d3dde1;--red:#c22f3d;--acc:#176b73;--warn:#b26a00;--warn-bg:#fff5e5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101a20;--card:#19262e;--ink:#e8f0f2;--mute:#9db0b9;--line:#31434d;--red:#ff7b86;--acc:#6cc5cc;--warn:#ffbe55;--warn-bg:#332610}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101a20;--card:#19262e;--ink:#e8f0f2;--mute:#9db0b9;--line:#31434d;--red:#ff7b86;--acc:#6cc5cc;--warn:#ffbe55;--warn-bg:#332610}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:0 16px 48px}
+#login{margin-top:20px}
+h1,h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;line-height:1.1}
+h1{font-size:2rem;margin:0 0 14px}h2{font-size:1.45rem;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+h3{margin:0 0 8px;font-size:1.05rem}
+input,button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0;max-width:100%}
+button{cursor:pointer;color:var(--acc);font-weight:600}
+:focus-visible{outline:3px solid var(--acc)}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:center;justify-content:space-between}
+.row input[type=text],.row input:not([type]){flex:1}
+input[type=number]{width:72px}
+small,.mute{color:var(--mute)}
+.miss{color:var(--red);font-weight:600}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.mgrid>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.86rem;overflow-wrap:anywhere;break-inside:avoid;display:flex;flex-direction:column}
+.cell.on{border-color:color-mix(in srgb,var(--line) 75%,var(--ink))}
+.n{font-size:1rem;color:var(--mute);display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:4px}
+.on .n{color:var(--red);font-weight:700;font-size:1.3rem}
+.cell em,.cell strong{display:block}.cell em{color:var(--red)}
+.shift-blk{padding:4px 0;border-top:1px dashed var(--line)}
+.shift-blk:first-of-type{border-top:0}
+.role-tag{font-weight:600;color:var(--mute)}
+.note{margin-top:auto;padding-top:6px;border-top:1px solid var(--line);color:var(--mute);font-size:.82rem}
+.var-abs{margin-top:4px;padding:4px 6px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:.8rem;font-weight:600}
+.var-none{color:var(--mute);font-style:italic}
+.pen{height:22px;border-bottom:1px solid var(--mute)}
+#cal{overflow-x:auto}
+@page{size:A4 landscape;margin:8mm}
+@media print{:root,:root[data-theme="dark"]{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#999;--red:#c00;--warn-bg:#fff}main{max-width:none;padding:0}main>:not(#cal){display:none}#cal{overflow:visible}.month{break-inside:avoid;page-break-inside:avoid}.month:nth-of-type(2n){break-after:page;page-break-after:always}.month:last-child{break-after:auto;page-break-after:auto}.month h3{margin:0 0 4px}.month+.month{margin-top:12px}.month:nth-of-type(2n+1){margin-top:0}.mgrid{grid-template-columns:repeat(7,minmax(0,1fr))}.mgrid>div{font-size:.78rem;line-height:1.3}.note{margin-top:4px}.pen{height:20px}.edit{display:none!important}}
+.viewer .adm,.viewer #sum,.viewer #print{display:none!important}.cell em{font-weight:700;font-style:normal}.edit{margin-top:8px;align-self:flex-start}
+dialog{color:var(--ink);max-width:92vw;border:1px solid var(--line);border-radius:12px;background:var(--card)}dialog::backdrop{background:rgba(10,18,24,.48);backdrop-filter:blur(2px)}[hidden]{display:none!important}
+@media print{.edit,.bar,dialog{display:none!important}main>#app{display:block!important}#app>:not(#cal){display:none!important}}
+.old,.new{color:var(--red)}.old{display:block}.new{font-weight:700}.blu{color:#1565c0}@media(prefers-color-scheme:dark){.blu{color:#82b7ff}}@media print{.blu{color:#1565c0}}
+
+/* Sidebar menu */
+#menu{margin:0;height:100%;max-height:100%;width:min(370px,90vw);overflow:auto;border-radius:0 14px 14px 0;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 28px;border-left:0}
+.menu-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.menu-sec{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.acc-sec{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.acc-sec>summary{cursor:pointer;font-weight:700;font-size:1.02rem;padding:4px 0;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.acc-sec>summary::-webkit-details-marker{display:none}
+.acc-sec>summary::after{content:'▸';font-size:.95rem;color:var(--mute);transition:transform .15s}
+.acc-sec[open]>summary::after{transform:rotate(90deg)}
+.acc-body{margin-top:10px}
+
+.io{color:#1565c0!important;font-size:1.25em;font-weight:700;text-transform:uppercase}
+@media(prefers-color-scheme:dark){.io{color:#82b7ff!important}}@media print{.io{color:#1565c0!important}}
+.viewer #app{display:flex;flex-direction:column}.viewer #filt{display:none}
+.month summary,#amonths summary{cursor:pointer;font-weight:700;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:6px;margin:4px 0}
+.person{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-bottom:6px;padding:9px 10px}
+.badge{font-size:.75rem;padding:2px 7px;border-radius:999px;font-weight:600;white-space:nowrap}
+.badge-abs{background:var(--warn-bg);color:var(--warn)}
+.badge-ok{background:color-mix(in srgb,var(--line) 45%,transparent);color:var(--mute);font-weight:400}
+#adlg{width:min(440px,94vw);max-height:90vh}
+#ndlg{width:min(540px,94vw);max-height:88vh;overflow:auto;padding:16px}
+#udlg{width:min(480px,94vw);max-height:88vh;overflow:auto;padding:16px;border:2px solid var(--red)}
+details.box{margin-bottom:10px}summary{cursor:pointer;font-weight:700;padding:4px 0}
+.chiuso{background:var(--red);color:var(--card);font-weight:700;padding:3px 6px;border-radius:4px;margin:4px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
+
+/* Sticky top header: row 1 = logo left + Ciao/clock right; row 2 = action menu buttons */
+.sticky-head{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 16px;margin:0 -16px 14px;display:flex;flex-direction:column;gap:10px}
+.head-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.head-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.user-pill{display:flex;flex-direction:column;align-items:flex-end;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 11px;line-height:1.15;flex-shrink:0}
+.greet-name{font-weight:700;font-size:1rem;color:var(--ink)}
+.digital-clock{font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;color:var(--acc);letter-spacing:.04em;margin-top:2px}
+.brand-banner{display:inline-flex;align-items:center;gap:7px;background:#f3eedc;color:#2b231d;border:1px solid #dfd6bc;border-radius:8px;padding:6px 12px;letter-spacing:.02em;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.04);max-width:100%}
+.brand-mpm{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:800;font-size:1.35rem;letter-spacing:-.02em}
+.brand-dot{font-size:1rem;opacity:.85}
+.brand-sub{font-family:'Oswald','Barlow Condensed',sans-serif;font-weight:600;font-size:1.18rem;letter-spacing:.03em;text-transform:uppercase}
+
+/* App-style notification badge */
+.nav-btn{display:inline-flex;align-items:center;gap:7px;position:relative}
+.app-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;font-size:.75rem;font-weight:700;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.menu-nav-item{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;text-align:left;font-size:1rem}
+.urgent-box{border:1px solid var(--red);background:color-mix(in srgb,var(--red) 6%,var(--card));border-radius:10px;padding:12px;margin-bottom:10px}
+.date-req-box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px}
+.date-req-input{width:100%;font-family:'JetBrains Mono',monospace;font-size:.95rem;letter-spacing:.03em;margin-top:6px}
+.feas-ok{color:#1b7a3d;font-weight:700}
+.feas-warn{color:var(--red);font-weight:700}
+.pw-wrap{position:relative;display:flex;align-items:center;width:100%}
+.pw-wrap input{width:100%;padding-right:42px}
+.pw-eye{position:absolute;right:6px;background:transparent;border:0;padding:4px 6px;font-size:1rem;line-height:1;color:var(--mute)}
+.pw-eye:hover{color:var(--ink)}
+.req-counter-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));color:var(--ink);font-size:.8rem;font-weight:600;margin-top:6px}
+.prio-tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.75rem;font-weight:700;background:color-mix(in srgb,var(--acc) 16%,var(--card));color:var(--acc);margin-left:4px}
+@media(prefers-color-scheme:dark){.feas-ok{color:#5ee28b}}
+
+.filt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:12px}
+.filt-bar label{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:var(--mute)}
+@media(max-width:440px){
+ .brand-mpm{font-size:1.15rem}
+ .brand-sub{font-size:1rem}
+ .brand-banner{padding:5px 9px;gap:5px}
+ .greet-name{font-size:.92rem}
+}
+.mgrid>div.sab{background:#f0e8fc;border:2px solid #7c4dbe;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mgrid>.sab .n,.mgrid>.sab em{color:#6b3fb0}
+@media(prefers-color-scheme:dark){.mgrid>div.sab{background:#2a2140;border-color:#a98ae0}.mgrid>.sab .n,.mgrid>.sab em{color:#c9b0f5}}
+</style>
+</head>
+<body>
+<main>
+<section id="login" class="box">
+ <div class="brand-banner" style="margin-bottom:12px" aria-label="MPM Market"><span class="brand-mpm">MPM</span><span class="brand-dot">•</span><span class="brand-sub">MARKET</span></div>
+ <h1>Turni – Accedi</h1>
+ <form id="login-form" autocomplete="on">
+  <p><input id="user" name="username" type="text" placeholder="Nome utente" autocomplete="username" autocapitalize="none" required></p>
+  <p class="pw-wrap"><input id="pw" name="password" type="password" placeholder="Password" autocomplete="current-password" required><button id="pw-toggle" type="button" class="pw-eye" aria-label="Mostra o nascondi password" title="Mostra/nascondi password">👁</button></p>
+  <button id="go" type="submit">Entra</button>
+ </form>
+ <p id="err" class="miss"></p>
+</section>
+
+<div id="app" hidden>
+<header class="sticky-head bar">
+ <div class="head-top">
+  <div class="brand-banner" aria-label="MPM Market Balduina"><span class="brand-mpm">MPM</span><span class="brand-dot">•</span><span class="brand-sub">MARKET BALDUINA</span></div>
+  <div class="user-pill">
+   <span id="greet" class="greet-name">Ciao!</span>
+   <span id="clock" class="digital-clock">--:--:--</span>
+  </div>
+ </div>
+ <nav class="head-actions" aria-label="Azioni principali">
+  <button id="burger" type="button" class="nav-btn">☰ Menu <span id="top-nbadge" class="app-badge" hidden>0</span></button>
+  <button id="mine" type="button" hidden>Mostra tutti i giorni</button>
+  <button id="view-emp" type="button" hidden>Vista dipendente</button>
+  <button id="print" type="button" class="adm">Stampa</button>
+  <button id="out" type="button">Esci</button>
+ </nav>
+</header>
+
+<h1>Turni di sabati, domeniche e festivi</h1>
+<details class="adm box"><summary>Riepilogo</summary><div class="scroll" id="sum"></div></details>
+
+<section id="ask" class="box" hidden>
+ <h3>Richiedi un cambio turno</h3>
+ <label class="row">Tipo <select id="qt"><option value="scambio">Scambio: cedo un mio turno</option><option value="cessione">Prendo solo il suo turno</option></select></label>
+ <label class="row">Giorno del collega <select id="qd"></select></label>
+ <label class="row">Turno <select id="qs"></select></label>
+ <label class="row">Collega <select id="qw"></select></label>
+ <label class="row" id="qmrow">Il mio turno <select id="qm"></select></label>
+ <div id="pv"></div>
+ <button id="send" type="button">Invia richiesta</button>
+</section>
+
+<h2>Calendario</h2>
+<div id="filt" class="filt-bar bar">
+ <label>Mese <input type="month" id="fm"></label>
+ <label>Dal <input type="date" id="f1"></label>
+ <label>Al <input type="date" id="f2"></label>
+ <button id="all" type="button">Tutto</button>
+</div>
+<div id="cal"></div>
+</div>
+
+<dialog id="dlg" class="box"><strong id="dt"></strong><div id="dm"><h3>Mattina</h3><label class="row"><span>Elimina turno</span><input type="checkbox" id="moff"></label><p>Cassa</p><div id="mc"></div><p>Banco</p><div id="mb"></div></div><h3>Pomeriggio</h3><label class="row"><span>Elimina turno</span><input type="checkbox" id="poff"></label><div id="dpc"><p>Cassa</p><div id="pc"></div></div><p>Banco</p><div id="pb"></div><small>Il nome esterno non entra nella rotazione automatica.</small><p class="row"><button id="ok" type="button">Salva</button><button id="auto" type="button">Automatico</button><button id="no" type="button">Annulla</button></p></dialog>
+
+<dialog id="menu" class="box">
+ <div class="menu-head">
+  <div><h2 id="pname" style="margin:0"></h2><small class="mute" id="pprofile"></small></div>
+  <button id="pclose" type="button">Chiudi</button>
+ </div>
+ <div id="pstats"></div>
+
+ <div class="menu-sec" id="menu-notif-sec">
+  <button id="open-notifs" type="button" class="menu-nav-item">
+   <span>Notifiche e cambi turno</span>
+   <span id="side-nbadge" class="app-badge" hidden>0</span>
+  </button>
+ </div>
+
+ <div id="menu-datereq-sec" class="menu-sec">
+  <details class="acc-sec" id="acc-datereq">
+   <summary>Inserisci richiesta date da non lavorare</summary>
+   <div class="acc-body">
+    <p class="mute" style="margin:0 0 6px;font-size:.85rem">Scrivi le date in formato <strong>gg/mm/aaaa</strong> una attaccata all’altra senza spazi, virgole o trattini (es. <code>1001202724012027</code> oppure <code>10/01/202724/01/2027</code> — il sistema riconosce tutte le date gg/mm/aaaa consecutive). Il sistema proverà ad accontentarti rispettando i limiti (max domeniche al mese, non consecutività, assenze e copertura turni) e dando priorità a chi ha effettuato meno richieste.</p>
+    <div id="dreq-mycount" class="req-counter-pill" hidden></div>
+    <input id="dreq-input" type="text" class="date-req-input" placeholder="Es. 1001202724012027" autocomplete="off">
+    <div id="dreq-preview" class="mute" style="margin-top:6px;font-size:.85rem"></div>
+    <p style="margin:8px 0 0"><button id="dreq-send" type="button">Invia richiesta date</button></p>
+   </div>
+  </details>
+ </div>
+
+ <div id="aset" class="menu-sec">
+  <details class="acc-sec" id="acc-dip">
+   <summary>Dipendenti</summary>
+   <div class="acc-body">
+    <p class="mute" style="margin:0 0 8px;font-size:.85rem">Il campo “max” indica il massimo di domeniche al mese (vuoto = nessun limite).</p>
+    <details class="box"><summary>Cassieri</summary><div id="list-c"></div><div class="row"><input id="new-c" placeholder="Nome e cognome" aria-label="Nuovo cassiere"><button data-add="c" type="button">Aggiungi</button></div></details>
+    <details class="box"><summary>Banchisti</summary><div id="list-b"></div><div class="row"><input id="new-b" placeholder="Nome e cognome" aria-label="Nuovo banchista"><button data-add="b" type="button">Aggiungi</button></div></details>
+    <details class="box"><summary>Scaffalisti (jolly)</summary><div id="list-s"></div><div class="row"><input id="new-s" placeholder="Nome e cognome" aria-label="Nuovo scaffalista"><button data-add="s" type="button">Aggiungi</button></div></details>
+   </div>
+  </details>
+
+  <details class="acc-sec" id="acc-ass">
+   <summary>Assenze</summary>
+   <div class="acc-body" id="abs"></div>
+  </details>
+
+  <details class="acc-sec">
+   <summary>Impostazioni turni e periodo</summary>
+   <div class="acc-body">
+    <div class="grid">
+     <section class="box"><h3>Mattina 9:00–13:30</h3>
+      <label class="row">Cassieri <input type="number" min="0" max="20" data-n="mc"></label>
+      <label class="row">Banchisti <input type="number" min="0" max="20" data-n="mb"></label></section>
+     <section class="box"><h3>Pomeriggio 16:00–20:00</h3>
+      <label class="row">Cassieri <input type="number" min="0" max="20" data-n="pc"></label>
+      <label class="row">Banchisti <input type="number" min="0" max="20" data-n="pb"></label></section>
+     <section class="box"><h3>Sabato 14:30–21:00</h3>
+      <label class="row">Banchisti <input type="number" min="0" max="20" data-n="sb"></label></section>
+     <section class="box"><h3>Periodo</h3>
+      <label class="row">Dal <input type="date" id="from"></label>
+      <label class="row">Al <input type="date" id="to"></label></section>
+    </div>
+   </div>
+  </details>
+
+  <details class="acc-sec">
+   <summary>Blocco e copia</summary>
+   <div class="acc-body">
+    <label class="row">Blocca fino al <input type="date" id="lockd"></label>
+    <p><button id="lock" type="button">Blocca turni</button> <button id="unlock" type="button">Sblocca tutto</button> <button id="swapbtn" type="button">Blocca cambi turni</button> <button id="dreqbtn" type="button">Blocca richieste date</button> <button id="backup" type="button">Scarica copia</button></p>
+    <p class="mute" id="lockinfo"></p>
+   </div>
+  </details>
+ </div>
+
+ <div class="menu-sec">
+  <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
+  <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
+  <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
+ </div>
+</dialog>
+
+<!-- Dedicated Notifications Dialog -->
+<dialog id="ndlg" class="box">
+ <div class="menu-head" style="margin-bottom:10px">
+  <h2 id="ntitle" style="margin:0">Notifiche e cambi turno</h2>
+  <button id="nclose" type="button">Chiudi</button>
+ </div>
+ <div id="news"></div>
+</dialog>
+
+<!-- Urgent Popup Dialog for incoming requests -->
+<dialog id="udlg" class="box">
+ <div class="menu-head" style="margin-bottom:10px">
+  <div>
+   <h2 style="margin:0;color:var(--red)">Richiesta cambio turno</h2>
+   <small class="mute">Puoi gestirla subito oppure chiudere e ritrovarla nelle Notifiche.</small>
+  </div>
+  <button id="uclose" type="button">Chiudi</button>
+ </div>
+ <div id="unews"></div>
+</dialog>
+
+<dialog id="adlg" class="box"><h3 id="aname"></h3><div id="amonths"></div><h3 id="aform">Nuova assenza</h3><label class="row">Dal <input type="date" id="a1"></label><label class="row">Al <input type="date" id="a2"></label><p class="row"><button id="asave" type="button">Salva assenza</button><button id="aclose" type="button">Chiudi</button></p></dialog>
+</main>
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,updatePassword,updateProfile,reauthenticateWithCredential,EmailAuthProvider}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import{getFirestore,doc,setDoc,onSnapshot,collection,addDoc,updateDoc,deleteDoc}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const firebaseConfig={apiKey:"AIzaSyCcdUkEs07ljpawb5tGnZYOuBSY6USyGG4",authDomain:"turni-8f733.firebaseapp.com",projectId:"turni-8f733",storageBucket:"turni-8f733.firebasestorage.app",messagingSenderId:"417285913785",appId:"1:417285913785:web:4350706d63347eb60eef68"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),ref=doc(db,'turni','stato'),rq=collection(db,'richieste');
+let opened,aWho,aEdit,req=[],me='',plast=[],stopR;
+const uname=n=>n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
+const iso=d=>d.toLocaleDateString('sv-SE');
+const who=(r,u)=>(r==='b'?[...S.b,...S.s]:S[r]).find(n=>uname(n)===u)||u;
+let S={c:[],b:[],s:[],mc:1,mb:1,pc:1,pb:1,from:'2027-01-01',to:'2027-12-31',patron:'',sb:1,max:{},abs:[],ovr:{}};
+const $=i=>document.getElementById(i);
+let admin=false;
+const save=()=>{if(admin)setDoc(ref,S).catch(()=>alert('Salvataggio non riuscito: controlla la connessione.'))};
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const md=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+
+/* Digital Clock */
+function tickClock(){
+ const c=$('clock');if(!c)return;
+ const now=new Date();
+ c.textContent=now.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+tickClock();
+setInterval(tickClock,1000);
+
+/* Backdrop click-outside to close dialogs */
+['menu','ndlg','udlg','adlg','dlg'].forEach(id=>{
+ const d=$(id);if(!d)return;
+ d.addEventListener('click',e=>{
+  if(id==='menu'&&forced)return;
+  if(e.target===d)d.close();
+ });
+});
+
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(y,Math.floor(n/31)-1,n%31+1)}
+
+function holiday(d){
+ const y=d.getFullYear(),k=md(d),e=easter(y),m=new Date(e);m.setDate(m.getDate()+1);
+ if(['01/01','15/08','25/12'].includes(k))return null;
+ const F={'06/01':'Epifania','25/04':'Liberazione','01/05':'Festa del lavoro','02/06':'Festa della Repubblica','01/11':'Ognissanti','08/12':'Immacolata','26/12':'Santo Stefano'};
+ if(y>=2026)F['04/10']='San Francesco';
+ if(k===md(e))return'Pasqua';
+ if(k===md(m))return'Pasquetta';
+ return F[k]||(k==='29/06'?'Santi Pietro e Paolo':d.getDay()===0?'Domenica':null)
+}
+
+function awayListOnDate(d){
+ const k=d.toLocaleDateString('sv-SE');
+ return (S.abs||[]).filter(a=>a.from&&k>=a.from&&k<=(a.to||a.from)).map(a=>{
+  const [r,name]=a.who.split(':');
+  return {r,name,roleLabel:{c:'Cassa',b:'Banco',s:'Scaffalista'}[r]||r}
+ });
+}
+
+function userRequestCount(userKey){
+ if(!userKey)return 0;
+ // Count non-cancelled requests submitted by this employee (both date_off and swap/give requests)
+ return req.filter(q=>q.from===userKey&&q.state!=='annullata').length;
+}
+
+function parseCompactDates(raw){
+ const clean=(raw||'').replace(/[^0-9]/g,'');
+ const dates=[],invalid=[];
+ for(let i=0;i+8<=clean.length;i+=8){
+  const chunk=clean.slice(i,i+8);
+  const dd=parseInt(chunk.slice(0,2),10),mm=parseInt(chunk.slice(2,4),10),yyyy=parseInt(chunk.slice(4,8),10);
+  const dt=new Date(yyyy,mm-1,dd,12,0,0);
+  const valid=dt.getFullYear()===yyyy&&dt.getMonth()===mm-1&&dt.getDate()===dd&&yyyy>=2020&&yyyy<=2099;
+  const label=chunk.slice(0,2)+'/'+chunk.slice(2,4)+'/'+chunk.slice(4,8);
+  if(valid){
+   const k=yyyy+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+   if(!dates.some(x=>x.iso===k))dates.push({iso:k,label});
+  }else{
+   invalid.push(label);
+  }
+ }
+ const rem=clean.slice(dates.length*8+invalid.length*8);
+ return {dates,invalid,rem};
+}
+
+function runBasePlan(extraPref){
+ // extraPref: optional {userUname, blockedDates:Set(iso), softOnly:boolean}
+ const stats={};
+ ['c','b','s'].forEach(r=>S[r].forEach((name,i)=>stats[r+i]={id:r+i,r,name,max:S.max[r+':'+name]||(r==='b'?2:0),sun:{},sat:0,satLast:-1,adj:0,tot:0,m:0,p:0,days:0,last:-9}));
+ ['c','b'].forEach(r=>((S.ext||{})[r]||[]).forEach((name,i)=>stats['x'+r+i]={id:'x'+r+i,r,name,ext:true,max:0,sun:{},sat:0,satLast:-1,adj:0,tot:0,m:0,p:0,days:0,last:-9}));
+ const days=[];
+ let d=new Date('2027-01-01T12:00'),end=new Date((S.to>'2027-12-31'?S.to:'2027-12-31')+'T12:00'),guard=0,idx=0,satN=0;
+ const isBlockedPref=(x,dateIso)=>extraPref&&extraPref.blockedDates&&extraPref.blockedDates.has(dateIso)&&uname(x.name)===extraPref.userUname;
+ for(;d<=end&&guard++<4000;d.setDate(d.getDate()+1)){
+  const label=holiday(d);
+  if(!label){
+   if(d.getDay()===6&&!['01/01','15/08','25/12'].includes(md(d))){
+    const k=d.toLocaleDateString('sv-SE'),o=((S.ovr[k]||{}).p)||(((S.lock||{})[k]||{}).p);
+    const vuoto=()=>({names:[],miss:0}),day={sat:true,date:new Date(d),label:'Sabato',m:{c:vuoto(),b:vuoto(),off:true},p:{c:vuoto(),b:vuoto()},absNames:awayListOnDate(d)};
+    const need=Math.max(0,+S.sb||0);
+    let picked=Object.values(stats).filter(x=>x.r==='b'&&!x.ext&&!away(x,d)&&!(uname(x.name).startsWith('ruben')&&k<'2027-02-01')&&!(!extraPref?.softOnly&&isBlockedPref(x,k)))
+     .sort((a,b)=>(extraPref?.softOnly?isBlockedPref(a,k)-isBlockedPref(b,k):0)||a.satLast-b.satLast||a.sat-b.sat).slice(0,need);
+    let names=picked.map(x=>x.name),miss=need-picked.length;
+    if(o&&(o.off||o.b)){names=o.off?[]:o.b;miss=0;day.p.off=o.off;picked=Object.values(stats).filter(x=>(x.r==='b'||x.r==='s')&&names.includes(x.name))}
+    picked.forEach(x=>{x.sat++;x.satLast=satN});
+    day.p.b={names,miss};days.push(day);satN++
+   }
+   continue
+  }
+  const dIso=d.toLocaleDateString('sv-SE');
+  const day={date:new Date(d),label,m:{},p:{},absNames:awayListOnDate(d)};
+  const today=new Set();
+  let crew=[];
+  const nx=new Date(d);for(let g=0;g<20;g++){nx.setDate(nx.getDate()+1);if(holiday(nx))break}
+  const nk=nx.toLocaleDateString('sv-SE'),nf=[(S.lock||{})[nk],S.ovr[nk]].flatMap(o=>o?['m','p'].flatMap(k=>[...(o[k].c||[]),...(o[k].b||[])]):[]);
+  const libero=x=>x.last!==idx-1&&!nf.includes(x.name);
+  for(const s of ['m','p'])for(const r of ['c','b']){
+   const mon=d.getFullYear()+'-'+d.getMonth(),sunday=d.getDay()===0;
+   const eligible=x=>x.r===r&&!x.ext&&(!sunday||!x.max||today.has(x.id)||(x.sun[mon]||0)<x.max)&&!away(x,d)&&libero(x);
+   let pool=Object.values(stats).filter(x=>eligible(x)&&!( !extraPref?.softOnly && isBlockedPref(x,dIso) ));
+   if(extraPref?.softOnly){
+    // Sort preferred-free first, but still respect all rules
+    const key=x=>[isBlockedPref(x,dIso)?1:0,today.has(x.id)?1:0,(x.m+x.p+x.adj)/(x.max||2),x.last===idx-1?1:0,x[s],x.last];
+    pool.sort((a,b)=>{const A=key(a),B=key(b);for(let i=0;i<A.length;i++)if(A[i]!==B[i])return A[i]-B[i];return 0});
+   }else{
+    const key=x=>[today.has(x.id)?1:0,(x.m+x.p+x.adj)/(x.max||2),x.last===idx-1?1:0,x[s],x.last];
+    pool.sort((a,b)=>{const A=key(a),B=key(b);for(let i=0;i<A.length;i++)if(A[i]!==B[i])return A[i]-B[i];return 0});
+   }
+   const need=Math.max(0,+S[s+r]||0);
+   if(r==='c'&&s==='m')crew=pool.slice(0,Math.max(need,+S.pc||0));
+   const o=(S.ovr[dIso]||{})[s]||((S.lock||{})[dIso]||{})[s];
+   let picked=(r==='c'?crew:pool).slice(0,need),names=picked.map(x=>x.name),miss=need-picked.length;
+   if(r==='b'&&s==='p'&&S.s.length){
+    picked=pool.filter(x=>!today.has(x.id)).slice(0,need);
+    if(picked.length<need){day.chiuso=!o;picked=picked.concat(Object.values(stats).filter(x=>x.r==='s'&&!away(x,d)&&libero(x)&&(!sunday||!x.max||(x.sun[mon]||0)<x.max)&&!( !extraPref?.softOnly && isBlockedPref(x,dIso) )).sort((a,b)=>(a.m+a.p)-(b.m+b.p)||a.last-b.last).slice(0,need-picked.length))}
+    names=picked.map(x=>x.name);miss=need-picked.length}
+   if(o&&(o.off||o[r])){names=o.off?[]:o[r];picked=Object.values(stats).filter(x=>(x.r===r||(r==='b'&&x.r==='s'))&&names.includes(x.name));miss=0;day[s].off=o.off}
+   picked.forEach(x=>{x[s]++;today.add(x.id)});
+   day[s][r]={names,miss};
+  }
+  // equilibrio mattine/pomeriggi dei banchisti, solo sui turni automatici
+  if(!S.ovr[dIso]&&!(S.lock||{})[dIso]){
+   const trova=n=>Object.values(stats).find(x=>x.r==='b'&&!x.ext&&x.name===n),am=day.m.b.names,pm=day.p.b.names;
+   for(let i=0;i<Math.min(am.length,pm.length);i++){
+    const x=trova(am[i]),y=trova(pm[i]);
+    if(x&&y&&x!==y&&(x.m-x.p)-(y.m-y.p)>2){x.m--;x.p++;y.p--;y.m++;am[i]=y.name;pm[i]=x.name}
+   }
+  }
+  for(const r of ['c','b']){const all=Object.values(stats).filter(x=>x.r===r&&!x.ext),W=all.reduce((t,x)=>t+(x.max||2),0),slots=(+S['m'+r]||0)+(+S['p'+r]||0);all.filter(x=>away(x,d)).forEach(x=>x.adj+=slots*(x.max||2)/W)}
+  today.forEach(id=>{const x=stats[id],mon=d.getFullYear()+'-'+d.getMonth();x.days++;x.last=idx;if(d.getDay()===0){x.tot++;x.sun[mon]=(x.sun[mon]||0)+1}});
+  days.push(day);idx++;
+ }
+ return {days,stats};
+}
+
+function checkDateReqFeasibility(q){
+ const datesArr=Array.isArray(q.dates)?q.dates:[];
+ if(!datesArr.length)return {autoOk:false,summary:'Nessuna data valida indicata.'};
+ const blocked=new Set(datesArr);
+ const base=runBasePlan(null);
+ const pref=runBasePlan({userUname:q.from,blockedDates:blocked,softOnly:false});
+ const stillAssigned=[];
+ pref.days.forEach(d=>{
+  const k=iso(d.date);
+  if(blocked.has(k)){
+   const hasMe=['m','p'].some(s=>['c','b'].some(r=>d[s][r].names.some(n=>uname(n)===q.from)));
+   if(hasMe)stillAssigned.push(nice(k));
+  }
+ });
+ // Check if any shift slot became uncovered compared to base plan
+ let newMiss=false;
+ for(let i=0;i<base.days.length;i++){
+  for(const s of ['m','p'])for(const r of ['c','b']){
+   if((pref.days[i][s][r].miss||0)>(base.days[i][s][r].miss||0))newMiss=true;
+  }
+ }
+ if(!stillAssigned.length&&!newMiss){
+  return {autoOk:true,summary:'Fattibile in automatico: tutte le date richieste sono libere rispettando i parametri e senza scoperture.'};
+ }
+ const reasons=[];
+ if(stillAssigned.length)reasons.push('resta assegnato/a il '+stillAssigned.join(', ')+' per vincoli turni/limiti');
+ if(newMiss)reasons.push('alcuni turni resterebbero scoperti');
+ return {autoOk:false,summary:'Non completamente fattibile in automatico ('+reasons.join('; ')+'): verifica o applica variazione manuale.'};
+}
+
+function plan(){
+ const{days,stats}=runBasePlan(null);
+ let changed=false;
+ const diffNotes=[];
+ req.forEach(q=>q.ok=false);
+ req.filter(q=>q.state==='approvata').sort((a,b)=>{
+  const ca=userRequestCount(a.from),cb=userRequestCount(b.from);
+  return ca!==cb?ca-cb:(a.ts-b.ts);
+ }).forEach(q=>{
+  if(q.type==='date_off'){
+   const blocked=new Set(q.dates||[]);
+   const beforeMap=new Map();
+   days.forEach(d=>{
+    const k=iso(d.date);
+    beforeMap.set(k,{m:{c:[...d.m.c.names],b:[...d.m.b.names]},p:{c:[...d.p.c.names],b:[...d.p.b.names]}});
+   });
+   const alt=runBasePlan({userUname:q.from,blockedDates:blocked,softOnly:true});
+   let appliedAny=false;
+   days.forEach((d,idx)=>{
+    const k=iso(d.date);
+    if(!blocked.has(k))return;
+    for(const s of ['m','p'])for(const r of ['c','b']){
+     const curNames=d[s][r].names,altNames=alt.days[idx][s][r].names;
+     const hadMe=curNames.some(n=>uname(n)===q.from);
+     if(hadMe&&!altNames.some(n=>uname(n)===q.from)){
+      d[s][r].orig=d[s][r].orig||curNames.slice();
+      const oldList=curNames.slice();
+      d[s][r].names=altNames.slice();
+      d[s][r].miss=alt.days[idx][s][r].miss;
+      // Record replacements for visual highlight and colleague notifications
+      const removed=oldList.filter(n=>!altNames.includes(n));
+      const added=altNames.filter(n=>!oldList.includes(n));
+      added.forEach((inn,idxAdd)=>{
+       const outName=removed[idxAdd]||who(r,q.from);
+       (d[s][r].sw=d[s][r].sw||[]).push([outName,inn,'new']);
+       if(uname(inn)!==q.from){
+        diffNotes.push({reqId:q.id,targetUser:uname(inn),dateIso:k,shiftLabel:s==='m'?'mattina':'pomeriggio',roleLabel:r==='c'?'Cassa':'Banco',outName,inName:inn,requesterName:who(r,q.from)});
+       }
+      });
+      appliedAny=true;
+     }
+    }
+   });
+   if(appliedAny){q.ok=changed=true}
+   return;
+  }
+  const moves=[[q.date,q.s,q.to,q.from,'new']];
+  if(q.type==='scambio')moves.push([q.date2,q.s2,q.from,q.to,'blu']);
+  const todo=[];
+  for(const[date,sh,out,inn,cls]of moves){
+   const day=days.find(x=>iso(x.date)===date);if(!day)return;
+   const found=(q.r==='c'?['m','p']:[sh]).map(k=>day[k][q.r]).filter(a=>a.names.some(n=>uname(n)===out)&&!a.names.some(n=>uname(n)===inn));
+   if(!found.length)return;
+   found.forEach(a=>todo.push([a,out,inn,cls]))
+  }
+  todo.forEach(([a,out,inn,cls])=>{
+   const i=a.names.findIndex(n=>uname(n)===out);a.orig=a.orig||a.names;a.names=a.names.slice();
+   const nw=who(q.r,inn);(a.sw=a.sw||[]).push([a.names[i],nw,cls]);a.names[i]=nw});
+  q.ok=changed=true
+ });
+ if(changed)Object.values(stats).forEach(x=>{x.m=x.p=x.days=x.tot=x.sat=0;days.forEach(d=>{const h=k=>d[k][x.r==='s'?'b':x.r].names.includes(x.name);
+  if(d.sat){if(h('p'))x.sat++;return}
+  if(h('m'))x.m++;if(h('p'))x.p++;if(h('m')||h('p')){x.days++;if(d.date.getDay()===0)x.tot++}})});
+ return{days,stats:Object.values(stats),diffNotes}
+}
+
+function away(x,d){
+ const k=d.toLocaleDateString('sv-SE');
+ return S.abs.some(a=>a.who===x.r+':'+x.name&&a.from&&k>=a.from&&k<=(a.to||a.from))
+}
+
+const it=k=>new Date(k+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'});
+const span=a=>a.from===(a.to||a.from)?it(a.from):'dal '+it(a.from)+' al '+it(a.to);
+function renderAbs(){
+ const L=$('abs');L.replaceChildren();
+ const today=new Date().toLocaleDateString('sv-SE');
+ for(const r of ['c','b','s'])for(const n of S[r]){
+  const w=r+':'+n,next=S.abs.filter(a=>a.who===w&&a.from&&(a.to||a.from)>=today).sort((a,b)=>a.from.localeCompare(b.from))[0];
+  const b=el('button',null,'person');
+  b.append(el('span',n+' · '+{c:'Cassa',b:'Banco',s:'Scaffalista'}[r]+(next?' ('+span(next)+')':'')));
+  b.append(el('span',next?'Assente':'Nessuna assenza','badge '+(next?'badge-abs':'badge-ok')));
+  b.onclick=()=>{aWho=w;clearForm();months();$('adlg').showModal()};L.append(b)
+ }
+ if(!L.children.length)L.append(el('p','Aggiungi prima almeno un nome.','mute'));
+ if($('adlg')?.open)months()
+}
+function clearForm(){aEdit=null;$('a1').value=$('a2').value='';$('aform').textContent='Nuova assenza'}
+function months(){
+ const L=$('amonths'),open=new Set([...L.querySelectorAll('details[open]')].map(d=>d.dataset.k));L.replaceChildren();
+ const name=aWho.slice(2);$('aname').textContent='Assenze di '+name;
+ const d=new Date(S.from.slice(0,7)+'-01T12:00'),end=S.to.slice(0,7);
+ for(let g=0;g<36&&d.toLocaleDateString('sv-SE').slice(0,7)<=end;g++,d.setMonth(d.getMonth()+1)){
+  const k=d.toLocaleDateString('sv-SE').slice(0,7),list=S.abs.filter(a=>a.who===aWho&&a.from&&a.from.slice(0,7)<=k&&(a.to||a.from).slice(0,7)>=k);
+  const det=el('details'),mm=d.toLocaleDateString('it-IT',{month:'long',year:'numeric'});det.dataset.k=k;det.open=open.has(k);
+  det.append(el('summary',mm+(list.length?' · '+list.map(span).join(', '):'')));
+  list.forEach(a=>{
+   const row=el('div',span(a),'row'),ed=el('button','Cambia date'),del=el('button','Elimina');
+   ed.onclick=()=>{aEdit=a;$('a1').value=a.from;$('a2').value=a.to;$('aform').textContent='Modifica assenza';$('aform').scrollIntoView()};
+   del.dataset.q='ELIMINA L’ASSENZA DI '+name+' '+span(a)+'?';
+   del.onclick=()=>{S.abs.splice(S.abs.indexOf(a),1);save();clearForm();render()};
+   row.append(ed,del);det.append(row)});
+  const add=el('button','Aggiungi assenza');add.onclick=()=>{clearForm();$('a1').value=$('a2').value=k+'-01';$('aform').scrollIntoView()};
+  det.append(add);L.append(det)
+ }
+}
+function render(){
+ for(const r of ['c','b','s']){
+  const L=$('list-'+r);L.replaceChildren();
+  S[r].forEach((n,i)=>{
+   const row=el('div',null,'row'),inp=el('input'),del=el('button','Elimina');
+   inp.value=n;inp.setAttribute('aria-label','Nome');
+   const lim=el('input');lim.type='number';lim.min=1;lim.max=5;lim.placeholder=r==='b'?'2':'max';lim.value=S.max[r+':'+n]||'';lim.style.width='64px';lim.setAttribute('aria-label','Massimo domeniche al mese per '+n);
+   lim.onchange=()=>{const v=parseInt(lim.value);if(v>0)S.max[r+':'+n]=v;else delete S.max[r+':'+n];save();output()};
+   inp.onchange=()=>{const v=inp.value.trim();if(v){const old=S.max[r+':'+n];delete S.max[r+':'+n];if(old)S.max[r+':'+v]=old;S[r][i]=v;S.abs.forEach(a=>{if(a.who===r+':'+n)a.who=r+':'+v})}save();render()};
+   del.onclick=()=>{S.abs=S.abs.filter(a=>a.who!==r+':'+n);delete S.max[r+':'+n];S[r].splice(i,1);save();render()};
+   row.append(inp,lim,del);L.append(row)});
+ }
+ renderAbs();output()
+}
+
+function displayUser(){
+ if(admin||me==='mpm_admin')return'Admin';
+ const r=myRole();
+ if(r){const full=who(r,me);return full.split(' ')[0]||full}
+ if(me==='utente')return'Utente';
+ return me?me[0].toUpperCase()+me.slice(1):'';
+}
+function output(){
+ const{days,stats,diffNotes}=plan(),sum=$('sum'),cal=$('cal');window.__lastDiffNotes=diffNotes||[];sum.replaceChildren();cal.replaceChildren();
+ const du=displayUser();
+ if($('greet'))$('greet').textContent=du?'Ciao, '+du+'!':'Ciao!';
+ $('mine').hidden=admin||!myRole();
+ if($('view-emp')){$('view-emp').hidden=!isIlaria();$('view-emp').textContent=viewAsEmployee?'Torna ad Admin':'Vista dipendente';}
+ $('mine').textContent=only?'Mostra tutti i giorni':'Solo i miei giorni';
+ plast=days;notices();form();
+ $('swapbtn').textContent=S.noSwap?'Riattiva cambi turni':'Blocca cambi turni';
+ if($('dreqbtn'))$('dreqbtn').textContent=S.noDateReq?'Riattiva richieste date':'Blocca richieste date';
+ updateDateReqUI();
+ {const k=Object.keys(S.lock||{}).sort().pop();$('lockinfo').textContent=k?'Turni bloccati fino al '+nice(k)+'.':'Nessun turno bloccato.'}
+ if($('menu').open){const r=myRole();if(r&&me!=='mpm_admin')$('pname').textContent=who(r,me);stats()}
+ if(!stats.length&&admin){sum.append(el('p','Aggiungi i nomi dal menu laterale: i turni si compilano da soli.','mute'))}
+ const t=el('table'),head=el('tr');['Nome','Giornate','Domeniche','Mattine','Pomeriggi','Sabati'].forEach(h=>head.append(el('th',h)));t.append(head);
+ stats.forEach(x=>{const tr=el('tr');[x.name+(' ('+{c:'cassa',b:'banco',s:'scaffalista'}[x.r])+(x.ext?', esterno)':')'),x.days,x.tot,x.m,x.p,x.sat].forEach(v=>tr.append(el('td',v)));t.append(tr)});
+ sum.append(t);
+ const byDate={},months={};
+ days.filter(x=>iso(x.date)>=S.from&&iso(x.date)<=S.to&&(!only||!myRole()||['m','p'].some(k=>['c','b'].some(r=>x[k][r].names.some(n=>uname(n)===me))))&&(!$('f1').value||iso(x.date)>=$('f1').value)&&(!$('f2').value||iso(x.date)<=$('f2').value)).forEach(x=>{byDate[x.date.toDateString()]=x;months[x.date.getFullYear()*12+x.date.getMonth()]=1});
+ Object.keys(months).forEach(key=>{
+  const y=Math.floor(key/12),m=key%12,sec=el('details',null,'month'),g=el('div',null,'mgrid');
+  const mm=new Date(y,m,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+  if(!opened){const n=new Date(),now=n.getFullYear()*12+n.getMonth(),ks=Object.keys(months);opened=new Set([ks.find(k=>+k>=now)||ks[ks.length-1]])}
+  sec.open=opened.has(key);sec.ontoggle=()=>sec.open?opened.add(key):opened.delete(key);
+  const sm=el('summary',mm[0].toUpperCase()+mm.slice(1)+' ');
+  const nc=days.filter(x=>x.date.getFullYear()===y&&x.date.getMonth()===m&&!x.sat&&!x.p.off&&(x.chiuso||x.p.b.names.some(n=>S.s.includes(n)))).length;
+  if(nc)sm.append(el('span','BANCO CHIUSO POMERIGGIO: '+nc+(nc===1?' volta':' volte'),'chiuso'));
+  sec.append(sm);
+  for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+   const day=byDate[new Date(y,m,n).toDateString()];if(!day)continue;
+   const c=el('div',null,day.sat?'cell on sab':'cell on');
+   const headRow=el('div',null,'n');
+   headRow.append(el('span',n+' '+day.date.toLocaleDateString('it-IT',{weekday:'short'})));
+   if(admin){const e=el('button','Modifica','edit');e.style.marginTop='0';e.style.padding='3px 7px';e.style.fontSize='.78rem';e.onclick=()=>edit(day);headRow.append(e)}
+   c.append(headRow);
+   if(day){
+    if(day.label!=='Domenica')c.append(el('em',day.label));
+    if(!day.sat&&!day.p.off&&(day.chiuso||day.p.b.names.some(n=>S.s.includes(n))))c.append(el('div','BANCO CHIUSO POMERIGGIO','chiuso'));
+    for(const[s,title]of day.sat?[['p','14.30–21']]:[['m','9–13.30'],['p','16–20']]){
+     const blk=el('div',null,'shift-blk');
+     blk.append(el('strong',title));
+     if(day[s].off){blk.append(el('div','Turno non previsto'));c.append(blk);continue}
+     for(const[r,role]of day.sat?[['b','B']]:[['c','C'],['b','B']]){
+      const a=day[s][r],sw=a.sw||[],rest=a.names.filter(n=>!sw.some(w=>w[1]===n));
+      const line=el('div');
+      line.append(el('span',role+': ','role-tag'));
+      if(!rest.length&&!sw.length&&!a.miss)line.append('—');
+      rest.forEach((n,i)=>{if(i)line.append(', ');line.append(el('span',n,uname(n)===me?'io':''));if(S.s.includes(n))line.append(' (scaff.)')});
+      sw.forEach(([o,n,cls])=>{if(a.names.includes(n))line.append(el('s',o,'old '+cls),el('div',n.toUpperCase(),'new '+cls+(uname(n)===me?' io':'')))});
+      if(a.miss)line.append(el('span',' '+a.miss+' da coprire','miss'));
+      blk.append(line)}
+     c.append(blk)
+    }
+    const note=el('div',null,'note');
+    note.append(el('div','Variazioni:'));
+    if(day.absNames&&day.absNames.length){
+     const absTxt='Assenti: '+day.absNames.map(x=>x.name+' ('+x.roleLabel+')').join(', ');
+     note.append(el('div',absTxt,'var-abs'));
+    }else{
+     note.append(el('div','Nessuna assenza segnalata','var-none'));
+    }
+    note.append(el('div',null,'pen'),el('div',null,'pen'));
+    c.append(note);
+   }
+   g.append(c)
+  }
+  sec.append(g);cal.append(sec)
+ })
+}
+
+document.querySelectorAll('[data-add]').forEach(btn=>{
+ const r=btn.dataset.add,inp=$('new-'+r);
+ const add=()=>{const v=inp.value.trim();if(!v)return;S[r].push(v);inp.value='';save();render();inp.focus()};
+ btn.onclick=add;inp.onkeydown=e=>{if(e.key==='Enter')btn.click()}
+});
+document.querySelectorAll('[data-n]').forEach(i=>{i.value=S[i.dataset.n];i.oninput=()=>{S[i.dataset.n]=Math.min(20,Math.max(0,parseInt(i.value)||0));save();output()}});
+for(const k of ['from','to'])$(k).onchange=()=>{S[k]=$(k).value;if(k==='from'&&S.from){S.to=S.from;$('to').value=S.from}save();output()};
+
+let cur;
+function slot(id,r,val){
+ const w=el('div'),sel=el('select'),txt=el('input');
+ const names=[...new Set([...S[r],...(r==='b'?S.s:[]),...((S.ext||{})[r]||[]),...(val?[val]:[])])];
+ [['','— scoperto —'],...names.map(n=>[n,n]),['+','+ Altra persona…']].forEach(([v,t])=>{const o=el('option',t);o.value=v;sel.append(o)});
+ sel.value=val||'';txt.placeholder='Nome esterno';txt.hidden=true;sel.onchange=()=>txt.hidden=sel.value!=='+';
+ w.append(sel,txt);$(id).append(w)
+}
+function edit(day){
+ cur=iso(day.date);
+ $('dt').textContent=nice(cur)+' – '+day.label;
+ $('dm').hidden=$('dpc').hidden=!!day.sat;
+ for(const k of ['m','p']){$(k+'off').checked=!!day[k].off;for(const r of ['c','b']){
+  const box=$(k+r),names=day[k][r].orig||day[k][r].names;box.replaceChildren();
+  for(let n=0;n<Math.max(names.length,+(day.sat?S.sb:S[k+r])||0,1);n++)slot(k+r,r,names[n]);
+  const add=el('button','+ posto');add.onclick=()=>{slot(k+r,r);box.append(add)};box.append(add)}}
+ $('dlg').showModal()
+}
+$('ok').onclick=()=>{
+ const o={};S.ext=S.ext||{c:[],b:[]};
+ for(const k of ['m','p']){o[k]={off:$(k+'off').checked};for(const r of ['c','b']){
+  o[k][r]=[...new Set([...$(k+r).querySelectorAll('div')].map(w=>{const v=w.querySelector('select').value;if(v!=='+')return v;
+   const n=w.querySelector('input').value.trim(),known=[...S[r],...(r==='b'?S.s:[]),...S.ext[r]].find(x=>uname(x)===uname(n));
+   if(n&&!known)S.ext[r].push(n);return known||n}).filter(Boolean))]}}
+ S.ovr[cur]=o;save();$('dlg').close();output()
+};
+$('auto').onclick=()=>{delete S.ovr[cur];save();$('dlg').close();output()};
+$('no').onclick=()=>$('dlg').close();
+$('fm').onchange=()=>{const v=$('fm').value;if(v){const[y,m]=v.split('-');$('f1').value=v+'-01';$('f2').value=iso(new Date(y,m,0))}output()};
+for(const k of ['f1','f2'])$(k).onchange=()=>{$('fm').value='';if(k==='f1')$('f2').value=$('f1').value;output()};
+$('all').onclick=()=>{for(const k of ['fm','f1','f2'])$(k).value='';output()};
+
+const myRole=()=>['c','b'].find(r=>(r==='b'?[...S.b,...S.s]:S[r]).some(n=>uname(n)===me));
+const nice=d=>new Date(d+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'long'});
+const opt=(sel,list)=>{const old=sel.value;sel.replaceChildren(...list.map(([v,t])=>{const o=el('option',t);o.value=v;return o}));if(list.some(x=>x[0]===old))sel.value=old};
+function form(){
+ const r=myRole();$('ask').hidden=!r||admin||!!S.noSwap;if(!r||admin||S.noSwap)return;
+ const others=(d,k)=>d[k][r].names.filter(n=>uname(n)!==me);
+ const free=(d,k)=>others(d,k).length&&!d[k][r].names.some(n=>uname(n)===me);
+ const list=plast.filter(d=>iso(d.date)<=S.to&&iso(d.date)>=iso(new Date())&&(free(d,'m')||free(d,'p')));
+ opt($('qd'),list.map(d=>[iso(d.date),nice(iso(d.date))+' – '+d.label]));
+ const d=list.find(x=>iso(x.date)===$('qd').value);
+ opt($('qs'),d?[['m','Mattina'],['p','Pomeriggio']].filter(([k])=>free(d,k)):[]);
+ opt($('qw'),d?others(d,$('qs').value).map(n=>[uname(n),n]):[]);
+ const swap=$('qt').value==='scambio',w=$('qw').value,mineList=[];
+ plast.filter(x=>iso(x.date)>=iso(new Date())).forEach(x=>{
+  const ks=['m','p'].filter(k=>{const u=x[k][r].names.map(uname);return u.includes(me)&&!u.includes(w)});
+  (r==='c'?ks.slice(0,1):ks).forEach(k=>mineList.push([iso(x.date)+'|'+k,nice(iso(x.date))+(r==='c'?'':k==='m'?' – mattina':' – pomeriggio')]))});
+ opt($('qm'),mineList);$('qmrow').hidden=!swap;
+ const txt=sel=>sel.selectedOptions[0]?.textContent||'—',pv=$('pv');
+ pv.replaceChildren();if(!d)return;
+ if(swap)pv.append(el('div','Cedi il tuo turno: '+txt($('qm')),'blu'));
+ pv.append(el('div','Prendi il turno di '+txt($('qw'))+': '+nice($('qd').value)+(r==='c'?'':', '+txt($('qs')).toLowerCase()),'new'))
+}
+for(const k of ['qt','qd','qs','qw','qm'])$(k).onchange=form;
+$('send').onclick=()=>{
+ const q={date:$('qd').value,s:$('qs').value,r:myRole(),from:me,to:$('qw').value,state:'attesa',ts:Date.now()};
+ if(!q.to||S.noSwap)return;
+ q.type=$('qt').value;
+ if(q.type==='scambio'){if(!$('qm').value)return alert('Scegli il tuo turno da cedere.');[q.date2,q.s2]=$('qm').value.split('|')}
+ if(req.some(x=>x.state==='attesa'&&x.from===me&&x.date===q.date))return alert('Hai già una richiesta in attesa per quel giorno.');
+ addDoc(rq,q).catch(()=>alert('Richiesta non inviata.'))
+};
+
+function buildReqCard(q,nuovo,isUrgent){
+ const reqNum=userRequestCount(q.from);
+ const reqTag=' [richieste effettuate: '+reqNum+']';
+ let labelText='';
+ if(q.type==='date_off'){
+  const dList=(q.dates||[]).map(nice).join(', ')||'—';
+  labelText='Richiesta date libere ('+dList+') di '+who(q.r,q.from)+reqTag+' – '+({attesa:'IN ATTESA DELL’AMMINISTRATORE',approvata:'APPROVATA DALL’AMMINISTRATORE',respinta:'RESPINTA DALL’AMMINISTRATORE'}[q.state]||q.state.toUpperCase());
+ }else{
+  labelText=nice(q.date)+', '+(q.r==='c'?'giornata':q.s==='m'?'mattina':'pomeriggio')+': '+who(q.r,q.from)+reqTag+(q.type==='scambio'?' propone a '+who(q.r,q.to)+' uno scambio, cedendo il '+nice(q.date2)+(q.r==='c'?'':q.s2==='m'?' mattina':' pomeriggio'):' chiede il turno di '+who(q.r,q.to))+' – '+({attesa:'IN ATTESA DEL COLLEGA',accettata:'IN ATTESA DELL’AMMINISTRATORE',approvata:'APPROVATA DALL’AMMINISTRATORE',respinta:'RESPINTA DALL’AMMINISTRATORE',rifiutata:'RIFIUTATA DAL COLLEGA'}[q.state]||q.state.toUpperCase());
+ }
+ const box=el('div',labelText,isUrgent?'urgent-box':'box');
+ if(q.type==='date_off'&&admin&&q.state==='attesa'){
+  const feas=checkDateReqFeasibility(q);
+  const fLine=el('div',feas.summary,feas.autoOk?'feas-ok':'feas-warn');
+  fLine.style.marginTop='4px';
+  box.append(fLine);
+ }
+ if(q.state==='approvata'&&!q.ok)box.append(el('div','Turno cambiato nel frattempo: da verificare.','miss'));
+ const btn=(t,f)=>{const b=el('button',t);b.onclick=()=>f().catch(()=>alert('Operazione non riuscita.'));box.append(' ',b)};
+ if(q.state==='attesa'&&q.to===me)for(const[t,v]of[['Accetta','accettata'],['Rifiuta','rifiutata']])btn(t,()=>updateDoc(doc(db,'richieste',q.id),{state:v}));
+ if(q.state==='attesa'&&q.from===me)btn('Annulla richiesta',()=>updateDoc(doc(db,'richieste',q.id),{state:'annullata'}));
+ if(q.type==='date_off'){
+  if(admin&&q.state==='attesa'){
+   btn('Approva',()=>updateDoc(doc(db,'richieste',q.id),{state:'approvata'}));
+   btn('Respingi',()=>updateDoc(doc(db,'richieste',q.id),{state:'respinta'}));
+  }
+ }else{
+  if(admin&&q.state==='accettata')btn('Approva',()=>updateDoc(doc(db,'richieste',q.id),{state:'approvata'}));
+  if(admin&&(q.state==='attesa'||q.state==='accettata'))btn('Respingi',()=>updateDoc(doc(db,'richieste',q.id),{state:'respinta'}));
+ }
+ if(nuovo(q)){const b=el('button','Ho letto');b.onclick=()=>{try{localStorage.setItem('letti',JSON.stringify([...new Set([...JSON.parse(localStorage.getItem('letti')||'[]'),q.id])]))}catch(e){}notices()};box.prepend(el('strong','Novità: '));box.append(' ',b)}
+ if(admin)btn('Elimina',()=>deleteDoc(doc(db,'richieste',q.id)));
+ return box;
+}
+
+function updateDateReqUI(){
+ const sec=$('menu-datereq-sec');
+ if(!sec)return;
+ const r=myRole();
+ sec.hidden=forced||!r||admin||!!S.noDateReq;
+ const cntEl=$('dreq-mycount');
+ if(cntEl&&r&&!admin){
+  const nReq=userRequestCount(me);
+  cntEl.hidden=false;
+  cntEl.textContent='Le tue richieste effettuate: '+nReq+' (più basso è il numero, maggiore è la priorità)';
+ }else if(cntEl){
+  cntEl.hidden=true;
+ }
+ const inp=$('dreq-input'),pv=$('dreq-preview');
+ if(!inp||!pv)return;
+ const parsed=parseCompactDates(inp.value);
+ if(!inp.value.trim()){pv.textContent='';pv.className='mute';return;}
+ const parts=[];
+ if(parsed.dates.length)parts.push('Date riconosciute: '+parsed.dates.map(x=>x.label).join(', '));
+ if(parsed.invalid.length)parts.push('Date non valide: '+parsed.invalid.join(', '));
+ if(parsed.rem.length)parts.push('Cifre incomplete ('+parsed.rem.length+'/8)');
+ pv.textContent=parts.join(' · ');
+ pv.className=parsed.invalid.length?'miss':'mute';
+}
+$('dreq-input')?.addEventListener('input',updateDateReqUI);
+$('dreq-send')?.addEventListener('click',()=>{
+ if(S.noDateReq)return alert('Le richieste date sono attualmente disabilitate.');
+ const r=myRole();if(!r)return;
+ const parsed=parseCompactDates($('dreq-input').value);
+ if(!parsed.dates.length)return alert('Inserisci almeno una data valida in formato gg/mm/aaaa.');
+ if(parsed.invalid.length||parsed.rem.length)return alert('Controlla le date inserite: ogni data deve essere un giorno valido di 8 cifre (ggmmaaaa).');
+ const q={type:'date_off',dates:parsed.dates.map(x=>x.iso),r,from:me,state:'attesa',ts:Date.now()};
+ addDoc(rq,q).then(()=>{
+  $('dreq-input').value='';
+  updateDateReqUI();
+  alert('Richiesta date inviata all’amministratore.');
+ }).catch(()=>alert('Richiesta non inviata.'));
+});
+$('dreqbtn')?.addEventListener('click',()=>{S.noDateReq=!S.noDateReq;save();output();});
+
+const dismissedUrgent=new Set();
+function notices(){
+ const L=$('news'),UL=$('unews');L.replaceChildren();if(UL)UL.replaceChildren();
+ const mine=req.filter(q=>admin||q.from===me||q.to===me).sort((a,b)=>{
+  if(admin&&a.state==='attesa'&&b.state==='attesa'){
+   const ca=userRequestCount(a.from),cb=userRequestCount(b.from);
+   if(ca!==cb)return ca-cb;
+  }
+  return b.ts-a.ts;
+ });
+ let letti=[];try{letti=JSON.parse(localStorage.getItem('letti'))||[]}catch(e){}
+ const nuovo=q=>!admin&&['approvata','respinta','rifiutata'].includes(q.state)&&!letti.includes(q.id);
+ const myDiffs=(window.__lastDiffNotes||[]).filter(d=>!admin&&d.targetUser===me);
+ const unreadDiffs=myDiffs.filter(d=>!letti.includes('diff_'+d.reqId+'_'+d.dateIso+'_'+d.shiftLabel+'_'+d.targetUser));
+ const novita=mine.some(nuovo)||unreadDiffs.length>0;
+ const hideNotif=!admin&&(!myRole()||(!!S.noSwap&&!!S.noDateReq&&!novita));
+ if($('menu-notif-sec'))$('menu-notif-sec').hidden=hideNotif;
+
+ const actionRequired=mine.filter(q=>(admin?(q.state==='accettata'||(q.type==='date_off'&&q.state==='attesa')):(q.state==='attesa'&&q.to===me)));
+ const badgeCount=actionRequired.length+mine.filter(nuovo).length+unreadDiffs.length;
+ [$('top-nbadge'),$('side-nbadge')].forEach(b=>{
+  if(!b)return;
+  b.textContent=badgeCount;
+  b.hidden=badgeCount===0||hideNotif;
+ });
+ $('ntitle').textContent='Notifiche e cambi turno'+(badgeCount?' ('+badgeCount+')':'');
+
+ unreadDiffs.forEach(d=>{
+  const keyId='diff_'+d.reqId+'_'+d.dateIso+'_'+d.shiftLabel+'_'+d.targetUser;
+  const dBox=el('div','Variazione turno ('+d.roleLabel+'): sei stato/a assegnato/a al '+nice(d.dateIso)+' ('+d.shiftLabel+') al posto di '+d.outName+' (richiesta di '+d.requesterName+').','box');
+  const b=el('button','Ho letto');
+  b.onclick=()=>{try{localStorage.setItem('letti',JSON.stringify([...new Set([...JSON.parse(localStorage.getItem('letti')||'[]'),keyId])]))}catch(e){}notices()};
+  dBox.prepend(el('strong','Variazione: '));
+  dBox.append(' ',b);
+  L.append(dBox);
+ });
+
+ if(!mine.length&&!unreadDiffs.length)L.append(el('p','Nessuna richiesta.','mute'));
+ mine.forEach(q=>L.append(buildReqCard(q,nuovo,false)));
+
+ const unseenUrgent=actionRequired.filter(q=>!dismissedUrgent.has(q.id));
+ if(unseenUrgent.length&&!forced&&$('udlg')){
+  unseenUrgent.forEach(q=>UL.append(buildReqCard(q,nuovo,true)));
+  if(!$('udlg').open)$('udlg').showModal();
+ }else if($('udlg')?.open&&!actionRequired.length){
+  $('udlg').close();
+ }
+}
+$('open-notifs').onclick=()=>{if($('menu').open)$('menu').close();$('ndlg').showModal()};
+$('nclose').onclick=()=>$('ndlg').close();
+$('uclose').onclick=()=>{
+ req.filter(q=>(admin?q.state==='accettata':q.state==='attesa'&&q.to===me)).forEach(q=>dismissedUrgent.add(q.id));
+ $('udlg').close();
+};
+$('udlg').addEventListener('close',()=>{
+ req.filter(q=>(admin?q.state==='accettata':q.state==='attesa'&&q.to===me)).forEach(q=>dismissedUrgent.add(q.id));
+});
+
+const openAll=()=>document.querySelectorAll('#cal details').forEach(d=>d.open=true);
+addEventListener('beforeprint',openAll);
+$('print').onclick=()=>{openAll();window.print()};
+$('a1').onchange=()=>{$('a2').value=$('a1').value};
+$('aclose').onclick=()=>$('adlg').close();
+$('asave').onclick=()=>{
+ const from=$('a1').value,to=$('a2').value||from;
+ if(!from||to<from)return alert('Controlla le date.');
+ const warn=S.abs.filter(a=>a!==aEdit&&a.from&&a.from<=to&&(a.to||a.from)>=from).map(a=>{
+  const x=a.from>from?a.from:from,y=(a.to||a.from)<to?(a.to||a.from):to;
+  return 'ATTENZIONE: '+span({from:x,to:y})+' è già assente '+a.who.slice(2).toUpperCase()});
+ if(!confirm([...warn,'SALVARE l’assenza di '+aWho.slice(2)+' '+span({from,to})+'?'].join('\n')))return;
+ if(aEdit)Object.assign(aEdit,{from,to});else S.abs.push({who:aWho,from,to});
+ save();clearForm();render()
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.q){if(!confirm(b.dataset.q)){e.preventDefault();e.stopImmediatePropagation()}return}
+ const t=b.textContent,row=b.parentElement;let q='';
+ if(t==='Elimina'){
+  if(row.closest('#news')||row.closest('#unews'))q='ELIMINA QUESTA RICHIESTA?';
+  else if(row.closest('#abs'))q='ELIMINA L’ASSENZA DI '+row.querySelector('select').selectedOptions[0]?.textContent+'?';
+  else q='ELIMINA '+row.querySelector('input').value+'?'
+ }else if(['Accetta','Rifiuta','Approva','Respingi','Annulla richiesta'].includes(t)){
+  const c=row.cloneNode(true);c.querySelectorAll('button').forEach(x=>x.remove());q=t.toUpperCase()+'?\n\n'+c.textContent
+ }else if(b.dataset.add){const v=$('new-'+b.dataset.add).value.trim();if(v)q='AGGIUNGI '+v+'?'}
+ else if(b.id==='lock'){if($('lockd').value)q='BLOCCA TURNI fino al '+nice($('lockd').value)+'?'}
+ else q={unlock:'SBLOCCA TUTTI I TURNI?',swapbtn:t.toUpperCase()+'?',backup:'SCARICA LA COPIA DEI DATI?','add-abs':'AGGIUNGI UNA NUOVA ASSENZA?',ok:'SALVA LE MODIFICHE AL GIORNO?',auto:'RIPRISTINA IL TURNO AUTOMATICO?',send:'INVIA LA RICHIESTA DI CAMBIO?',psave:'CAMBIA LA PASSWORD?',out:'VUOI USCIRE?'}[b.id]||'';
+ if(q&&!confirm(q.toUpperCase().startsWith('ELIMINA')?q.toUpperCase():q)){e.preventDefault();e.stopImmediatePropagation()}
+},true);
+let only=false,viewAsEmployee=false;
+const isIlaria=()=>me==='ilaria'||uname(me)==='ilaria';
+const hasAdminAccess=()=>me==='mpm_admin'||(isIlaria()&&!viewAsEmployee);
+$('mine').onclick=()=>{only=!only;output()};
+$('view-emp').onclick=()=>{
+ if(!isIlaria())return;
+ viewAsEmployee=!viewAsEmployee;
+ admin=hasAdminAccess();
+ only=!admin&&me!=='utente';
+ document.body.classList.toggle('viewer',!admin);
+ output();
+};
+$('lock').onclick=()=>{
+ const to=$('lockd').value;if(!to)return alert('Scegli la data.');
+ S.lock=S.lock||{};
+ plan().days.filter(d=>iso(d.date)<=to).forEach(d=>{const v={};for(const k of ['m','p'])v[k]={off:!!d[k].off,c:d[k].c.orig||d[k].c.names,b:d[k].b.orig||d[k].b.names};S.lock[iso(d.date)]=v});
+ save();output()
+};
+$('unlock').onclick=()=>{S.lock={};save();output()};
+$('swapbtn').onclick=()=>{S.noSwap=!S.noSwap;save();output()};
+$('backup').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({stato:S,richieste:req},null,1)],{type:'application/json'}));a.download='turni-copia-'+iso(new Date())+'.json';a.click()};
+let forced=false;
+function stats(){
+ const r=myRole(),L=$('pstats');L.replaceChildren();if(!r||forced)return;
+ const n={Domeniche:0,Festivi:0,Mattine:0,Pomeriggi:0,Sabati:0};
+ plast.forEach(d=>{const m=d.m[r].names.some(x=>uname(x)===me),p=d.p[r].names.some(x=>uname(x)===me);
+  if(d.sat){if(p)n.Sabati++;return}
+  if(m)n.Mattine++;if(p)n.Pomeriggi++;if(m||p)n[d.label==='Domenica'?'Domeniche':'Festivi']++});
+ L.append(el('p','Conteggio dal 1 gennaio 2027','mute'),...Object.entries(n).map(([k,v])=>el('div',k+': '+v)))
+}
+function openMenu(first){
+ forced=first;const r=myRole();
+ $('pname').textContent=me==='mpm_admin'?'Amministratore':r?who(r,me):me;
+ $('pprofile').textContent=admin?'Gestione completa · '+me:r?'Ruolo: '+({c:'Cassiere',b:'Banchista'}[r]||r):'';
+ $('pfirst').hidden=$('pclose').hidden=false;$('pfirst').hidden=!first;$('pclose').hidden=first;$('pbox').hidden=!first;$('pshow').hidden=first||me==='utente';$('pstats').hidden=false;$('aset').hidden=!admin||first;
+ if($('menu-notif-sec'))$('menu-notif-sec').hidden=first||(!admin&&(!myRole()||(!!S.noSwap)));
+ $('pmsg').textContent='';for(const k of ['p0','p1','p2'])$(k).value='';
+ stats();if(!$('menu').open)$('menu').showModal()
+}
+$('pshow').onclick=()=>{$('pbox').hidden=false;$('pshow').hidden=$('pstats').hidden=true};
+$('burger').onclick=()=>openMenu(false);
+$('pclose').onclick=()=>$('menu').close();
+$('menu').oncancel=e=>{if(forced)e.preventDefault()};
+$('pout').onclick=()=>$('out').click();
+$('psave').onclick=async()=>{
+ const a=$('p0').value,b=$('p1').value,msg=t=>$('pmsg').textContent=t,u=auth.currentUser;
+ if(b.length<6)return msg('La nuova password deve avere almeno 6 caratteri.');
+ if(b!==$('p2').value)return msg('Le due password nuove non coincidono.');
+ if(b===a)return msg('Scegli una password diversa da quella attuale.');
+ try{
+  await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,a));
+  await updatePassword(u,b);await updateProfile(u,{displayName:'ok'});
+  if(forced){forced=false;$('app').hidden=false;$('menu').close()}else msg('Password aggiornata.')
+ }catch(e){msg('Non riuscito: controlla la password attuale e la connessione.')}
+};
+
+$('pw-toggle')?.addEventListener('click',()=>{
+ const p=$('pw'),b=$('pw-toggle');
+ if(!p)return;
+ const show=p.type==='password';
+ p.type=show?'text':'password';
+ if(b)b.textContent=show?'🙈':'👁';
+});
+const mail=u=>u.trim().toLowerCase()+'@turni.local';
+$('login-form').onsubmit=e=>{
+ e.preventDefault();
+ signInWithEmailAndPassword(auth,mail($('user').value),$('pw').value).catch(()=>$('err').textContent='Accesso non riuscito: controlla nome utente e password.');
+};
+$('out').onclick=()=>signOut(auth).then(()=>location.reload());
+let stop;
+onAuthStateChanged(auth,u=>{
+ $('login').hidden=!!u;$('app').hidden=!u;if(stop)stop();if(stopR)stopR();if(!u)return;
+ me=u.email.split('@')[0];
+ viewAsEmployee=false;
+ admin=u.email===mail('MPM_Admin')||u.email===mail('ilaria');
+ if($('greet'))$('greet').textContent='Ciao, '+displayUser()+'!';
+ only=!admin&&me!=='utente';
+ document.body.classList.toggle('viewer',!admin);
+ stopR=onSnapshot(rq,q=>{req=q.docs.map(d=>({id:d.id,...d.data()}));output()});
+ if(!admin&&me!=='utente'&&u.displayName!=='ok'){$('app').hidden=true;openMenu(true)}
+ stop=onSnapshot(ref,snap=>{
+  if(snap.metadata.hasPendingWrites)return;
+  Object.assign(S,snap.data()||{});
+  document.querySelectorAll('[data-n]').forEach(i=>i.value=S[i.dataset.n]);
+  for(const k of ['from','to'])$(k).value=S[k];
+  render()
+ },()=>alert('Impossibile leggere i turni.'))
+});
+</script>
+</body>
+</html>
