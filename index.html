@@ -35,8 +35,26 @@ small,.mute{color:var(--mute)}
 .miss{color:var(--red);font-weight:600}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card)}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
-.mgrid>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.86rem;overflow-wrap:anywhere;break-inside:avoid;display:flex;flex-direction:column}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:6px}
+.mgrid>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px;font-size:.84rem;overflow-wrap:anywhere;break-inside:avoid;display:flex;flex-direction:column}
+body.compact-view .mgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+body.compact-view .mgrid>div{padding:4px;font-size:.66rem;line-height:1.22;border-radius:5px}
+body.compact-view .n{font-size:.76rem;margin-bottom:2px;gap:2px}
+body.compact-view .on .n{font-size:.86rem}
+body.compact-view .chiuso{font-size:.6rem;padding:2px 3px;margin:2px 0}
+body.compact-view .shift-blk{padding:2px 0}
+body.compact-view .note{font-size:.62rem;padding-top:3px}
+body.compact-view .var-abs{font-size:.6rem;padding:2px 3px}
+body.compact-view .pen{height:12px}
+body.compact-view .edit{font-size:.6rem!important;padding:1px 4px!important}
+@media(min-width:640px){
+ .mgrid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+ .mgrid>div{padding:8px;font-size:.86rem}
+ body.compact-view .mgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+ body.compact-view .mgrid>div{padding:8px;font-size:.84rem;line-height:1.35}
+ body.compact-view .n{font-size:1rem}
+ body.compact-view .on .n{font-size:1.25rem}
+}
 .cell.on{border-color:color-mix(in srgb,var(--line) 75%,var(--ink))}
 .n{font-size:1rem;color:var(--mute);display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:4px}
 .on .n{color:var(--red);font-weight:700;font-size:1.3rem}
@@ -150,6 +168,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  <nav class="head-actions" aria-label="Azioni principali">
   <button id="burger" type="button" class="nav-btn">☰ Menu <span id="top-nbadge" class="app-badge" hidden>0</span></button>
   <button id="view-emp" type="button" hidden>Vista dipendente</button>
+  <button id="compact-btn" type="button">Vista compatta</button>
   <button id="mine" type="button" hidden>Mostra tutti i giorni</button>
   <button id="print" type="button" class="adm">Stampa</button>
   <button id="out" type="button">Esci</button>
@@ -952,6 +971,19 @@ let only=false,viewAsEmployee=false;
 const isIlaria=()=>me==='ilaria'||uname(me)==='ilaria';
 const hasAdminAccess=()=>me==='mpm_admin'||(isIlaria()&&!viewAsEmployee);
 $('mine').onclick=()=>{only=!only;output()};
+let compactView=false;
+try{compactView=localStorage.getItem('compactView')==='1'}catch(e){}
+function applyCompactView(){
+ document.body.classList.toggle('compact-view',compactView);
+ const b=$('compact-btn');
+ if(b)b.textContent=compactView?'Vista normale':'Vista compatta';
+}
+applyCompactView();
+$('compact-btn')?.addEventListener('click',()=>{
+ compactView=!compactView;
+ try{localStorage.setItem('compactView',compactView?'1':'0')}catch(e){}
+ applyCompactView();
+});
 $('view-emp').onclick=()=>{
  if(!isIlaria())return;
  viewAsEmployee=!viewAsEmployee;
