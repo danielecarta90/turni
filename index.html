@@ -148,8 +148,8 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  </div>
  <nav class="head-actions" aria-label="Azioni principali">
   <button id="burger" type="button" class="nav-btn">☰ Menu <span id="top-nbadge" class="app-badge" hidden>0</span></button>
-  <button id="mine" type="button" hidden>Mostra tutti i giorni</button>
   <button id="view-emp" type="button" hidden>Vista dipendente</button>
+  <button id="mine" type="button" hidden>Mostra tutti i giorni</button>
   <button id="print" type="button" class="adm">Stampa</button>
   <button id="out" type="button">Esci</button>
  </nav>
@@ -260,7 +260,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 
  <div class="menu-sec">
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
-  <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
+  <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
  </div>
 </dialog>
@@ -592,6 +592,7 @@ function render(){
 }
 
 function displayUser(){
+ if(me==='ilaria')return'Admin Ilaria';
  if(admin||me==='mpm_admin')return'Admin';
  const r=myRole();
  if(r){const full=who(r,me);return full.split(' ')[0]||full}
@@ -957,9 +958,11 @@ function openMenu(first){
  $('pprofile').textContent=admin?'Gestione completa · '+me:r?'Ruolo: '+({c:'Cassiere',b:'Banchista'}[r]||r):'';
  $('pfirst').hidden=$('pclose').hidden=false;$('pfirst').hidden=!first;$('pclose').hidden=first;$('pbox').hidden=!first;$('pshow').hidden=first||me==='utente';$('pstats').hidden=false;$('aset').hidden=!admin||first;
  if($('menu-notif-sec'))$('menu-notif-sec').hidden=first||(!admin&&(!myRole()||(!!S.noSwap)));
- $('pmsg').textContent='';for(const k of ['p0','p1','p2'])$(k).value='';
+ showPw(false);$('pmsg').textContent='';for(const k of ['p0','p1','p2'])$(k).value='';
  stats();if(!$('menu').open)$('menu').showModal()
 }
+function showPw(on){for(const k of ['p0','p1','p2'])$(k).type=on?'text':'password';$('peye').textContent=on?'🙈 Nascondi le password':'👁 Mostra le password'}
+$('peye').onclick=()=>showPw($('p0').type==='password');
 $('pshow').onclick=()=>{$('pbox').hidden=false;$('pshow').hidden=$('pstats').hidden=true};
 $('burger').onclick=()=>openMenu(false);
 $('pclose').onclick=()=>$('menu').close();
