@@ -122,6 +122,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 .mgrid>div.sab{background:#f0e8fc;border:2px solid #7c4dbe;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mgrid>.sab .n,.mgrid>.sab em{color:#6b3fb0}
 @media(prefers-color-scheme:dark){.mgrid>div.sab{background:#2a2140;border-color:#a98ae0}.mgrid>.sab .n,.mgrid>.sab em{color:#c9b0f5}}
 .mgrid>div.vuoto{background:#b71c1c;border:2px solid #7f0000;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mgrid>.vuoto *{color:#fff!important;border-color:rgba(255,255,255,.5)}.mgrid>.vuoto .var-abs{background:transparent}.mgrid>.vuoto button,.mgrid>.vuoto .chiuso{background:#fff;color:#b71c1c!important}
+.prestito{border:2px solid var(--acc);margin-bottom:10px}.prestito strong{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -176,6 +177,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  <label>Al <input type="date" id="f2"></label>
  <button id="all" type="button">Tutto</button>
 </div>
+<div id="extra"></div>
 <div id="cal"></div>
 </div>
 
@@ -186,6 +188,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <div><h2 id="pname" style="margin:0"></h2><small class="mute" id="pprofile"></small></div>
   <button id="pclose" type="button">Chiudi</button>
  </div>
+ <p><button id="switch" type="button" class="menu-nav-item" hidden></button></p>
  <div id="pstats"></div>
 
  <div class="menu-sec" id="menu-notif-sec">
@@ -260,7 +263,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 
  <div class="menu-sec">
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
-  <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
+  <form id="pbox" autocomplete="on"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p class="row"><small class="mute">Utente</small><input type="text" id="puser" name="username" autocomplete="username" readonly style="max-width:190px;color:var(--mute)"></p><p><input type="password" id="p0" name="current-password" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" name="new-password" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" name="confirm-password" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="submit">Salva password</button><p id="pmsg"></p></form>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
  </div>
 </dialog>
@@ -287,13 +290,16 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 </dialog>
 
 <dialog id="adlg" class="box"><h3 id="aname"></h3><div id="amonths"></div><h3 id="aform">Nuova assenza</h3><label class="row">Dal <input type="date" id="a1"></label><label class="row">Al <input type="date" id="a2"></label><p class="row"><button id="asave" type="button">Salva assenza</button><button id="aclose" type="button">Chiudi</button></p></dialog>
+<dialog id="scelta" class="box"><h2 style="margin-top:0">Scegli il punto vendita</h2><p><button id="go-balduina" type="button" class="menu-nav-item">Balduina</button></p><p><button id="go-apuleio" type="button" class="menu-nav-item">Apuleio</button></p></dialog>
 </main>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,updatePassword,updateProfile,reauthenticateWithCredential,EmailAuthProvider}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import{getFirestore,doc,setDoc,onSnapshot,collection,addDoc,updateDoc,deleteDoc}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import{getFirestore,doc,setDoc,onSnapshot,getDoc,collection,addDoc,updateDoc,deleteDoc}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const firebaseConfig={apiKey:"AIzaSyCcdUkEs07ljpawb5tGnZYOuBSY6USyGG4",authDomain:"turni-8f733.firebaseapp.com",projectId:"turni-8f733",storageBucket:"turni-8f733.firebasestorage.app",messagingSenderId:"417285913785",appId:"1:417285913785:web:4350706d63347eb60eef68"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),ref=doc(db,'turni','stato'),rq=collection(db,'richieste');
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),rq=collection(db,'richieste');
+const NEGOZI={balduina:{nome:'Balduina',doc:'stato'},apuleio:{nome:'Apuleio',doc:'apuleio'}},rif=n=>doc(db,'turni',NEGOZI[n].doc);
+let shop='balduina',ref=rif(shop),altro={},stopA;
 let opened,aWho,aEdit,req=[],me='',plast=[],stopR;
 const uname=n=>n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const iso=d=>d.toLocaleDateString('sv-SE');
@@ -384,7 +390,7 @@ function runBasePlan(extraPref){
     const k=d.toLocaleDateString('sv-SE'),o=((S.ovr[k]||{}).p)||(((S.lock||{})[k]||{}).p);
     const vuoto=()=>({names:[],miss:0}),day={sat:true,date:new Date(d),label:'Sabato',m:{c:vuoto(),b:vuoto(),off:true},p:{c:vuoto(),b:vuoto()},absNames:awayListOnDate(d)};
     const need=Math.max(0,+S.sb||0);
-    let picked=Object.values(stats).filter(x=>x.r==='b'&&!x.ext&&!away(x,d)&&!((S.nosat||{})['b:'+x.name]||[]).includes(k)&&!(uname(x.name).startsWith('ruben')&&k<'2027-02-01')&&!(!extraPref?.softOnly&&isBlockedPref(x,k)))
+    let picked=Object.values(stats).filter(x=>x.r==='b'&&!x.ext&&!away(x,d)&&!((S.nosat||{})['b:'+x.name]||[]).includes(k)&&!(shop==='balduina'&&uname(x.name).startsWith('ruben')&&k<'2027-02-01')&&!(!extraPref?.softOnly&&isBlockedPref(x,k)))
      .sort((a,b)=>(extraPref?.softOnly?isBlockedPref(a,k)-isBlockedPref(b,k):0)||a.satLast-b.satLast||a.sat-b.sat).slice(0,need);
     let names=picked.map(x=>x.name),miss=need-picked.length;
     if(o&&(o.off||o.b)){names=o.off?[]:o.b;miss=0;day.p.off=o.off;picked=Object.values(stats).filter(x=>(x.r==='b'||x.r==='s')&&names.includes(x.name))}
@@ -613,6 +619,23 @@ function sabForm(){
  const g=d=>d.toLocaleDateString('it-IT',{day:'numeric',month:'short'});
  sabati.forEach((d,i)=>{const da=new Date(d),a=new Date(d);da.setDate(d.getDate()-5);a.setDate(d.getDate()+1);riga('Settimana '+(i+1)+': '+g(da)+' – '+g(a)+' (sabato '+d.getDate()+')',[iso(d)])})
 }
+function prestiti(days){
+ const L=$('extra');L.replaceChildren();if(admin)return;
+ const coda=' ('+NEGOZI[shop].nome+')',altrove=NEGOZI[shop==='balduina'?'apuleio':'balduina'].nome,tutti={...(altro.lock||{}),...(altro.ovr||{})};
+ const mio=n=>n.endsWith(coda)&&uname(n.slice(0,-coda.length))===me;
+ Object.keys(tutti).sort().filter(k=>k>=S.from&&k<=S.to).forEach(k=>{
+  for(const t of ['m','p']){
+   const o=(altro.ovr||{})[k]?.[t]||(altro.lock||{})[k]?.[t];if(!o||o.off)continue;
+   const ruolo=['c','b'].find(r=>(o[r]||[]).some(mio));if(!ruolo)continue;
+   const d=new Date(k+'T12:00'),sab=d.getDay()===6&&!holiday(d);
+   const box=el('div',null,'box prestito');
+   box.append(el('strong','TURNO EXTRA A '+altrove.toUpperCase()),el('div',d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+' · '+(t==='m'?'mattina 9–13.30':sab?'pomeriggio 14.30–21':'pomeriggio 16–20')+' · '+(ruolo==='c'?'Cassa':'Banco')));
+   const casa=days.find(x=>iso(x.date)===k);
+   if(casa&&['c','b'].some(r=>casa[t][r].names.some(n=>uname(n)===me)))box.append(el('div','Attenzione: hai già un turno alla stessa ora nel tuo punto vendita.','miss'));
+   L.append(box)
+  }
+ })
+}
 function output(){
  const{days,stats,diffNotes}=plan(),sum=$('sum'),cal=$('cal');window.__lastDiffNotes=diffNotes||[];sum.replaceChildren();cal.replaceChildren();
  const du=displayUser();
@@ -630,6 +653,7 @@ function output(){
  const t=el('table'),head=el('tr');['Nome','Giornate','Domeniche','Mattine','Pomeriggi','Sabati'].forEach(h=>head.append(el('th',h)));t.append(head);
  stats.forEach(x=>{const tr=el('tr');[x.name+(' ('+{c:'cassa',b:'banco',s:'scaffalista'}[x.r])+(x.ext?', esterno)':')'),x.days,x.tot,x.m,x.p,x.sat].forEach(v=>tr.append(el('td',v)));t.append(tr)});
  sum.append(t);
+ prestiti(days);
  const byDate={},months={};
  days.filter(x=>iso(x.date)>=S.from&&iso(x.date)<=S.to&&(!only||!myRole()||['m','p'].some(k=>['c','b'].some(r=>x[k][r].names.some(n=>uname(n)===me))))&&(!$('f1').value||iso(x.date)>=$('f1').value)&&(!$('f2').value||iso(x.date)<=$('f2').value)).forEach(x=>{byDate[x.date.toDateString()]=x;months[x.date.getFullYear()*12+x.date.getMonth()]=1});
  Object.keys(months).forEach(key=>{
@@ -699,6 +723,8 @@ function slot(id,r,val){
  const w=el('div'),sel=el('select'),txt=el('input');
  const names=[...new Set([...S[r],...(r==='b'?S.s:[]),...((S.ext||{})[r]||[]),...(val?[val]:[])])];
  [['','— scoperto —'],...names.map(n=>[n,n]),['+','+ Altra persona…']].forEach(([v,t])=>{const o=el('option',t);o.value=v;sel.append(o)});
+ const fuori=shop==='balduina'?'apuleio':'balduina',nm=NEGOZI[fuori].nome;
+ for(const[rr,lab]of[['c','Cassiere'],['b','Banchista'],['s','Jolly']]){const l=(altro[rr]||[]).map(n=>n+' ('+nm+')').filter(v=>!names.includes(v));if(!l.length)continue;const g=el('optgroup');g.label=lab+' di '+nm;l.forEach(v=>{const o=el('option',v);o.value=v;g.append(o)});sel.insertBefore(g,sel.querySelector('option[value="+"]'))}
  sel.value=val||'';txt.placeholder='Nome esterno';txt.hidden=true;sel.onchange=()=>txt.hidden=sel.value!=='+';
  w.append(sel,txt);$(id).append(w)
 }
@@ -715,7 +741,7 @@ function edit(day){
 $('ok').onclick=()=>{
  const o={};S.ext=S.ext||{c:[],b:[]};
  for(const k of ['m','p']){o[k]={off:$(k+'off').checked};for(const r of ['c','b']){
-  o[k][r]=[...new Set([...$(k+r).querySelectorAll('div')].map(w=>{const v=w.querySelector('select').value;if(v!=='+')return v;
+  o[k][r]=[...new Set([...$(k+r).querySelectorAll('div')].map(w=>{const v=w.querySelector('select').value;if(v!=='+'){if(/ \((Apuleio|Balduina)\)$/.test(v)&&!S.ext[r].includes(v))S.ext[r].push(v);return v}
    const n=w.querySelector('input').value.trim(),known=[...S[r],...(r==='b'?S.s:[]),...S.ext[r]].find(x=>uname(x)===uname(n));
    if(n&&!known)S.ext[r].push(n);return known||n}).filter(Boolean))]}}
  S.ovr[cur]=o;save();$('dlg').close();output()
@@ -750,7 +776,7 @@ function form(){
 }
 for(const k of ['qt','qd','qs','qw','qm'])$(k).onchange=form;
 $('send').onclick=()=>{
- const q={date:$('qd').value,s:$('qs').value,r:myRole(),from:me,to:$('qw').value,state:'attesa',ts:Date.now()};
+ const q={date:$('qd').value,s:$('qs').value,r:myRole(),from:me,to:$('qw').value,state:'attesa',ts:Date.now(),store:shop};
  if(!q.to||S.noSwap)return;
  q.type=$('qt').value;
  if(q.type==='scambio'){if(!$('qm').value)return alert('Scegli il tuo turno da cedere.');[q.date2,q.s2]=$('qm').value.split('|')}
@@ -824,7 +850,7 @@ $('dreq-send')?.addEventListener('click',()=>{
  const parsed=parseCompactDates($('dreq-input').value);
  if(!parsed.dates.length)return alert('Inserisci almeno una data valida in formato gg/mm/aaaa.');
  if(parsed.invalid.length||parsed.rem.length)return alert('Controlla le date inserite: ogni data deve essere un giorno valido di 8 cifre (ggmmaaaa).');
- const q={type:'date_off',dates:parsed.dates.map(x=>x.iso),r,from:me,state:'attesa',ts:Date.now()};
+ const q={type:'date_off',dates:parsed.dates.map(x=>x.iso),r,from:me,state:'attesa',ts:Date.now(),store:shop};
  addDoc(rq,q).then(()=>{
   $('dreq-input').value='';
   updateDateReqUI();
@@ -942,7 +968,7 @@ $('lock').onclick=()=>{
 };
 $('unlock').onclick=()=>{S.lock={};save();output()};
 $('swapbtn').onclick=()=>{S.noSwap=!S.noSwap;save();output()};
-$('backup').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({stato:S,richieste:req},null,1)],{type:'application/json'}));a.download='turni-copia-'+iso(new Date())+'.json';a.click()};
+$('backup').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({stato:S,richieste:req},null,1)],{type:'application/json'}));a.download='turni-copia-'+shop+'-'+iso(new Date())+'.json';a.click()};
 let forced=false;
 function stats(){
  const r=myRole(),L=$('pstats');L.replaceChildren();if(!r||forced)return;
@@ -958,7 +984,8 @@ function openMenu(first){
  $('pprofile').textContent=admin?'Gestione completa · '+me:r?'Ruolo: '+({c:'Cassiere',b:'Banchista'}[r]||r):'';
  $('pfirst').hidden=$('pclose').hidden=false;$('pfirst').hidden=!first;$('pclose').hidden=first;$('pbox').hidden=!first;$('pshow').hidden=first||me==='utente';$('pstats').hidden=false;$('aset').hidden=!admin||first;
  if($('menu-notif-sec'))$('menu-notif-sec').hidden=first||(!admin&&(!myRole()||(!!S.noSwap)));
- showPw(false);$('pmsg').textContent='';for(const k of ['p0','p1','p2'])$(k).value='';
+ if($('puser'))$('puser').value=me;showPw(false);$('pmsg').textContent='';for(const k of ['p0','p1','p2'])$(k).value='';
+ $('switch').hidden=me!=='mpm_admin';$('switch').textContent='⇄ Sei su '+NEGOZI[shop].nome+' · passa a '+NEGOZI[shop==='balduina'?'apuleio':'balduina'].nome;
  stats();if(!$('menu').open)$('menu').showModal()
 }
 function showPw(on){for(const k of ['p0','p1','p2'])$(k).type=on?'text':'password';$('peye').textContent=on?'🙈 Nascondi le password':'👁 Mostra le password'}
@@ -968,6 +995,7 @@ $('burger').onclick=()=>openMenu(false);
 $('pclose').onclick=()=>$('menu').close();
 $('menu').oncancel=e=>{if(forced)e.preventDefault()};
 $('pout').onclick=()=>$('out').click();
+$('pbox').onsubmit=e=>{e.preventDefault();$('psave').click()};
 $('psave').onclick=async()=>{
  const a=$('p0').value,b=$('p1').value,msg=t=>$('pmsg').textContent=t,u=auth.currentUser;
  if(b.length<6)return msg('La nuova password deve avere almeno 6 caratteri.');
@@ -992,17 +1020,33 @@ $('login-form').onsubmit=e=>{
  e.preventDefault();
  signInWithEmailAndPassword(auth,mail($('user').value),$('pw').value).catch(()=>$('err').textContent='Accesso non riuscito: controlla nome utente e password.');
 };
-$('out').onclick=()=>signOut(auth).then(()=>location.reload());
+for(const n in NEGOZI)$('go-'+n).onclick=()=>{sessionStorage.setItem('negozio',n);location.reload()};
+$('scelta').oncancel=e=>e.preventDefault();
+$('switch').onclick=()=>{sessionStorage.setItem('negozio',shop==='balduina'?'apuleio':'balduina');location.reload()};
+$('out').onclick=()=>(sessionStorage.removeItem('negozio'),signOut(auth)).then(()=>location.reload());
 let stop;
-onAuthStateChanged(auth,u=>{
- $('login').hidden=!!u;$('app').hidden=!u;if(stop)stop();if(stopR)stopR();if(!u)return;
+onAuthStateChanged(auth,async u=>{
+ $('login').hidden=!!u;$('app').hidden=!u;if(stop)stop();if(stopR)stopR();if(stopA)stopA();if(!u)return;
  me=u.email.split('@')[0];
+ if($('puser'))$('puser').value=me;
+ if(me==='mpm_admin'){
+  const scelto=sessionStorage.getItem('negozio');
+  if(!NEGOZI[scelto]){$('app').hidden=true;$('scelta').showModal();return}
+  shop=scelto
+ }else if(me!=='ilaria'){
+  const leggi=n=>getDoc(rif(n)).then(x=>x.data()||{}).catch(()=>({})),[a,b]=await Promise.all([leggi('balduina'),leggi('apuleio')]);
+  const dentro=d=>['c','b','s'].some(r=>(d[r]||[]).some(n=>uname(n)===me));
+  shop=!dentro(a)&&dentro(b)?'apuleio':'balduina'
+ }
+ ref=rif(shop);
+ $('app').querySelector('.brand-sub').textContent='MARKET '+NEGOZI[shop].nome.toUpperCase();
+ stopA=onSnapshot(rif(shop==='balduina'?'apuleio':'balduina'),x=>{altro=x.data()||{};output()},()=>{});
  viewAsEmployee=false;
  admin=u.email===mail('MPM_Admin')||u.email===mail('ilaria');
  if($('greet'))$('greet').textContent='Ciao, '+displayUser()+'!';
  only=!admin&&me!=='utente';
  document.body.classList.toggle('viewer',!admin);
- stopR=onSnapshot(rq,q=>{req=q.docs.map(d=>({id:d.id,...d.data()}));output()});
+ stopR=onSnapshot(rq,q=>{req=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(x.store||'balduina')===shop);output()});
  if(!admin&&me!=='utente'&&u.displayName!=='ok'){$('app').hidden=true;openMenu(true)}
  stop=onSnapshot(ref,snap=>{
   if(snap.metadata.hasPendingWrites)return;
