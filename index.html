@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.30">
-<meta name="app-revision-count" content="30">
+<meta name="app-version" content="1.31">
+<meta name="app-revision-count" content="31">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.30 (Revisione #30) – Rilascio: 2026-12-14 18:22
+- Versione corrente: 1.31 (Revisione #31) – Rilascio: 2026-12-14 18:27
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe né nomi/username di utenti o amministratori).
 - STORICO REVISIONI:
+  * v1.31 (2026-12-14 18:27): Finestra trimestrale mobile in Home e storico/raggruppamento annuale nel menu laterale
   * v1.30 (2026-12-14 18:22): Fix sblocco primo mese operativo Gennaio 2027 per dipendenti
   * v1.29 (2026-12-14 18:20): Fix filtro giorni dipendente per Ilaria e avviso periodo vuoto
   * v1.28 (2026-12-14 18:10): Conteggio automatico ore/ferie/permessi, riepilogo dipendenti home e mesi banca ore
@@ -202,7 +203,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.30 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.31 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -384,7 +385,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.30 (14/12/2026 18:22) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.31 (14/12/2026 18:27) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -850,15 +851,19 @@ function sabForm(){
  sabati.forEach((d,i)=>{const da=new Date(d),a=new Date(d);da.setDate(d.getDate()-5);a.setDate(d.getDate()+1);riga('Settimana '+(i+1)+': '+g(da)+' – '+g(a)+' (sabato '+d.getDate()+')',[iso(d)])})
 }
 // finestra visibile: mese in corso + 3, oppure le date scelte a mano
+function getWindowBounds(nowRef){
+ const n=nowRef||getTrustedNow();
+ const nowYM=n.getFullYear()*12+n.getMonth();
+ const minYM=2027*12+0; // Gennaio 2027 primo mese operativo
+ const anchorYM=Math.max(minYM,nowYM);
+ // Prima di gennaio 2027 (es. dicembre 2026) mostra fino a marzo 2027; da gennaio 2027 mostra mese in corso + 3
+ const endYM=(nowYM<minYM)?(minYM+2):(anchorYM+3);
+ return {minYM,nowYM,anchorYM,endYM};
+}
 function vista(){
  if(S.auto===false)return[S.from,S.to];
- const n=getTrustedNow();
- const curYM=n.getFullYear()*12+n.getMonth();
- const minYM=2027*12+0; // Gennaio 2027
- const startYM=Math.max(minYM,curYM);
- const sy=Math.floor(startYM/12),sm=startYM%12;
- // Per i dipendenti i mesi futuri si sbloccano solo mese per mese in base alla data online reale
- const endYM=admin?Math.max(minYM+3,curYM+3):Math.max(minYM,curYM);
+ const {anchorYM,endYM}=getWindowBounds();
+ const sy=Math.floor(anchorYM/12),sm=anchorYM%12;
  const ey=Math.floor(endYM/12),em=endYM%12;
  return[iso(new Date(sy,sm,1,12)),iso(new Date(ey,em+1,0,12))];
 }
@@ -1202,7 +1207,7 @@ function output(){
  };
  const mie=d=>righe(d).some(x=>uname(x.n)===me)||(S.agg||[]).some(x=>x.date===iso(d)&&uname(x.n)===me);
  const hasFilter=!($('f1').value||$('f2').value);
- const keepPastStart=(S.auto!==false&&hasFilter)?'2027-01-01':vDa;
+ const keepPastStart=vDa;
  const keepPastEnd=vA;
  const inKeepRange=k=>k>=keepPastStart&&k<=keepPastEnd;
  const isMyDay=x=>mie(x.date)||['m','p'].some(k=>['c','b'].some(r=>x[k][r].names.some(n=>uname(n)===me)));
@@ -1222,10 +1227,9 @@ function output(){
  };
  extra.forEach(e=>{const d=new Date(e.k+'T12:00');months[d.getFullYear()*12+d.getMonth()]=1});
  const nowRef=getTrustedNow(),curYearNow=nowRef.getFullYear();
- const minYMTrusted=2027*12+0; // Gennaio 2027 sempre visibile come primo mese operativo
- const curYMTrusted=Math.max(minYMTrusted,nowRef.getFullYear()*12+nowRef.getMonth());
+ const {anchorYM:homeStartYM,endYM:homeEndYM}=getWindowBounds(nowRef);
  const prevYearBuckets={};
- Object.keys(months).filter(key=>admin||S.auto===false||+key<=curYMTrusted).sort((a,b)=>+a-+b).forEach(key=>{
+ Object.keys(months).filter(key=>(S.auto===false||!hasFilter)||(+key>=homeStartYM&&+key<=homeEndYM)).sort((a,b)=>+a-+b).forEach(key=>{
   const y=Math.floor(key/12),m=key%12,sec=el('details',null,'month'),g=el('div',null,'mgrid');
   const mm=new Date(y,m,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
   if(!opened){const nowYM=nowRef.getFullYear()*12+nowRef.getMonth(),ks=Object.keys(months);opened=new Set([ks.find(k=>+k>=nowYM)||ks[ks.length-1]])}
@@ -1607,33 +1611,62 @@ function conta(u,lista,daysList){
  return t
 }
 const contaMese=(u,y,m)=>conta(u,Array.from({length:new Date(y,m+1,0).getDate()},(_,g)=>new Date(y,m,g+1,12)));
+function buildSideDaysList(bounds){
+ const {minYM,endYM}=bounds||getWindowBounds();
+ const out=[];
+ for(let ym=minYM;ym<=endYM;ym++){
+  const y=Math.floor(ym/12),m=ym%12;
+  const dim=new Date(y,m+1,0).getDate();
+  for(let g=1;g<=dim;g++)out.push(new Date(y,m,g,12));
+ }
+ return out;
+}
 function renderPersonalStats(){
  const L=$('pstats');L.replaceChildren();if(!myRole()||forced)return;
  const r=myRole(),pName=who(r,me)||me;
- const allDays=plast.map(d=>d.date);
- const bTot=bancaOreCalcolo(me,allDays);
+ const bounds=getWindowBounds();
+ const {minYM,anchorYM,endYM}=bounds;
+ const endYear=Math.floor(endYM/12);
+ const allSideDays=buildSideDaysList(bounds);
+ const bTot=bancaOreCalcolo(me,allSideDays);
  const bBox=el('div',null,'box');
  bBox.style.marginBottom='10px';
  const bBtn=el('button','Banca ore: '+fmt(bTot.residuoBanca)+' (clicca per dettaglio giorni)','banca-link');
  bBtn.type='button';
- bBtn.onclick=()=>openBancaPopup(pName,allDays);
+ bBtn.onclick=()=>openBancaPopup(pName,allSideDays,true);
  bBox.append(el('strong','La mia Banca Ore'),el('div','Maturate: '+fmt(bTot.totCrediti)+' · Utilizzate: '+fmt(bTot.assorbitoDaBanca),'mute'),el('div',null,'',bBtn.parentNode).appendChild(bBtn));
  L.append(bBox);
- const now=getTrustedNow();
- const maxMonthIdx=(!admin&&now.getFullYear()===2027)?now.getMonth():(!admin&&now.getFullYear()<2027)?0:11;
- for(let m=0;m<=maxMonthIdx;m++){
-  const t=contaMese(me,2027,m);if(!admin&&!S.showWeek)t.ord=0;
-  const mDays=Array.from({length:new Date(2027,m+1,0).getDate()},(_,g)=>new Date(2027,m,g+1,12));
+ const yearGroups={};
+ const directMonths=[];
+ for(let ym=minYM;ym<=endYM;ym++){
+  const y=Math.floor(ym/12),m=ym%12;
+  const t=contaMese(me,y,m);if(!admin&&!S.showWeek)t.ord=0;
+  const mDays=Array.from({length:new Date(y,m+1,0).getDate()},(_,g)=>new Date(y,m,g+1,12));
   const bm=bancaOreCalcolo(me,mDays);
-  const det=el('details'),nome=new Date(2027,m,1).toLocaleDateString('it-IT',{month:'long'});
-  det.open=now.getFullYear()===2027?now.getMonth()===m:m===0;
+  const det=el('details');
+  const mLabel=new Date(y,m,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+  const capLabel=mLabel[0].toUpperCase()+mLabel.slice(1);
+  det.open=(ym===anchorYM);
   const mBBtn=el('button','Banca ore mese: +'+fmt(bm.totCrediti)+' / -'+fmt(bm.assorbitoDaBanca)+' (giorni)','banca-link');
   mBBtn.type='button';
   mBBtn.style.marginTop='6px';
-  mBBtn.onclick=()=>openBancaPopup(pName,mDays);
-  det.append(el('summary',nome+' · '+fmt(t.ord+t.extra+t.pre)),el('div','Domeniche lavorate: '+t.dom),...(admin||S.showWeek?[el('div','Ore ordinarie: '+fmt(t.ord))]:[]),el('div','Ore extra (domeniche/festivi): '+fmt(t.extra)),el('div','Ore in prestito: '+fmt(t.pre)),el('div','Giorni di assenza: '+t.ass),mBBtn);
-  L.append(det)
+  mBBtn.onclick=()=>openBancaPopup(pName,mDays,false);
+  det.append(el('summary',capLabel+' · '+fmt(t.ord+t.extra+t.pre)),el('div','Domeniche lavorate: '+t.dom),...(admin||S.showWeek?[el('div','Ore ordinarie: '+fmt(t.ord))]:[]),el('div','Ore extra (domeniche/festivi): '+fmt(t.extra)),el('div','Ore in prestito: '+fmt(t.pre)),el('div','Giorni di assenza: '+t.ass),mBBtn);
+  if(ym<anchorYM&&y<endYear){
+   yearGroups[y]=yearGroups[y]||[];
+   yearGroups[y].push(det);
+  }else{
+   directMonths.push(det);
+  }
  }
+ Object.keys(yearGroups).sort((a,b)=>+a-+b).forEach(yr=>{
+  const yDet=el('details');
+  yDet.style.marginBottom='6px';
+  yDet.append(el('summary','Anno '+yr+' ('+yearGroups[yr].length+' mesi)'));
+  yearGroups[yr].forEach(d=>yDet.append(d));
+  L.append(yDet);
+ });
+ directMonths.forEach(d=>L.append(d));
 }
 try{$('vm').value=localStorage.getItem('vm')||'all'}catch(e){}
 $('vm').onchange=()=>{try{localStorage.setItem('vm',$('vm').value)}catch(e){}output()};
@@ -1884,12 +1917,13 @@ function bancaOreCalcolo(u,lista){
  };
 }
 
-function openBancaPopup(personName,lista){
+function openBancaPopup(personName,lista,groupByMonth){
  const u=uname(personName);
- const baseList=(lista&&lista.length)?lista:plast.map(d=>d.date);
- const nowRef=getTrustedNow();
- const curYM=Math.max(2027*12+0,nowRef.getFullYear()*12+nowRef.getMonth());
- const effList=(!admin&&S.auto!==false)?baseList.filter(d=>d.getFullYear()*12+d.getMonth()<=curYM):baseList;
+ const bounds=getWindowBounds();
+ const {minYM,anchorYM,endYM}=bounds;
+ const endYear=Math.floor(endYM/12);
+ const baseList=(lista&&lista.length)?lista:buildSideDaysList(bounds);
+ const effList=(!admin&&S.auto!==false)?baseList.filter(d=>{const ym=d.getFullYear()*12+d.getMonth();return ym>=minYM&&ym<=endYM}):baseList;
  const b=bancaOreCalcolo(u,effList);
  const alloc=getPersonDayAlloc(personName);
  $('btitle').textContent='Banca ore · '+personName;
@@ -2010,12 +2044,53 @@ function openBancaPopup(personName,lista){
    row.append(left,right);detMat.append(row);
   });
  }
+ const appendGroupedByMonth=(container,datedRows)=>{
+  if(!datedRows.length)return;
+  const distinctYMs=new Set(datedRows.map(x=>{const d=new Date(x.date+'T12:00');return d.getFullYear()*12+d.getMonth()}));
+  if(!groupByMonth&&distinctYMs.size<=1){
+   datedRows.forEach(x=>container.append(x.el));
+   return;
+  }
+  const byYM={};
+  datedRows.forEach(x=>{
+   const d=new Date(x.date+'T12:00');
+   const ym=d.getFullYear()*12+d.getMonth();
+   byYM[ym]=byYM[ym]||[];
+   byYM[ym].push(x.el);
+  });
+  const yBuckets={},direct=[];
+  Object.keys(byYM).map(Number).sort((a,b)=>a-b).forEach(ym=>{
+   const y=Math.floor(ym/12),m=ym%12;
+   const mDet=el('details');
+   mDet.style.marginTop='4px';
+   mDet.open=(ym===anchorYM);
+   const mTit=new Date(y,m,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+   mDet.append(el('summary',mTit[0].toUpperCase()+mTit.slice(1)+' ('+byYM[ym].length+')'));
+   byYM[ym].forEach(rEl=>mDet.append(rEl));
+   if(ym<anchorYM&&y<endYear){
+    yBuckets[y]=yBuckets[y]||[];
+    yBuckets[y].push(mDet);
+   }else{
+    direct.push(mDet);
+   }
+  });
+  Object.keys(yBuckets).map(Number).sort((a,b)=>a-b).forEach(yr=>{
+   const yDet=el('details');
+   yDet.style.marginTop='6px';
+   yDet.append(el('summary','Anno '+yr));
+   yBuckets[yr].forEach(mEl=>yDet.append(mEl));
+   container.append(yDet);
+  });
+  direct.forEach(mEl=>container.append(mEl));
+ };
+
+ const matDated=[];
  b.autoExtraItems.forEach(item=>{
   const row=el('div',null,'agg-row');
   const left=el('div');
   left.append(el('strong',nice(item.date)),el('div',item.desc,'mute'));
   row.append(left,el('strong','+'+fmt(item.ore)));
-  detMat.append(row);
+  matDated.push({date:item.date,el:row});
  });
  b.aggItems.forEach(item=>{
   const row=el('div',null,'agg-row');
@@ -2028,12 +2103,14 @@ function openBancaPopup(personName,lista){
    del.style.marginLeft='8px';
    del.onclick=()=>{
     S.agg=(S.agg||[]).filter(x=>x.id!==item.id);
-    save();openBancaPopup(personName,lista);output();
+    save();openBancaPopup(personName,lista,groupByMonth);output();
    };
    right.append(del);
   }
-  row.append(left,right);detMat.append(row);
+  row.append(left,right);
+  matDated.push({date:item.date,el:row});
  });
+ appendGroupedByMonth(detMat,matDated);
  if(!b.manualItems.length&&!b.autoExtraItems.length&&!b.aggItems.length){
   detMat.append(el('p','Nessuna ora maturata nel periodo.','mute'));
  }
@@ -2044,13 +2121,14 @@ function openBancaPopup(personName,lista){
  detUse.open=true;
  detUse.append(el('summary','Ore utilizzate / permessi ('+fmt(b.totPermessi)+') — clicca per i giorni'));
  if(b.permItems.length){
-  b.permItems.forEach(p=>{
+  const useDated=b.permItems.map(p=>{
    const row=el('div',null,'agg-row');
    const left=el('div');
    left.append(el('strong',nice(p.date)),el('div',p.desc,'mute'));
    row.append(left,el('strong','-'+fmt(p.ore),'miss'));
-   detUse.append(row);
+   return {date:p.date,el:row};
   });
+  appendGroupedByMonth(detUse,useDated);
  }else{
   detUse.append(el('p','Nessun permesso o utilizzo registrato nel periodo.','mute'));
  }
@@ -2068,6 +2146,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.31',date:'2026-12-14 18:27',title:'Finestra trimestrale mobile in Home e storico/raggruppamento annuale nel menu laterale'},
  {ver:'v1.30',date:'2026-12-14 18:22',title:'Fix sblocco primo mese operativo Gennaio 2027 per dipendenti'},
  {ver:'v1.29',date:'2026-12-14 18:20',title:'Fix filtro giorni dipendente per Ilaria e avviso periodo vuoto'},
  {ver:'v1.28',date:'2026-12-14 18:10',title:'Conteggio automatico ore/ferie/permessi, riepilogo dipendenti home e mesi banca ore'},
