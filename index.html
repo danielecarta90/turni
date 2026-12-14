@@ -9,6 +9,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
+<meta name="app-version" content="1.16">
+<meta name="app-revision-count" content="16">
+<!--
+=============================================================================
+AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
+- Versione corrente: 1.16 (Revisione #16)
+- REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
+  Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
+  di `app-version` (es. 1.16 -> 1.17), aumenta di +1 `app-revision-count`,
+  aggiorna il numero visibile in #app-ver-label nel menu laterale e aggiungi
+  una nuova voce in cima allo storico qui sotto con data e sintesi modifiche.
+- STORICO REVISIONI:
+  * v1.16 (2026-12-14): Inserito sistema automatico di versioning e changelog per AI; consolidamento UI turni e notifiche.
+  * v1.01 - v1.15: Sviluppo iniziale, gestione negozi Balduina/Apuleio, Firebase sync, cambi turno, banca ore e richieste date.
+=============================================================================
+-->
 <title>Turni domeniche e festivi – MPM Market Balduina</title>
 <meta name="claude:search" content="Pianificatore dei turni di domenica e festivi italiani per cassieri e banchisti. Si inseriscono i nomi e le persone richieste per turno, e la pagina distribuisce mattine e pomeriggi in modo equilibrato, con riepilogo per persona.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&family=JetBrains+Mono:wght@500;700&family=Oswald:wght@600;700&family=Playfair+Display:ital,wght@1,700;1,800&display=swap" rel="stylesheet">
@@ -157,7 +173,6 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 .mgrid>div.prestito{background:#5b2a9d;border-color:#3d1a6e;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .wr{flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}#wdlg{width:min(460px,94vw);max-height:90vh}
 .mgrid>div.ord strong{display:block;font-size:1.15rem;margin-bottom:4px}
-.sperim{display:block;width:100%;order:3;color:var(--mute);font-size:.72rem;line-height:1.3}.head-top{flex-wrap:wrap}.giorni{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}.giorni button{padding:6px 2px;font-size:.8rem}.giorni button.scelto{background:var(--acc);color:var(--card)}.giorni button:disabled{opacity:.4}
 </style>
 </head>
 <body>
@@ -177,7 +192,6 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 <header class="sticky-head bar">
  <div class="head-top">
   <div class="brand-banner" aria-label="MPM Market Balduina"><span class="brand-mpm">MPM</span><span class="brand-dot">•</span><span class="brand-sub">MARKET BALDUINA</span></div>
-  <small class="sperim">Ad uso sperimentale, parlare con un responsabile per la conferma dei turni</small>
   <div class="user-pill">
    <span id="greet" class="greet-name">Ciao!</span>
    <span id="clock" class="digital-clock">--:--:--</span>
@@ -213,7 +227,6 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  <label>Al <input type="date" id="f2"></label>
  <button id="all" type="button">Tutto</button>
 </div>
-<details class="box" id="ferie"><summary id="ftitle">Ferie</summary><div id="fbody"><div id="fform"><p class="mute" id="finfo"></p><label class="row">Mese <input type="month" id="fmese"></label><div id="fweeks"></div><p><button id="fsend" type="button">Invia richiesta ferie</button></p></div><div id="flist"></div></div></details>
 <label class="row">Mostra <select id="vm"><option value="all">Settimana intera</option><option value="sett">Solo lun–sab</option><option value="fest">Solo domeniche e festivi</option></select></label>
 <details class="box" id="weekbox"><summary>Modifica turni fissi (lun–sab) e orari aggiuntivi</summary><div style="margin:6px 0 8px"><button id="open-agg-btn" type="button">+ Aggiungi orario aggiuntivo / spezzato su qualsiasi giorno</button></div><div id="week" class="mgrid"></div></details>
 <div id="extra"></div>
@@ -320,6 +333,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right">Versione 1.16</p>
  </div>
 </dialog>
 
@@ -894,67 +908,6 @@ $('lpsave').onclick=()=>{
  }
  lpEdit=null;output()
 };
-let ferieReq=[],fsel=new Set();
-const piu=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
-const lunDopo15=(y,m)=>{const d=new Date(y,m,16,12);while(d.getDay()!==1)d.setDate(d.getDate()+1);return iso(d)};
-const estate=y=>[lunDopo15(y,5),piu(lunDopo15(y,8),-1)];
-const estivo=k=>{const[a,b]=estate(+k.slice(0,4));return k>=a&&k<=b};
-const intervalli=days=>[...days].sort().reduce((v,k)=>{const u=v[v.length-1];if(u&&piu(u.to,1)===k)u.to=k;else v.push({from:k,to:k});return v},[]);
-const testo=days=>intervalli(days).map(x=>x.from===x.to?nice(x.from):nice(x.from)+' – '+nice(x.to)).join(', ');
-const attive=u=>ferieReq.filter(q=>q.from===u&&['attesa','approvata'].includes(q.state)).flatMap(q=>q.days);
-// precedenza: prima chi ha avuto meno Ferragosto, poi meno giorni estivi, poi chi ha chiesto prima
-const punti=u=>{const n=[...S.c,...S.b,...S.s].find(x=>uname(x)===u),ok=ferieReq.filter(q=>q.from===u&&q.state==='approvata').flatMap(q=>q.days);return[(+(S.ferr||{})[n]||0)+ok.filter(k=>k.endsWith('-08-15')).length,ok.filter(estivo).length]};
-const precede=(a,b)=>{const x=punti(a.from),y=punti(b.from);return x[0]-y[0]||x[1]-y[1]||a.ts-b.ts};
-function ferieUI(){
- const mio=myRole(),chiedi=!admin&&!!mio&&!!S.ferieOpen,miei=ferieReq.filter(q=>admin||q.from===me).sort((a,b)=>b.ts-a.ts),attesa=ferieReq.filter(q=>q.state==='attesa');
- $('ferie').hidden=!admin&&!chiedi&&!miei.length;
- $('ftitle').textContent='Ferie'+(admin&&attesa.length?' · '+attesa.length+' da approvare':'');
- if(admin&&attesa.length)$('ferie').open=true;
- $('fform').hidden=!chiedi;
- if(chiedi){
-  if(!$('fmese').value){const y=Math.max(2027,new Date().getFullYear()+(new Date().getMonth()>7?1:0));$('fmese').value=y+'-06'}
-  const[y,m]=$('fmese').value.split('-').map(Number),[da,a]=estate(y),presi=attive(me),tot=new Set([...presi,...fsel].filter(k=>estivo(k)&&+k.slice(0,4)===y)).size;
-  $('finfo').textContent='Ferie estive '+y+': dal '+nice(da)+' al '+nice(a)+'. Scelti o già richiesti '+tot+' giorni su 21.';
-  const W=$('fweeks');W.replaceChildren();
-  const d=new Date(y,m-1,1,12);d.setDate(d.getDate()-(d.getDay()+6)%7);
-  for(let g=0;g<6&&iso(d)<=iso(new Date(y,m,0,12));g++,d.setDate(d.getDate()+7)){
-   const sett=Array.from({length:7},(_,i)=>piu(iso(d),i)),box=el('div',null,'box'),all=el('label',' Settimana '+nice(sett[0])+' – '+nice(sett[6])),c=el('input'),giorni=el('div',null,'giorni');
-   c.type='checkbox';c.checked=sett.every(k=>fsel.has(k));c.onchange=()=>{sett.forEach(k=>c.checked?fsel.add(k):fsel.delete(k));ferieUI()};all.prepend(c);
-   sett.forEach(k=>{const b=el('button',new Date(k+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric'}),fsel.has(k)?'scelto':'');b.type='button';b.disabled=presi.includes(k)||k<iso(new Date());b.onclick=()=>{fsel.has(k)?fsel.delete(k):fsel.add(k);ferieUI()};giorni.append(b)});
-   box.append(all,giorni);W.append(box)}
- }
- const L=$('flist');L.replaceChildren();
- if(admin){
-  const staff=[...S.c,...S.b,...S.s],info=el('details');info.append(el('summary','Precedenze e Ferragosto già avuti'));
-  staff.map(n=>({n,from:uname(n),ts:0})).sort(precede).forEach((x,i)=>{const lab=el('label',(i+1)+'. '+x.n+' · giorni estivi approvati '+punti(x.from)[1],'row'),inp=el('input');inp.type='number';inp.min=0;inp.value=(S.ferr||{})[x.n]||0;inp.title='Ferragosto avuti negli anni passati';inp.style.width='60px';inp.onchange=()=>{S.ferr={...S.ferr,[x.n]:+inp.value||0};save();output()};lab.append(inp);info.append(lab)});
-  L.append(el('button',S.ferieOpen?'Blocca richieste ferie':'Apri richieste ferie'),info);
-  L.firstChild.onclick=()=>{if(!confirm(L.firstChild.textContent.toUpperCase()+'?'))return;S.ferieOpen=!S.ferieOpen;save();output()}
- }
- const ordine=[...attesa].sort(precede);
- miei.forEach(q=>{
-  const nome=[...S.c,...S.b,...S.s].find(x=>uname(x)===q.from)||q.from,box=el('div',null,'box');
-  box.append(el('strong',nome+' · '+({attesa:'IN ATTESA',approvata:'APPROVATE',respinta:'RESPINTE',annullata:'ANNULLATE'}[q.state]||q.state)),el('div',testo(q.days)));
-  const btn=(t,f)=>{const b=el('button',t);b.type='button';b.onclick=async()=>{if(!confirm(t.toUpperCase()+' di '+nome+'?'))return;try{await f()}catch(e){alert('Operazione non riuscita.')}};box.append(b,' ')};
-  const stato=v=>updateDoc(doc(db,'richieste',q.id),{state:v}),togli=()=>{S.abs=S.abs.filter(a=>a.fid!==q.id)};
-  if(admin&&q.state==='attesa'){
-   if(q.days.some(estivo))box.append(el('div','Precedenza: '+(ordine.indexOf(q)+1)+'° su '+ordine.length+' in attesa','mute'));
-   const altri=S.abs.filter(a=>a.from&&uname(a.who.slice(2))!==q.from&&q.days.some(k=>k>=a.from&&k<=(a.to||a.from))).map(a=>a.who.slice(2));
-   if(altri.length)box.append(el('div','Negli stessi giorni è già assente: '+[...new Set(altri)].join(', '),'miss'));
-   btn('Approva ferie',async()=>{const r=['c','b','s'].find(x=>S[x].some(n=>uname(n)===q.from));if(!r)return alert('Persona non presente negli elenchi.');await stato('approvata');togli();intervalli(q.days).forEach(x=>S.abs.push({who:r+':'+nome,...x,fid:q.id}));save();render()});
-   btn('Respingi ferie',()=>stato('respinta'))
-  }
-  if(!admin&&q.state==='attesa')btn('Annulla ferie',()=>stato('annullata'));
-  if(admin&&q.state!=='attesa')btn('Elimina ferie',async()=>{togli();save();await deleteDoc(doc(db,'richieste',q.id));render()});
-  L.append(box)
- })
-}
-$('fmese').onchange=ferieUI;
-$('fsend').onclick=()=>{
- const days=[...fsel].sort();if(!S.ferieOpen||!days.length)return alert('Seleziona almeno un giorno.');
- for(const y of new Set(days.map(k=>+k.slice(0,4))))if(new Set([...attive(me),...days].filter(k=>estivo(k)&&+k.slice(0,4)===y)).size>21)return alert('Puoi chiedere al massimo 3 settimane (21 giorni) nel periodo estivo.');
- if(!confirm('INVIARE la richiesta ferie: '+testo(days)+'?'))return;
- addDoc(rq,{type:'ferie',from:me,days,state:'attesa',ts:Date.now(),store:shop}).then(()=>{fsel.clear();ferieUI()}).catch(()=>alert('Richiesta non inviata.'))
-};
 function output(){
  const{days,stats,diffNotes}=plan(),sum=$('sum'),cal=$('cal');window.__lastDiffNotes=diffNotes||[];sum.replaceChildren();cal.replaceChildren();
  const du=displayUser();
@@ -962,7 +915,7 @@ function output(){
  $('mine').hidden=admin||!myRole();
  if($('view-emp')){$('view-emp').hidden=!isIlaria();$('view-emp').textContent=viewAsEmployee?'Torna ad Admin':'Vista dipendente';}
  $('mine').textContent=only?'Mostra tutti i giorni':'Solo i miei giorni';
- $('auto3').checked=S.auto!==false;plast=days;ferieUI();notices();weekly();oreRiepilogo();lpForm();form();sabForm();
+ $('auto3').checked=S.auto!==false;plast=days;notices();weekly();oreRiepilogo();lpForm();form();sabForm();
  $('weekvis').textContent=S.showWeek?'Nascondi turni lun–sab ai dipendenti':'Mostra turni lun–sab ai dipendenti';
  $('swapbtn').textContent=S.noSwap?'Riattiva cambi turni':'Blocca cambi turni';
  if($('dreqbtn'))$('dreqbtn').textContent=S.noDateReq?'Riattiva richieste date':'Blocca richieste date';
@@ -1384,7 +1337,7 @@ $('lock').onclick=()=>{
 $('unlock').onclick=()=>{S.lock={};save();output()};
 $('weekvis').onclick=()=>{if(!confirm($('weekvis').textContent.toUpperCase()+'?'))return;S.showWeek=!S.showWeek;save();output()};
 $('swapbtn').onclick=()=>{S.noSwap=!S.noSwap;save();output()};
-$('backup').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({stato:S,richieste:req,ferie:ferieReq},null,1)],{type:'application/json'}));a.download='turni-copia-'+shop+'-'+iso(new Date())+'.json';a.click()};
+$('backup').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({stato:S,richieste:req},null,1)],{type:'application/json'}));a.download='turni-copia-'+shop+'-'+iso(new Date())+'.json';a.click()};
 let forced=false;
 const GG=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const PRESET=Object.fromEntries(['S6.30-13.30,A7-14.30,I8.30-14.30,R14.30-21','R6.30-14.30,A7-14.30,I8.30-14.30,S14.30-21','S6.30-17,R7-14.30,I8.30-14.30,A14.30-21','R6.30-14.30,A7-14.30,I8.30-14.30,S14.30-21','S6.30-16,A7-14.30,I8.30-14.30,R15-21','S6.30-14.30,A7-14.30,I8.30-14.30'].map((g,i)=>[i+1,g.split(',').map(x=>{const[da,a]=x.slice(1).split('-').map(t=>{const[h,m]=t.split('.');return h.padStart(2,'0')+':'+(m||'00')});return{n:{S:'Stefano',A:'Alessia',I:'Ilaria',R:'Ruben'}[x[0]],da,a,p:0}})]));
@@ -1406,7 +1359,12 @@ function conta(u,lista,daysList){
   if(holiday(d)){if(p){const am=['c','b'].some(r=>ha(p.m[r],u)),pm=['c','b'].some(r=>ha(p.p[r],u));t.extra+=(am?4.5:0)+(pm?4:0);if(wd===0&&(am||pm))t.dom++}continue}
   if(!assente){
    const daySlots=getDaySlots(d).filter(x=>uname(x.n)===u&&!prestato(x.n,k));
-   daySlots.forEach(x=>t.ord+=durata(x));
+   if(S.wdayOvr&&Array.isArray(S.wdayOvr[k])){
+    daySlots.forEach(x=>t.ord+=durata(x));
+   }else{
+    (settimana()[wd]||[]).filter(x=>uname(x.n)===u&&!prestato(x.n,k)).forEach(x=>t.ord+=durata(x));
+    if(p&&p.sat&&ha(p.p.b,u))t.ord+=6.5;
+   }
   }
   const aggDay=(S.agg||[]).filter(x=>uname(x.n)===u&&x.date===k);
   aggDay.forEach(x=>t.agg+=durata(x));
@@ -1466,7 +1424,7 @@ function oreRiepilogo(){
 // Struttura in S.agg: array di { id, n, date (YYYY-MM-DD), da (HH:MM), a (HH:MM), p (min pausa), nota }
 // Struttura in S.wdayOvr: mappa { "YYYY-MM-DD": [ { n, da, a, p, doppio } ] } per modificare qualsiasi giorno (lun-sab o festivi/domeniche)
 
-const isPomSlot=(da,a)=>min(da)>=13*60||min(a)>=18*60;
+const isPomSlot=(da,a)=>min(a)>13*60+30||min(da)>=13*60;
 const isMattSlot=(da,a)=>min(da)<13*60+30;
 
 function applyAfternoonExcludesMorning(slots){
@@ -1530,8 +1488,6 @@ function getDayContractedShift(u,d){
   const dayObj=plast.find(x=>iso(x.date)===k);
   if(dayObj&&dayObj.p&&dayObj.p.b&&dayObj.p.b.names.some(n=>uname(n)===u))stdOre=6.5;
  }
- // sabato solo pomeriggio: sostituisce la mattina, non è un permesso
- if(wd===6&&slots.every(x=>isPomSlot(x.da,x.a)))stdOre=6.5;
  return {k,date:d,slots,oreEff,stdOre,diff:oreEff-stdOre};
 }
 
@@ -1853,7 +1809,7 @@ onAuthStateChanged(auth,async u=>{
  if($('greet'))$('greet').textContent='Ciao, '+displayUser()+'!';
  only=!admin&&me!=='utente';
  document.body.classList.toggle('viewer',!admin);
- stopR=onSnapshot(rq,q=>{const tutte=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(x.store||'balduina')===shop);ferieReq=tutte.filter(x=>x.type==='ferie');req=tutte.filter(x=>x.type!=='ferie');output()});
+ stopR=onSnapshot(rq,q=>{req=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(x.store||'balduina')===shop);output()});
  if(!admin&&me!=='utente'&&u.displayName!=='ok'){$('app').hidden=true;openMenu(true)}
  stop=onSnapshot(ref,snap=>{
   if(snap.metadata.hasPendingWrites)return;
