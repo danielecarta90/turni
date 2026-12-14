@@ -9,28 +9,29 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.24">
-<meta name="app-revision-count" content="24">
+<meta name="app-version" content="1.25">
+<meta name="app-revision-count" content="25">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.24 (Revisione #24) – Rilascio: 2026-12-14 17:17
+- Versione corrente: 1.25 (Revisione #25) – Rilascio: 2026-12-14 17:29
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
-  di `app-version` (es. 1.20 -> 1.21); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
+  di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
-  una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (formato `YYYY-MM-DD HH:MM`) e sintesi modifiche.
+  una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe né nomi/username di utenti o amministratori).
 - STORICO REVISIONI:
-  * v1.24 (2026-12-14 17:17): Corretto il punto e virgola mancante tra L.append(box) e renderSunFestEditor(plast) in weekly() che bloccava il rendering del calendario per gli account Admin (MPM_Admin e Ilaria), e aggiunta protezione try/catch su riepilogo e widget admin.
-  * v1.23 (2026-12-14 17:12): Risolto errore JavaScript in output() dovuto alla variabile locale stats che oscurava la funzione stats(); ripristinata la visualizzazione completa dei turni in home; aggiunta in schermata di login versione, sviluppatore greatdna2 e diritti riservati.
-  * v1.22 (2026-12-14 17:07): Schermata di login essenziale (solo indicazione versione corrente senza dettagli revisioni); post-login rimosso il banner superiore duplicato e spostata la dicitura "Sviluppato da greatdna2 · Tutti i diritti riservati." nel footer in fondo alla pagina (visibile solo dopo il login), lasciando la cronologia revisioni cliccabile nel menu laterale.
-  * v1.21 (2026-12-14 16:59): Inserita regola obbligatoria per registrare data e ora esatta di ogni rilascio (YYYY-MM-DD HH:MM) sia nel codice che nella cronologia versioni visibile in app.
-  * v1.20 (2026-12-14 16:52): Indicazione sviluppatore greatdna2 e diritti riservati sia nella schermata di accesso che nella home dopo il login; regola di passaggio da x.99 a (x+1).0 (es. 1.99 -> 2.0) e nota istruzioni di versione nel codice.
-  * v1.19 (2026-12-14): Dialogo cronologia versioni cliccando sulla versione in basso; nota sviluppatore greatdna2 in fondo alla pagina; gestione turni fissi, orari aggiuntivi e assegnazioni domeniche/festivi (es. Brigida e Marco) spostata nel menu laterale; filtro vista settimanale dedicato a chi lavora solo domeniche/festivi.
-  * v1.18 (2026-12-14): Ore contrattuali giornaliere e settimanali configurabili per persona; eccedenze giornaliere (es. 14:30-21:00 = +30m su 6h) conteggiate automaticamente in Banca ore; tasto "+ Aggiungi ore" (con supporto decimali 1, 1.5, 2.5) nel popup Banca ore per caricare saldo pregresso da carta.
-  * v1.17 (2026-12-14): Pulsante Stampa visibile sempre anche in modalita dipendente/Ilaria; in Modifica giornata con TURNO SCOPERTO vengono precompilate le fasce previste (es. 09:00-13:30 mattina, 16:00-20:00 pomeriggio) pronte per scegliere il personale.
-  * v1.16 (2026-12-14): Ripristinati avviso sperimentale e tasto Stampa per dipendenti (con promemoria sperimentale); aggiunto tracker versione/revisioni e indicatore v1.16 nel menu.
-  * v1.15: Sezione ferie estive, precedenze Ferragosto e avviso sperimentale in header.
+  * v1.25 (2026-12-14 17:29): Fix calendario admin, ferie nel menu laterale e patch sicurezza database
+  * v1.24 (2026-12-14 17:17): Fix rendering calendario
+  * v1.23 (2026-12-14 17:12): Fix visualizzazione turni e info login
+  * v1.22 (2026-12-14 17:07): Pulizia schermata login e footer
+  * v1.21 (2026-12-14 16:59): Timestamp rilasci aggiornamenti
+  * v1.20 (2026-12-14 16:52): Info sviluppatore e regole versioni
+  * v1.19 (2026-12-14): Storico versioni, menu turni/festivi e filtro domeniche/festivi
+  * v1.18 (2026-12-14): Ore contrattuali, banca ore e inserimento manuale
+  * v1.17 (2026-12-14): Stampa dipendenti e precompilazione turni scoperti
+  * v1.16 (2026-12-14): Avviso sperimentale, stampa e tracker versioni
+  * v1.15 (2026-12-14): Ferie estive e precedenze Ferragosto
 =============================================================================
 -->
 <title>Turni domeniche e festivi – MPM Market Balduina</title>
@@ -196,7 +197,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.24 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.25 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -239,7 +240,6 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  <label>Al <input type="date" id="f2"></label>
  <button id="all" type="button">Tutto</button>
 </div>
-<details class="box" id="ferie"><summary id="ftitle">Ferie</summary><div id="fbody"><div id="fform"><p class="mute" id="finfo"></p><label class="row">Mese <input type="month" id="fmese"></label><div id="fweeks"></div><p><button id="fsend" type="button">Invia richiesta ferie</button></p></div><div id="flist"></div></div></details>
 <label class="row">Mostra <select id="vm"><option value="all">Settimana intera</option><option value="sett">Solo lun–sab</option><option value="fest">Solo domeniche e festivi</option></select></label>
 
 <div id="extra"></div>
@@ -274,6 +274,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
     <p style="margin:8px 0 0"><button id="dreq-send" type="button">Invia richiesta date</button></p>
    </div>
   </details>
+  <details class="acc-sec" id="ferie"><summary id="ftitle">Ferie</summary><div id="fbody" class="acc-body"><div id="fform"><p class="mute" id="finfo"></p><label class="row">Mese <input type="month" id="fmese"></label><div id="fweeks"></div><p><button id="fsend" type="button">Invia richiesta ferie</button></p></div><div id="flist"></div></div></details>
  </div>
 
  <div id="aset" class="menu-sec">
@@ -368,7 +369,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.24 (14/12/2026 17:17) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.25 (14/12/2026 17:29) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -1805,47 +1806,17 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
- {ver:'v1.24',date:'2026-12-14 17:17',title:'Fix calendario Admin (MPM_Admin e Ilaria)',items:[
-  'Corretto il punto e virgola mancante in weekly() prima di renderSunFestEditor(plast) che interrompeva la visualizzazione del calendario esclusivamente per gli amministratori.',
-  'Aggiunta protezione anti-blocco sulle sezioni amministrative del riepilogo così il calendario viene sempre renderizzato.'
- ]},
- {ver:'v1.23',date:'2026-12-14 17:12',title:'Fix visualizzazione turni in home e info complete in login',items:[
-  'Risolto il blocco della funzione output() causato dalla variabile stats che sovrascriveva la funzione omonima, ripristinando subito tutti i turni nel calendario.',
-  'Mostrati in pagina di login versione corrente, sviluppatore greatdna2 e diritti riservati.'
- ]},
- {ver:'v1.22',date:'2026-12-14 17:07',title:'Pulizia schermata login, footer diritti post-login e storico nel menu laterale',items:[
-  'Nella pagina di autenticazione viene mostrata esclusivamente l’indicazione della versione corrente (Versione 1.22), senza dettagli di revisione.',
-  'Dopo il login, la dicitura "Sviluppato da greatdna2 · Tutti i diritti riservati." compare solo nel footer in fondo alla pagina, eliminando i riquadri duplicati e lasciando la cronologia completa delle revisioni nel menu laterale.'
- ]},
- {ver:'v1.21',date:'2026-12-14 16:59',title:'Data e ora esatta del rilascio in ogni aggiornamento',items:[
-  'Aggiunta specifica obbligatoria per registrare giorno e ora del rilascio (es. 2026-12-14 16:59) in ogni aggiornamento, sia nel tracciamento interno che nella cronologia versioni visibile agli utenti.'
- ]},
- {ver:'v1.20',date:'2026-12-14 16:52',title:'Attribuzione greatdna2 in login e home, diritti riservati e regola x.99 → (x+1).0',items:[
-  'Aggiunta indicazione "Sviluppato da greatdna2 · Tutti i diritti riservati" sia nella schermata di accesso che nella home dopo il login.',
-  'Aggiornata la regola di versione nel codice: incremento di +0.01 per aggiornamento e passaggio automatico da x.99 alla versione maggiore successiva (es. 1.99 → 2.0).'
- ]},
- {ver:'v1.19',date:'2026-12-14',title:'Storico versioni cliccabile, menu laterale turni/festivi e filtro domeniche/festivi',items:[
-  'Aggiunta finestra "Cronologia modifiche e versioni" aprendo la versione dal menu o dal fondo pagina.',
-  'Aggiunta info sviluppatore greatdna2 in fondo alla pagina.',
-  'Spostata la gestione turni fissi, orari aggiuntivi e assegnazioni domeniche/festivi nel menu laterale.',
-  'Aggiunta gestione diretta delle singole domeniche e festivi per inserire persone (es. Brigida e Marco) e nascondere i giorni feriali extra a chi lavora solo domeniche e festivi.'
- ]},
- {ver:'v1.18',date:'2026-12-14',title:'Ore giornaliere/settimanali, eccedenze in Banca ore e inserimento manuale da carta',items:[
-  'Aggiunte ore contrattuali giornaliere e settimanali configurabili per ciascuna persona.',
-  'Conteggio automatico in Banca ore delle eccedenze rispetto all’orario giornaliero (es. 14:30–21:00 = 6,5 h su 6 h → +30 min).',
-  'Aggiunto tasto "+ Aggiungi ore" nel popup Banca ore con supporto per valori come 1, 2, 1,5 o 2,5.'
- ]},
- {ver:'v1.17',date:'2026-12-14',title:'Pulsante Stampa per dipendenti e precompilazione su TURNO SCOPERTO',items:[
-  'Pulsante Stampa visibile anche in modalità dipendente e in Vista dipendente di Ilaria.',
-  'Aprendo Modifica su una giornata con TURNO SCOPERTO vengono precompilate le fasce previste (es. 09:00–13:30 mattina, 16:00–20:00 pomeriggio) pronte per scegliere il personale.'
- ]},
- {ver:'v1.16',date:'2026-12-14',title:'Avviso sperimentale, tasto Stampa e tracker revisioni',items:[
-  'Ripristinato avviso sperimentale in testata e promemoria in stampa per i dipendenti.',
-  'Aggiunto tracker revisioni e indicatore versione nel menu laterale.'
- ]},
- {ver:'v1.15',date:'2026-12-14',title:'Ferie estive e precedenze Ferragosto',items:[
-  'Aggiunta sezione ferie estive con calcolo precedenze su Ferragosto e giorni estivi.'
- ]}
+ {ver:'v1.25',date:'2026-12-14 17:29',title:'Fix calendario admin, ferie nel menu laterale e patch sicurezza database'},
+ {ver:'v1.24',date:'2026-12-14 17:17',title:'Fix rendering calendario'},
+ {ver:'v1.23',date:'2026-12-14 17:12',title:'Fix visualizzazione turni e info login'},
+ {ver:'v1.22',date:'2026-12-14 17:07',title:'Pulizia schermata login e footer'},
+ {ver:'v1.21',date:'2026-12-14 16:59',title:'Timestamp rilasci aggiornamenti'},
+ {ver:'v1.20',date:'2026-12-14 16:52',title:'Info sviluppatore e regole versioni'},
+ {ver:'v1.19',date:'2026-12-14',title:'Storico versioni, menu turni/festivi e filtro domeniche/festivi'},
+ {ver:'v1.18',date:'2026-12-14',title:'Ore contrattuali, banca ore e inserimento manuale'},
+ {ver:'v1.17',date:'2026-12-14',title:'Stampa dipendenti e precompilazione turni scoperti'},
+ {ver:'v1.16',date:'2026-12-14',title:'Avviso sperimentale, stampa e tracker versioni'},
+ {ver:'v1.15',date:'2026-12-14',title:'Ferie estive e precedenze Ferragosto'}
 ];
 
 function openChangelog(){
@@ -1855,13 +1826,9 @@ function openChangelog(){
   const box=el('div',null,'box');
   box.style.marginBottom='10px';
   const hdr=el('div');
-  hdr.style.cssText='display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px';
+  hdr.style.cssText='display:flex;justify-content:space-between;align-items:baseline;gap:8px';
   hdr.append(el('strong',entry.ver+' · '+entry.title),el('span',entry.date,'mute'));
   box.append(hdr);
-  const ul=el('ul');
-  ul.style.cssText='margin:4px 0 0;padding-left:18px';
-  entry.items.forEach(txt=>ul.append(el('li',txt)));
-  box.append(ul);
   L.append(box);
  });
  if($('cdlg')&&!$('cdlg').open)$('cdlg').showModal();
