@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.29">
-<meta name="app-revision-count" content="29">
+<meta name="app-version" content="1.30">
+<meta name="app-revision-count" content="30">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.29 (Revisione #29) – Rilascio: 2026-12-14 18:20
+- Versione corrente: 1.30 (Revisione #30) – Rilascio: 2026-12-14 18:22
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe né nomi/username di utenti o amministratori).
 - STORICO REVISIONI:
+  * v1.30 (2026-12-14 18:22): Fix sblocco primo mese operativo Gennaio 2027 per dipendenti
   * v1.29 (2026-12-14 18:20): Fix filtro giorni dipendente per Ilaria e avviso periodo vuoto
   * v1.28 (2026-12-14 18:10): Conteggio automatico ore/ferie/permessi, riepilogo dipendenti home e mesi banca ore
   * v1.27 (2026-12-14 17:52): Ferie in Assenze, sblocco progressivo mesi da data online e blocco cambio ora telefono
@@ -201,7 +202,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.29 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.30 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -383,7 +384,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.29 (14/12/2026 18:20) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.30 (14/12/2026 18:22) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -1221,7 +1222,8 @@ function output(){
  };
  extra.forEach(e=>{const d=new Date(e.k+'T12:00');months[d.getFullYear()*12+d.getMonth()]=1});
  const nowRef=getTrustedNow(),curYearNow=nowRef.getFullYear();
- const curYMTrusted=nowRef.getFullYear()*12+nowRef.getMonth();
+ const minYMTrusted=2027*12+0; // Gennaio 2027 sempre visibile come primo mese operativo
+ const curYMTrusted=Math.max(minYMTrusted,nowRef.getFullYear()*12+nowRef.getMonth());
  const prevYearBuckets={};
  Object.keys(months).filter(key=>admin||S.auto===false||+key<=curYMTrusted).sort((a,b)=>+a-+b).forEach(key=>{
   const y=Math.floor(key/12),m=key%12,sec=el('details',null,'month'),g=el('div',null,'mgrid');
@@ -1618,7 +1620,7 @@ function renderPersonalStats(){
  bBox.append(el('strong','La mia Banca Ore'),el('div','Maturate: '+fmt(bTot.totCrediti)+' · Utilizzate: '+fmt(bTot.assorbitoDaBanca),'mute'),el('div',null,'',bBtn.parentNode).appendChild(bBtn));
  L.append(bBox);
  const now=getTrustedNow();
- const maxMonthIdx=(!admin&&now.getFullYear()===2027)?now.getMonth():(!admin&&now.getFullYear()<2027)?-1:11;
+ const maxMonthIdx=(!admin&&now.getFullYear()===2027)?now.getMonth():(!admin&&now.getFullYear()<2027)?0:11;
  for(let m=0;m<=maxMonthIdx;m++){
   const t=contaMese(me,2027,m);if(!admin&&!S.showWeek)t.ord=0;
   const mDays=Array.from({length:new Date(2027,m+1,0).getDate()},(_,g)=>new Date(2027,m,g+1,12));
@@ -1886,7 +1888,7 @@ function openBancaPopup(personName,lista){
  const u=uname(personName);
  const baseList=(lista&&lista.length)?lista:plast.map(d=>d.date);
  const nowRef=getTrustedNow();
- const curYM=nowRef.getFullYear()*12+nowRef.getMonth();
+ const curYM=Math.max(2027*12+0,nowRef.getFullYear()*12+nowRef.getMonth());
  const effList=(!admin&&S.auto!==false)?baseList.filter(d=>d.getFullYear()*12+d.getMonth()<=curYM):baseList;
  const b=bancaOreCalcolo(u,effList);
  const alloc=getPersonDayAlloc(personName);
@@ -2066,6 +2068,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.30',date:'2026-12-14 18:22',title:'Fix sblocco primo mese operativo Gennaio 2027 per dipendenti'},
  {ver:'v1.29',date:'2026-12-14 18:20',title:'Fix filtro giorni dipendente per Ilaria e avviso periodo vuoto'},
  {ver:'v1.28',date:'2026-12-14 18:10',title:'Conteggio automatico ore/ferie/permessi, riepilogo dipendenti home e mesi banca ore'},
  {ver:'v1.27',date:'2026-12-14 17:52',title:'Ferie in Assenze, sblocco progressivo mesi da data online e blocco cambio ora telefono'},
