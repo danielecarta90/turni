@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.16">
-<meta name="app-revision-count" content="16">
+<meta name="app-version" content="1.17">
+<meta name="app-revision-count" content="17">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.16 (Revisione #16)
+- Versione corrente: 1.17 (Revisione #17)
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
-  di `app-version` (es. 1.16 -> 1.17), aumenta di +1 `app-revision-count`,
+  di `app-version` (es. 1.17 -> 1.18), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label nel menu laterale e aggiungi
   una nuova voce in cima allo storico qui sotto con data e sintesi modifiche.
 - STORICO REVISIONI:
+  * v1.17 (2026-12-14): Pulsante Stampa visibile sempre anche in modalita dipendente/Ilaria; in Modifica giornata con TURNO SCOPERTO vengono precompilate le fasce previste (es. 09:00-13:30 mattina, 16:00-20:00 pomeriggio) pronte per scegliere il personale.
   * v1.16 (2026-12-14): Ripristinati avviso sperimentale e tasto Stampa per dipendenti (con promemoria sperimentale); aggiunto tracker versione/revisioni e indicatore v1.16 nel menu.
   * v1.15: Sezione ferie estive, precedenze Ferragosto e avviso sperimentale in header.
 =============================================================================
@@ -78,9 +79,10 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:fi
 #cal{overflow-x:auto}
 @page{size:A4 landscape;margin:8mm}
 @media print{:root,:root[data-theme="dark"]{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#999;--red:#c00;--warn-bg:#fff}main{max-width:none;padding:0}main>:not(#cal){display:none}#cal{overflow:visible}.month{break-inside:avoid;page-break-inside:avoid}.month:nth-of-type(2n){break-after:page;page-break-after:always}.month:last-child{break-after:auto;page-break-after:auto}.month h3{margin:0 0 4px}.month+.month{margin-top:12px}.month:nth-of-type(2n+1){margin-top:0}.mgrid{grid-template-columns:repeat(7,minmax(0,1fr))}.mgrid>div{font-size:.78rem;line-height:1.3}.note{margin-top:4px}.pen{height:20px}.edit{display:none!important}}
-.viewer .adm,.viewer #sum{display:none!important}.cell em{font-weight:700;font-style:normal}.edit{margin-top:8px;align-self:flex-start}
+.viewer .adm,.viewer #sum{display:none!important}
+.viewer #print,#print{display:inline-flex!important}.cell em{font-weight:700;font-style:normal}.edit{margin-top:8px;align-self:flex-start}
 dialog{color:var(--ink);max-width:92vw;border:1px solid var(--line);border-radius:12px;background:var(--card)}dialog::backdrop{background:rgba(10,18,24,.48);backdrop-filter:blur(2px)}[hidden]{display:none!important}
-@media print{.edit,.bar,dialog{display:none!important}main>#app{display:block!important}#app>:not(#cal){display:none!important}}
+@media print{.edit,.bar,#print,dialog{display:none!important}main>#app{display:block!important}#app>:not(#cal){display:none!important}}
 .old,.new{color:var(--red)}.old{display:block}.new{font-weight:700}.blu{color:#1565c0}@media(prefers-color-scheme:dark){.blu{color:#82b7ff}}@media print{.blu{color:#1565c0}}
 
 .agg-pill{display:inline-block;margin-top:3px;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--acc) 15%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));color:var(--acc);font-size:.76rem;font-weight:700}
@@ -203,7 +205,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="burger" type="button" class="nav-btn">☰ Menu <span id="top-nbadge" class="app-badge" hidden>0</span></button>
   <button id="view-emp" type="button" hidden>Vista dipendente</button>
   <button id="mine" type="button" hidden>Mostra tutti i giorni</button>
-  <button id="print" type="button" class="adm">Stampa</button>
+  <button id="print" type="button">Stampa</button>
   <button id="out" type="button">Esci</button>
  </nav>
 </header>
@@ -336,7 +338,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right">Versione 1.16 · Uso sperimentale</p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right">Versione 1.17 · Uso sperimentale</p>
  </div>
 </dialog>
 
@@ -1639,7 +1641,32 @@ function openDayEditor(dateIso,labelText){
  $('dtitle').textContent='Modifica giornata · '+nice(dateIso)+(labelText?' ('+labelText+')':'');
  const body=$('dbody');body.replaceChildren();
  const slotsWrap=el('div');slotsWrap.id='dslots-wrap';
- const curSlots=getDaySlots(dObj);
+ const dayPlanObj=(plast||[]).find(x=>iso(x.date)===dateIso);
+ const isUncoveredDay=!!(dayPlanObj&&scoperto(dayPlanObj));
+ let curSlots=getDaySlots(dObj);
+ if(isUncoveredDay){
+  if(dayPlanObj.sat){
+   const needB=Math.max(0,(+S.sb||0)-(dayPlanObj.p?.b?.names?.length||0));
+   const curSatB=curSlots.filter(s=>isPomSlot(s.da,s.a)).length;
+   const toAdd=Math.max(needB,Math.max(0,(+S.sb||0)-curSatB));
+   for(let i=0;i<toAdd;i++){
+    curSlots.push({n:'',da:'14:30',a:'21:00',p:0,doppio:false});
+   }
+  }else{
+   for(const[sh,daDef,aDef]of[['m','09:00','13:30'],['p','16:00','20:00']]){
+    if(dayPlanObj[sh]?.off)continue;
+    for(const r of ['c','b']){
+     const stObj=dayPlanObj[sh]?.[r];
+     const reqCnt=+(S[sh+r]||0);
+     const curNames=(stObj?.names||[]).filter(Boolean);
+     const missingCnt=Math.max(stObj?.miss||0,reqCnt>0&&curNames.length===0?reqCnt:0,Math.max(0,reqCnt-curNames.length));
+     for(let i=0;i<missingCnt;i++){
+      curSlots.push({n:'',da:daDef,a:aDef,p:0,doppio:false});
+     }
+    }
+   }
+  }
+ }
 
  function addSlotRow(st={n:'',da:'08:30',a:'14:30',p:0,doppio:false}){
   const card=el('div',null,'slot-card');
@@ -1710,6 +1737,11 @@ function openDayEditor(dateIso,labelText){
  aggSec.append(aggRow);
  body.append(aggSec);
 
+ if(isUncoveredDay){
+  const warnBox=el('div','⚠ TURNO SCOPERTO: fasce orarie previste preimpostate (es. 09:00–13:30 mattina, 16:00–20:00 pomeriggio). Seleziona il personale e clicca su "Salva giornata".','var-abs');
+  warnBox.style.marginBottom='10px';
+  body.append(warnBox);
+ }
  body.append(slotsWrap);
  curSlots.forEach(addSlotRow);
 
