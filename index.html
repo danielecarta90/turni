@@ -19,9 +19,9 @@ AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
-  una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe né nomi/username di utenti o amministratori).
+  una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe e MAI nomi o username di persone, utenti o amministratori per privacy).
 - STORICO REVISIONI:
-  * v1.33 (2026-12-14 18:45): Menu laterale utenti con visione completa turni (domeniche e settimanali), Fabiola preimpostata
+  * v1.33 (2026-12-14 18:45): Menu laterale utenti con visione completa turni (domeniche e settimanali), primo utente preimpostato
   * v1.32 (2026-12-14 18:35): Requisiti password (min. 6 caratteri, maiuscola, minuscola, numero) con checklist live
   * v1.31 (2026-12-14 18:27): Finestra trimestrale mobile in Home e storico/raggruppamento annuale nel menu laterale
   * v1.30 (2026-12-14 18:22): Fix sblocco primo mese operativo Gennaio 2027 per dipendenti
@@ -383,7 +383,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
     <p class="mute" style="margin:0 0 8px;font-size:.85rem">Utenti con accesso dipendente che vedono tutti i turni (domeniche, festivi e settimanali lun–sab), anche senza essere assegnati.</p>
     <div id="list-fullview"></div>
     <div class="row" style="margin-top:8px">
-     <input id="new-fullview" placeholder="Nome utente o nome (es. Fabiola)" aria-label="Nuovo utente con visibilità completa">
+     <input id="new-fullview" placeholder="Nome utente o nome" aria-label="Nuovo utente con visibilità completa">
      <button id="add-fullview-btn" type="button">Aggiungi</button>
     </div>
    </div>
@@ -2208,7 +2208,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
- {ver:'v1.33',date:'2026-12-14 18:45',title:'Menu laterale utenti con visione completa turni (domeniche e settimanali), Fabiola preimpostata'},
+ {ver:'v1.33',date:'2026-12-14 18:45',title:'Menu laterale utenti con visione completa turni (domeniche e settimanali), primo utente preimpostato'},
  {ver:'v1.32',date:'2026-12-14 18:35',title:'Requisiti password (min. 6 caratteri, maiuscola, minuscola, numero) con checklist live'},
  {ver:'v1.31',date:'2026-12-14 18:27',title:'Finestra trimestrale mobile in Home e storico/raggruppamento annuale nel menu laterale'},
  {ver:'v1.30',date:'2026-12-14 18:22',title:'Fix sblocco primo mese operativo Gennaio 2027 per dipendenti'},
