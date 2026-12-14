@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.22">
-<meta name="app-revision-count" content="22">
+<meta name="app-version" content="1.23">
+<meta name="app-revision-count" content="23">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.22 (Revisione #22) – Rilascio: 2026-12-14 17:07
+- Versione corrente: 1.23 (Revisione #23) – Rilascio: 2026-12-14 17:12
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.20 -> 1.21); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (formato `YYYY-MM-DD HH:MM`) e sintesi modifiche.
 - STORICO REVISIONI:
+  * v1.23 (2026-12-14 17:12): Risolto errore JavaScript in output() dovuto alla variabile locale stats che oscurava la funzione stats(); ripristinata la visualizzazione completa dei turni in home; aggiunta in schermata di login versione, sviluppatore greatdna2 e diritti riservati.
   * v1.22 (2026-12-14 17:07): Schermata di login essenziale (solo indicazione versione corrente senza dettagli revisioni); post-login rimosso il banner superiore duplicato e spostata la dicitura "Sviluppato da greatdna2 · Tutti i diritti riservati." nel footer in fondo alla pagina (visibile solo dopo il login), lasciando la cronologia revisioni cliccabile nel menu laterale.
   * v1.21 (2026-12-14 16:59): Inserita regola obbligatoria per registrare data e ora esatta di ogni rilascio (YYYY-MM-DD HH:MM) sia nel codice che nella cronologia versioni visibile in app.
   * v1.20 (2026-12-14 16:52): Indicazione sviluppatore greatdna2 e diritti riservati sia nella schermata di accesso che nella home dopo il login; regola di passaggio da x.99 a (x+1).0 (es. 1.99 -> 2.0) e nota istruzioni di versione nel codice.
@@ -194,7 +195,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.22</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.23 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -366,7 +367,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.22 (14/12/2026 17:07) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.23 (14/12/2026 17:12) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -1016,7 +1017,7 @@ $('fsend').onclick=()=>{
  addDoc(rq,{type:'ferie',from:me,days,state:'attesa',ts:Date.now(),store:shop}).then(()=>{fsel.clear();ferieUI()}).catch(()=>alert('Richiesta non inviata.'))
 };
 function output(){
- const{days,stats,diffNotes}=plan(),sum=$('sum'),cal=$('cal');window.__lastDiffNotes=diffNotes||[];sum.replaceChildren();cal.replaceChildren();
+ const{days,stats:planStats,diffNotes}=plan(),sum=$('sum'),cal=$('cal');window.__lastDiffNotes=diffNotes||[];sum.replaceChildren();cal.replaceChildren();
  const du=displayUser();
  if($('greet'))$('greet').textContent=du?'Ciao, '+du+'!':'Ciao!';
  $('mine').hidden=admin||!myRole();
@@ -1028,13 +1029,13 @@ function output(){
  if($('dreqbtn'))$('dreqbtn').textContent=S.noDateReq?'Riattiva richieste date':'Blocca richieste date';
  updateDateReqUI();
  {const k=Object.keys(S.lock||{}).sort().pop();$('lockinfo').textContent=k?'Turni bloccati fino al '+nice(k)+'.':'Nessun turno bloccato.'}
- if($('menu').open){const r=myRole();if(r&&me!=='mpm_admin')$('pname').textContent=who(r,me);stats()}
- if(!stats.length&&admin){sum.append(el('p','Aggiungi i nomi dal menu laterale: i turni si compilano da soli.','mute'))}
+ if($('menu').open){const r=myRole();if(r&&me!=='mpm_admin')$('pname').textContent=who(r,me);renderPersonalStats()}
+ if(!planStats.length&&admin){sum.append(el('p','Aggiungi i nomi dal menu laterale: i turni si compilano da soli.','mute'))}
  const[vDa,vA]=vista(),showW=admin||!!S.showWeek,vm=showW?$('vm').value:'all',vedi=sab=>vm==='all'||(vm==='sett')===!!sab,extra=admin?[]:extraDi(me).filter(e=>e.k>=vDa&&e.k<=vA&&vedi(new Date(e.k+'T12:00').getDay()!==0&&!holiday(new Date(e.k+'T12:00'))));
  const listaPeriodo=[];
  for(let d=new Date(vDa+'T12:00'),g=0;iso(d)<=vA&&g<800;d.setDate(d.getDate()+1),g++)listaPeriodo.push(new Date(d));
  const t=el('table'),head=el('tr');['Nome','Giornate','Domeniche','Mattine','Pomeriggi','Sabati','Saldo ordinario','Tot. extra'].forEach(h=>head.append(el('th',h)));t.append(head);
- stats.forEach(x=>{
+ planStats.forEach(x=>{
   const tr=el('tr'),u=uname(x.name);
   const ct=x.ext?{ord:0,extra:0,pre:0,preF:0}:conta(u,listaPeriodo,days);
   const ordLav=ct.ord+ct.pre-ct.preF;
@@ -1474,7 +1475,7 @@ function conta(u,lista,daysList){
  return t
 }
 const contaMese=(u,y,m)=>conta(u,Array.from({length:new Date(y,m+1,0).getDate()},(_,g)=>new Date(y,m,g+1,12)));
-function stats(){
+function renderPersonalStats(){
  const L=$('pstats');L.replaceChildren();if(!myRole()||forced)return;
  const now=new Date();
  for(let m=0;m<12;m++){
@@ -1801,6 +1802,10 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.23',date:'2026-12-14 17:12',title:'Fix visualizzazione turni in home e info complete in login',items:[
+  'Risolto il blocco della funzione output() causato dalla variabile stats che sovrascriveva la funzione omonima, ripristinando subito tutti i turni nel calendario.',
+  'Mostrati in pagina di login versione corrente, sviluppatore greatdna2 e diritti riservati.'
+ ]},
  {ver:'v1.22',date:'2026-12-14 17:07',title:'Pulizia schermata login, footer diritti post-login e storico nel menu laterale',items:[
   'Nella pagina di autenticazione viene mostrata esclusivamente l’indicazione della versione corrente (Versione 1.22), senza dettagli di revisione.',
   'Dopo il login, la dicitura "Sviluppato da greatdna2 · Tutti i diritti riservati." compare solo nel footer in fondo alla pagina, eliminando i riquadri duplicati e lasciando la cronologia completa delle revisioni nel menu laterale.'
@@ -2167,7 +2172,7 @@ function openMenu(first){
  if($('menu-notif-sec'))$('menu-notif-sec').hidden=first||(!admin&&(!myRole()||(!!S.noSwap)));
  showPw(false);$('pmsg').textContent='';for(const k of ['p0','p1','p2'])$(k).value='';
  $('switch').hidden=me!=='mpm_admin';$('switch').textContent='⇄ Sei su '+NEGOZI[shop].nome+' · passa a '+NEGOZI[shop==='balduina'?'apuleio':'balduina'].nome;
- stats();if(!$('menu').open)$('menu').showModal()
+ renderPersonalStats();if(!$('menu').open)$('menu').showModal()
 }
 function showPw(on){for(const k of ['p0','p1','p2'])$(k).type=on?'text':'password';$('peye').textContent=on?'🙈 Nascondi le password':'👁 Mostra le password'}
 $('peye').onclick=()=>showPw($('p0').type==='password');
