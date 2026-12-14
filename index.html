@@ -35,8 +35,19 @@ small,.mute{color:var(--mute)}
 .miss{color:var(--red);font-weight:600}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card)}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
-.mgrid>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.86rem;overflow-wrap:anywhere;break-inside:avoid;display:flex;flex-direction:column}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mgrid>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 7px;font-size:.8rem;line-height:1.32;overflow-wrap:anywhere;break-inside:avoid;display:flex;flex-direction:column}
+@media(min-width:600px){
+ .mgrid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+ .mgrid>div{padding:8px;font-size:.86rem;line-height:1.4}
+}
+.extra-link{background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));color:var(--acc);border-radius:6px;padding:2px 8px;font-weight:700;font-size:.86rem;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.extra-link:hover{background:color-mix(in srgb,var(--acc) 24%,var(--card))}
+#edlg{width:min(460px,94vw);max-height:85vh;overflow:auto;padding:16px}
+.extra-day-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--bg)}
+.lp-dir-pill{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.74rem;font-weight:700;margin-right:6px}
+.lp-out{background:var(--warn-bg);color:var(--warn)}
+.lp-in{background:color-mix(in srgb,var(--acc) 16%,var(--card));color:var(--acc)}
 .cell.on{border-color:color-mix(in srgb,var(--line) 75%,var(--ink))}
 .n{font-size:1rem;color:var(--mute);display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:4px}
 .on .n{color:var(--red);font-weight:700;font-size:1.3rem}
@@ -114,10 +125,16 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 .filt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:12px}
 .filt-bar label{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:var(--mute)}
 @media(max-width:440px){
+ main{padding:0 10px 44px}
+ .sticky-head{padding:8px 10px;margin:0 -10px 12px}
  .brand-mpm{font-size:1.15rem}
  .brand-sub{font-size:1rem}
  .brand-banner{padding:5px 9px;gap:5px}
  .greet-name{font-size:.92rem}
+ .month summary{padding:8px;font-size:.92rem}
+ .n{font-size:.92rem;gap:4px}
+ .on .n{font-size:1.12rem}
+ .edit{padding:2px 5px!important;font-size:.72rem!important}
 }
 .mgrid>div.sab{background:#f0e8fc;border:2px solid #7c4dbe;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mgrid>.sab .n,.mgrid>.sab em{color:#6b3fb0}
 @media(prefers-color-scheme:dark){.mgrid>div.sab{background:#2a2140;border-color:#a98ae0}.mgrid>.sab .n,.mgrid>.sab em{color:#c9b0f5}}
@@ -232,8 +249,19 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
    <div class="acc-body" id="abs"></div>
   </details>
 
-  <details class="acc-sec">
-   <summary>Prestiti all’altro punto vendita</summary><div class="acc-body"><label class="row">Persona <select id="lp-who"></select></label><p class="row" id="lp-days" style="flex-wrap:wrap;justify-content:flex-start"></p><label class="row">Dal <input type="date" id="lp-da"></label><label class="row">Al <input type="date" id="lp-a"></label><label class="row">Dalle <input type="time" id="lp-h1" value="14:30"></label><label class="row">Alle <input type="time" id="lp-h2" value="21:00"></label><button id="lpsave" type="button">Salva prestito</button><div id="lp-list"></div></div>
+  <details class="acc-sec" id="acc-prestiti">
+   <summary id="lp-title">Prestiti tra punti vendita</summary>
+   <div class="acc-body">
+    <label class="row">Operazione <select id="lp-dir"></select></label>
+    <label class="row">Persona <select id="lp-who"></select></label>
+    <p class="row" id="lp-days" style="flex-wrap:wrap;justify-content:flex-start"></p>
+    <label class="row">Dal <input type="date" id="lp-da"></label>
+    <label class="row">Al <input type="date" id="lp-a"></label>
+    <label class="row">Dalle <input type="time" id="lp-h1" value="14:30"></label>
+    <label class="row">Alle <input type="time" id="lp-h2" value="21:00"></label>
+    <button id="lpsave" type="button">Salva prestito</button>
+    <div id="lp-list" style="margin-top:10px"></div>
+   </div>
   </details>
 
   <details class="acc-sec">
@@ -302,6 +330,16 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 <dialog id="adlg" class="box"><h3 id="aname"></h3><div id="amonths"></div><h3 id="aform">Nuova assenza</h3><label class="row">Dal <input type="date" id="a1"></label><label class="row">Al <input type="date" id="a2"></label><p class="row"><button id="asave" type="button">Salva assenza</button><button id="aclose" type="button">Chiudi</button></p></dialog>
 <dialog id="scelta" class="box"><h2 style="margin-top:0">Scegli il punto vendita</h2><p><button id="go-balduina" type="button" class="menu-nav-item">Balduina</button></p><p><button id="go-apuleio" type="button" class="menu-nav-item">Apuleio</button></p></dialog>
 <dialog id="wdlg" class="box"><h3 id="wtitle"></h3><div id="wrows"></div><p class="row"><button id="wadd" type="button">+ Aggiungi persona</button><button id="wsave" type="button">Salva</button><button id="wno" type="button">Annulla</button></p></dialog>
+<dialog id="edlg" class="box">
+ <div class="menu-head" style="margin-bottom:10px">
+  <div>
+   <h3 id="etitle" style="margin:0">Dettaglio turni extra</h3>
+   <small id="esub" class="mute"></small>
+  </div>
+  <button id="eclose" type="button">Chiudi</button>
+ </div>
+ <div id="elist"></div>
+</dialog>
 </main>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -319,6 +357,7 @@ let S={c:[],b:[],s:[],mc:1,mb:1,pc:1,pb:1,from:'2027-01-01',to:'2027-12-31',patr
 const $=i=>document.getElementById(i);
 let admin=false;
 const save=()=>{if(admin)setDoc(ref,S).catch(()=>alert('Salvataggio non riuscito: controlla la connessione.'))};
+const saveAltro=()=>{if(admin)setDoc(rif(altroNeg()),altro).catch(()=>alert('Salvataggio altro punto vendita non riuscito: controlla la connessione.'))};
 const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 const md=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
 
@@ -332,7 +371,7 @@ tickClock();
 setInterval(tickClock,1000);
 
 /* Backdrop click-outside to close dialogs */
-['menu','ndlg','udlg','adlg','dlg'].forEach(id=>{
+['menu','ndlg','udlg','adlg','dlg','edlg','wdlg'].forEach(id=>{
  const d=$(id);if(!d)return;
  d.addEventListener('click',e=>{
   if(id==='menu'&&forced)return;
@@ -649,33 +688,164 @@ function extraDi(u){
  const suo=n=>n.endsWith(coda)&&uname(n.slice(0,-coda.length))===u;
  Object.keys({...lock,...ovr}).sort().forEach(k=>{for(const t of ['m','p']){
   const o=ovr[k]?.[t]||lock[k]?.[t];if(!o||o.off)continue;
-  const r=['c','b'].find(x=>(o[x]||[]).some(suo));if(r)out.push({k,t,r})}});
- (S.prestiti||[]).filter(p=>uname(p.n)===u).forEach(p=>{for(let d=new Date(p.from+'T12:00'),g=0;iso(d)<=p.to&&g<800;d.setDate(d.getDate()+1),g++){const k=iso(d),t=turno(p);if(!vale(p,k))continue;const i=out.findIndex(e=>e.k===k&&e.t===t);if(i>=0)out.splice(i,1);out.push({k,t,r:p.r,da:p.da,a:p.a})}});
+  const r=['c','b'].find(x=>(o[x]||[]).some(suo));if(r)out.push({k,t,r,dove:NEGOZI[altroNeg()].nome})}});
+ (S.prestiti||[]).filter(p=>uname(p.n)===u).forEach(p=>{for(let d=new Date(p.from+'T12:00'),g=0;iso(d)<=p.to&&g<800;d.setDate(d.getDate()+1),g++){const k=iso(d),t=turno(p);if(!vale(p,k))continue;const i=out.findIndex(e=>e.k===k&&e.t===t);if(i>=0)out.splice(i,1);out.push({k,t,r:p.r,da:p.da,a:p.a,dove:NEGOZI[altroNeg()].nome})}});
  return out.sort((a,b)=>a.k.localeCompare(b.k))
 }
-const orario=e=>{if(e.da)return e.da+'–'+e.a;const d=new Date(e.k+'T12:00');return e.t==='m'?'9–13.30':d.getDay()===6&&!holiday(d)?'14.30–21':'16–20'};
-let lpEdit=null;
+const orario=e=>{if(e.da)return e.da+'–'+e.a;const d=new Date(e.k+'T12:00');return e.t==='m'?'9:00–13:30':d.getDay()===6&&!holiday(d)?'14:30–21:00':'16:00–20:00'};
+
+function extraCalendarioRapido(u,personName,daysList){
+ const items=[];
+ // 1. Turni extra nei giorni festivi / domeniche sul punto vendita corrente
+ (daysList||plast).forEach(day=>{
+  if(day.sat)return;
+  const k=iso(day.date);
+  for(const[s,slotOrario]of[['m','9:00–13:30'],['p','16:00–20:00']]){
+   if(day[s].off)continue;
+   for(const[r,roleName]of[['c','Cassa'],['b','Banco']]){
+    if((day[s][r].names||[]).some(n=>uname(n)===u)){
+     items.push({k,ora:slotOrario,ore:s==='m'?4.5:4,desc:day.label+' · '+roleName+' ('+NEGOZI[shop].nome+')',tipo:'festivo'});
+    }
+   }
+  }
+ });
+ // 2. Turni in prestito presso l'altro punto vendita
+ extraDi(u).forEach(e=>{
+  const d=new Date(e.k+'T12:00');
+  const ore=e.da?durata(e):e.t==='m'?4.5:d.getDay()===6&&!holiday(d)?6.5:4;
+  items.push({k:e.k,ora:orario(e),ore,desc:'Prestito a '+e.dove+' · '+(e.r==='c'?'Cassa':'Banco'),tipo:'prestito'});
+ });
+ // 3. Eventuali turni di persone arrivate in prestito dall'altro negozio
+ (altro.prestiti||[]).filter(p=>uname(p.n)===u).forEach(p=>{
+  for(let d=new Date(p.from+'T12:00'),g=0;iso(d)<=p.to&&g<800;d.setDate(d.getDate()+1),g++){
+   const k=iso(d);if(!vale(p,k))continue;
+   items.push({k,ora:p.da+'–'+p.a,ore:durata(p),desc:'In prestito da '+NEGOZI[altroNeg()].nome+' a '+NEGOZI[shop].nome+' · '+(p.r==='c'?'Cassa':'Banco'),tipo:'prestito'});
+  }
+ });
+ return items.sort((a,b)=>a.k.localeCompare(b.k)||a.ora.localeCompare(b.ora));
+}
+
+function openExtraPopup(personName,daysList){
+ const u=uname(personName);
+ const items=extraCalendarioRapido(u,personName,daysList);
+ const totOre=items.reduce((acc,x)=>acc+x.ore,0);
+ $('etitle').textContent='Calendario rapido extra · '+personName;
+ $('esub').textContent=items.length?(items.length+(items.length===1?' turno extra':' turni extra')+' · Totale '+fmt(totOre)):'Nessun turno extra programmato';
+ const L=$('elist');L.replaceChildren();
+ if(!items.length){
+  L.append(el('p','Nessun turno extra o prestito trovato per '+personName+'.','mute'));
+ }else{
+  let curMonth='';
+  items.forEach(itItem=>{
+   const d=new Date(itItem.k+'T12:00');
+   const mLabel=d.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+   if(mLabel!==curMonth){
+    curMonth=mLabel;
+    const mh=el('div',mLabel[0].toUpperCase()+mLabel.slice(1),'mute');
+    mh.style.cssText='font-weight:700;margin:10px 0 5px;font-size:.85rem;text-transform:uppercase;letter-spacing:.03em';
+    L.append(mh);
+   }
+   const row=el('div',null,'extra-day-row');
+   const left=el('div');
+   const dayStr=d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
+   left.append(el('strong',dayStr[0].toUpperCase()+dayStr.slice(1)),el('div',itItem.desc,'mute'));
+   const right=el('div');
+   right.style.textAlign='right';
+   right.append(el('strong',itItem.ora),el('div',fmt(itItem.ore),'mute'));
+   row.append(left,right);
+   L.append(row);
+  });
+ }
+ $('edlg').showModal();
+}
+$('eclose')?.addEventListener('click',()=>$('edlg').close());
+
+let lpEdit=null; // {dir:'out'|'in', idx:number}
 const GS=[[1,'Lun'],[2,'Mar'],[3,'Mer'],[4,'Gio'],[5,'Ven'],[6,'Sab'],[0,'Dom']];
 for(const[v,t]of GS){const lab=el('label',t+' '),c=el('input');c.type='checkbox';c.value=v;lab.append(c);$('lp-days').append(lab)}
-function lpForm(){
+
+function populateLpWho(){
+ const dir=$('lp-dir')?.value||'out';
  const sel=$('lp-who'),old=sel.value;sel.replaceChildren();
- for(const r of ['c','b','s'])for(const n of S[r]){const o=el('option',n);o.value=r+':'+n;sel.append(o)}
+ const srcData=dir==='out'?S:altro;
+ const labelSuffix=dir==='out'?'':' ('+NEGOZI[altroNeg()].nome+')';
+ for(const r of ['c','b','s']){
+  for(const n of (srcData[r]||[])){
+   const o=el('option',n+labelSuffix);
+   o.value=r+':'+n;
+   sel.append(o);
+  }
+ }
  if([...sel.options].some(o=>o.value===old))sel.value=old;
+}
+$('lp-dir')?.addEventListener('change',()=>{lpEdit=null;populateLpWho()});
+
+function lpForm(){
+ const otherName=NEGOZI[altroNeg()].nome,currName=NEGOZI[shop].nome;
+ if($('lp-title'))$('lp-title').textContent='Prestiti ('+currName+' ↔ '+otherName+')';
+ const dirSel=$('lp-dir');
+ if(dirSel){
+  const curDir=dirSel.value||'out';
+  dirSel.replaceChildren(
+   (()=>{const o=el('option','Dai in prestito a '+otherName);o.value='out';return o})(),
+   (()=>{const o=el('option','Prendi in prestito da '+otherName);o.value='in';return o})()
+  );
+  dirSel.value=curDir;
+ }
+ populateLpWho();
  const L=$('lp-list');L.replaceChildren();
- (S.prestiti||[]).forEach((p,i)=>{
+ const renderLoanItem=(p,i,dir)=>{
   const row=el('div',null,'box'),ed=el('button','Modifica'),del=el('button','Elimina');
-  row.append(el('div',p.n+' · '+GS.filter(g=>p.days.includes(g[0])).map(g=>g[1]).join(', ')+' · '+nice(p.from)+' – '+nice(p.to)+' · '+p.da+'–'+p.a));
-  ed.onclick=()=>{lpEdit=i;sel.value=[...sel.options].find(o=>o.value.slice(2)===p.n)?.value||'';$('lp-da').value=p.from;$('lp-a').value=p.to;$('lp-h1').value=p.da;$('lp-h2').value=p.a;$('lp-days').querySelectorAll('input').forEach(c=>c.checked=p.days.includes(+c.value))};
-  del.dataset.q='ELIMINA IL PRESTITO DI '+p.n.toUpperCase()+'?';del.onclick=()=>{S.prestiti.splice(i,1);lpEdit=null;save();output()};
-  row.append(ed,del);L.append(row)})
+  const head=el('div');
+  const tag=el('span',dir==='out'?'DATO A '+otherName.toUpperCase():'PRESO DA '+otherName.toUpperCase(),'lp-dir-pill '+(dir==='out'?'lp-out':'lp-in'));
+  head.append(tag,el('strong',p.n));
+  const sub=el('div',GS.filter(g=>p.days.includes(g[0])).map(g=>g[1]).join(', ')+' · '+nice(p.from)+' – '+nice(p.to)+' · '+p.da+'–'+p.a,'mute');
+  sub.style.margin='4px 0 6px';
+  row.append(head,sub);
+  ed.onclick=()=>{
+   lpEdit={dir,idx:i};
+   if(dirSel){dirSel.value=dir;populateLpWho();}
+   const whoSel=$('lp-who');
+   whoSel.value=[...whoSel.options].find(o=>o.value.slice(2)===p.n)?.value||'';
+   $('lp-da').value=p.from;$('lp-a').value=p.to;$('lp-h1').value=p.da;$('lp-h2').value=p.a;
+   $('lp-days').querySelectorAll('input').forEach(c=>c.checked=p.days.includes(+c.value));
+  };
+  const qMsg=dir==='out'?'ELIMINA IL PRESTITO DI '+p.n.toUpperCase()+' A '+otherName.toUpperCase()+'?':'ELIMINA IL PRESTITO DI '+p.n.toUpperCase()+' DA '+otherName.toUpperCase()+'?';
+  del.dataset.q=qMsg;
+  del.onclick=()=>{
+   if(dir==='out'){S.prestiti.splice(i,1);save();}
+   else{altro.prestiti.splice(i,1);saveAltro();}
+   lpEdit=null;output();
+  };
+  row.append(ed,' ',del);L.append(row);
+ };
+ (S.prestiti||[]).forEach((p,i)=>renderLoanItem(p,i,'out'));
+ (altro.prestiti||[]).forEach((p,i)=>renderLoanItem(p,i,'in'));
+ if(!(S.prestiti||[]).length&&!(altro.prestiti||[]).length){
+  L.append(el('p','Nessun prestito attivo tra '+currName+' e '+otherName+'.','mute'));
+ }
 }
 $('lp-da').onchange=()=>{$('lp-a').value=$('lp-da').value};
 $('lpsave').onclick=()=>{
+ const dir=$('lp-dir')?.value||'out';
  const w=$('lp-who').value,from=$('lp-da').value,to=$('lp-a').value||from,da=$('lp-h1').value,a=$('lp-h2').value,days=[...$('lp-days').querySelectorAll('input:checked')].map(c=>+c.value);
- if(!w||!from||to<from||!days.length||!da||a<=da)return alert('Controlla persona, giorni, date e orari.');
+ if(!w||!from||to<from||!days.length||!da||a<=da)return alert('Controlla operazione, persona, giorni, date e orari.');
  const n=w.slice(2),q={n,r:w[0]==='c'?'c':'b',days,from,to,da,a};
- if(!confirm('SALVARE il prestito di '+n+' a '+NEGOZI[altroNeg()].nome+'?'))return;
- S.prestiti=S.prestiti||[];if(lpEdit===null)S.prestiti.push(q);else S.prestiti[lpEdit]=q;lpEdit=null;save();output()
+ const otherName=NEGOZI[altroNeg()].nome,currName=NEGOZI[shop].nome;
+ const confMsg=dir==='out'
+  ?'CONFERMI: DARE IN PRESTITO '+n+' da '+currName+' a '+otherName+'?'
+  :'CONFERMI: PRENDERE IN PRESTITO '+n+' da '+otherName+' a '+currName+'?';
+ if(!confirm(confMsg))return;
+ if(dir==='out'){
+  S.prestiti=S.prestiti||[];
+  if(lpEdit&&lpEdit.dir==='out')S.prestiti[lpEdit.idx]=q;else S.prestiti.push(q);
+  save();
+ }else{
+  altro.prestiti=altro.prestiti||[];
+  if(lpEdit&&lpEdit.dir==='in')altro.prestiti[lpEdit.idx]=q;else altro.prestiti.push(q);
+  saveAltro();
+ }
+ lpEdit=null;output()
 };
 function output(){
  const{days,stats,diffNotes}=plan(),sum=$('sum'),cal=$('cal');window.__lastDiffNotes=diffNotes||[];sum.replaceChildren();cal.replaceChildren();
@@ -692,10 +862,49 @@ function output(){
  {const k=Object.keys(S.lock||{}).sort().pop();$('lockinfo').textContent=k?'Turni bloccati fino al '+nice(k)+'.':'Nessun turno bloccato.'}
  if($('menu').open){const r=myRole();if(r&&me!=='mpm_admin')$('pname').textContent=who(r,me);stats()}
  if(!stats.length&&admin){sum.append(el('p','Aggiungi i nomi dal menu laterale: i turni si compilano da soli.','mute'))}
- const t=el('table'),head=el('tr');['Nome','Giornate','Domeniche','Mattine','Pomeriggi','Sabati','Extra'].forEach(h=>head.append(el('th',h)));t.append(head);
- stats.forEach(x=>{const tr=el('tr');[x.name+(' ('+{c:'cassa',b:'banco',s:'scaffalista'}[x.r])+(x.ext?', esterno)':')'),x.days,x.tot,x.m,x.p,x.sat,x.ext?0:extraDi(uname(x.name)).length].forEach(v=>tr.append(el('td',v)));t.append(tr)});
- sum.append(t);
  const[vDa,vA]=vista(),showW=admin||!!S.showWeek,vm=showW?$('vm').value:'all',vedi=sab=>vm==='all'||(vm==='sett')===!!sab,extra=admin?[]:extraDi(me).filter(e=>e.k>=vDa&&e.k<=vA&&vedi(new Date(e.k+'T12:00').getDay()!==0&&!holiday(new Date(e.k+'T12:00'))));
+ const listaPeriodo=[];
+ for(let d=new Date(vDa+'T12:00'),g=0;iso(d)<=vA&&g<800;d.setDate(d.getDate()+1),g++)listaPeriodo.push(new Date(d));
+ const t=el('table'),head=el('tr');['Nome','Giornate','Domeniche','Mattine','Pomeriggi','Sabati','Saldo ordinario','Tot. extra'].forEach(h=>head.append(el('th',h)));t.append(head);
+ stats.forEach(x=>{
+  const tr=el('tr'),u=uname(x.name);
+  const ct=x.ext?{ord:0,extra:0,pre:0,preF:0}:conta(u,listaPeriodo,days);
+  const ordLav=ct.ord+ct.pre-ct.preF;
+  const hContr=x.ext?0:contratto(x.name);
+  let ordText=fmt(ordLav);
+  let ordMiss=false;
+  if(hContr>0){
+   let saldoOrd=0;
+   const startMon=new Date(vDa+'T12:00');
+   while(startMon.getDay()!==1)startMon.setDate(startMon.getDate()-1);
+   for(let lun=new Date(startMon);iso(lun)<=vA;lun.setDate(lun.getDate()+7)){
+    const wDays=Array.from({length:7},(_,g)=>{const d=new Date(lun);d.setDate(d.getDate()+g);return d}).filter(d=>iso(d)>=vDa&&iso(d)<=vA);
+    if(!wDays.length)continue;
+    const w=conta(u,wDays,days),lav=w.ord+w.pre-w.preF,attese=hContr*Math.max(0,wDays.filter(d=>d.getDay()!==0).length-w.nl)/6;
+    saldoOrd+=(lav-attese);
+   }
+   ordText=fmt(ordLav)+' ('+segno(saldoOrd)+')';
+   ordMiss=saldoOrd<0;
+  }
+  const exItems=x.ext?[]:extraCalendarioRapido(u,x.name,days).filter(e=>e.k>=vDa&&e.k<=vA);
+  const exOre=exItems.reduce((acc,e)=>acc+e.ore,0);
+  [x.name+(' ('+{c:'cassa',b:'banco',s:'scaffalista'}[x.r])+(x.ext?', esterno)':')'),x.days,x.tot,x.m,x.p,x.sat].forEach(v=>tr.append(el('td',v)));
+  const tdOrd=el('td',ordText,ordMiss?'miss':'');
+  tr.append(tdOrd);
+  const tdEx=el('td');
+  if(!x.ext){
+   const btnEx=el('button',exItems.length?(exItems.length+' ('+fmt(exOre)+')'):'0 (0 h)','extra-link');
+   btnEx.type='button';
+   btnEx.title='Clicca per vedere calendario rapido e orari extra di '+x.name;
+   btnEx.onclick=()=>openExtraPopup(x.name,days);
+   tdEx.append(btnEx);
+  }else{
+   tdEx.textContent='—';
+  }
+  tr.append(tdEx);
+  t.append(tr);
+ });
+ sum.append(t);
  $('weekbox').hidden=!admin;$('vm').parentElement.hidden=!showW;
  const byDate={},months={};
  const righe=d=>{if(!showW)return[];const k=iso(d),wd=d.getDay();return[...(settimana()[wd]||[]),...arrivi(k).filter(p=>!(wd===6&&turno(p)==='p'))].filter(x=>!prestato(x.n,k)&&!S.abs.some(a=>uname(a.who.slice(2))===uname(x.n)&&a.from&&k>=a.from&&k<=(a.to||a.from)))};
@@ -1040,8 +1249,8 @@ const min=t=>{const[h,m]=t.split(':');return +h*60+ +m};
 const durata=x=>Math.max(0,min(x.a)-min(x.da)-(+x.p||0))/60;
 const fmt=h=>h.toLocaleString('it-IT')+' h';
 const ha=(a,u)=>a.names.some(n=>uname(n)===u);
-function conta(u,lista){
- const t={ord:0,extra:0,dom:0,ass:0,pre:0,preF:0,nl:0},fuori=extraDi(u),byK=Object.fromEntries(plast.map(d=>[iso(d.date),d]));
+function conta(u,lista,daysList){
+ const t={ord:0,extra:0,dom:0,ass:0,pre:0,preF:0,nl:0},fuori=extraDi(u),byK=Object.fromEntries((daysList||plast).map(d=>[iso(d.date),d]));
  for(const d of lista){
   const k=iso(d),p=byK[k],wd=d.getDay();
   fuori.filter(e=>e.k===k).forEach(e=>t.pre+=e.da?durata(e):e.t==='m'?4.5:wd===6&&!holiday(d)?6.5:4);
@@ -1089,7 +1298,17 @@ function oreRiepilogo(){
      const w=conta(u,Array.from({length:7},(_,g)=>{const d=new Date(lun);d.setDate(d.getDate()+g);return d})),lavorate=w.ord+w.pre-w.preF,extra=w.extra+w.preF,diff=lavorate-h*(6-w.nl)/6;
      saldo+=diff;righe.push(el('div','Sett. dal '+nice(iso(lun))+': '+fmt(lavorate)+' + '+fmt(extra)+' extra'+(h?' · saldo '+segno(diff):''),h&&diff<0?'miss':''))
     }
-    box.append(el('strong',n),el('div','Mese: '+fmt(t.ord+t.extra+t.pre)+' totali, di cui extra '+fmt(t.extra+t.preF)),...(h?[el('div','Saldo delle settimane: '+segno(saldo),saldo<0?'miss':'')]:[]),...righe);
+    const mStr='2027-'+String(m+1).padStart(2,'0');
+    const exBtn=el('button','Totale extra: '+fmt(t.extra+t.preF)+' (vedi giorni)','extra-link');
+    exBtn.type='button';
+    exBtn.style.margin='4px 0';
+    exBtn.onclick=()=>openExtraPopup(n,plast.filter(d=>iso(d.date).startsWith(mStr)));
+    box.append(
+     el('strong',n),
+     el('div','Totale ordinario: '+fmt(t.ord+t.pre-t.preF)+(h?' · Saldo ordinario: '+segno(saldo):''),h&&saldo<0?'miss':''),
+     exBtn,
+     ...righe
+    );
     det.append(box)
    })};
   det.ontoggle=riempi;det.open=aperti.has(String(m));L.append(det);riempi()
