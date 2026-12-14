@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.32">
-<meta name="app-revision-count" content="32">
+<meta name="app-version" content="1.33">
+<meta name="app-revision-count" content="33">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.32 (Revisione #32) – Rilascio: 2026-12-14 18:35
+- Versione corrente: 1.33 (Revisione #33) – Rilascio: 2026-12-14 18:45
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe né nomi/username di utenti o amministratori).
 - STORICO REVISIONI:
+  * v1.33 (2026-12-14 18:45): Menu laterale utenti con visione completa turni (domeniche e settimanali), Fabiola preimpostata
   * v1.32 (2026-12-14 18:35): Requisiti password (min. 6 caratteri, maiuscola, minuscola, numero) con checklist live
   * v1.31 (2026-12-14 18:27): Finestra trimestrale mobile in Home e storico/raggruppamento annuale nel menu laterale
   * v1.30 (2026-12-14 18:22): Fix sblocco primo mese operativo Gennaio 2027 per dipendenti
@@ -208,7 +209,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.32 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.33 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -376,6 +377,18 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
    </div>
   </details>
 
+  <details class="acc-sec" id="acc-fullview-users">
+   <summary>Visibilità completa turni (domeniche e settimanali)</summary>
+   <div class="acc-body">
+    <p class="mute" style="margin:0 0 8px;font-size:.85rem">Utenti con accesso dipendente che vedono tutti i turni (domeniche, festivi e settimanali lun–sab), anche senza essere assegnati.</p>
+    <div id="list-fullview"></div>
+    <div class="row" style="margin-top:8px">
+     <input id="new-fullview" placeholder="Nome utente o nome (es. Fabiola)" aria-label="Nuovo utente con visibilità completa">
+     <button id="add-fullview-btn" type="button">Aggiungi</button>
+    </div>
+   </div>
+  </details>
+
   <details class="acc-sec">
    <summary>Blocco e copia</summary>
    <div class="acc-body">
@@ -390,7 +403,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (min. 6 car., maiusc., minusc., numero)" autocomplete="new-password"></p><ul id="pw-rules" class="pw-rules" aria-live="polite"><li id="pwr-len">○ Almeno 6 caratteri (senza spazi iniziali/finali)</li><li id="pwr-up">○ Almeno una lettera maiuscola (A–Z)</li><li id="pwr-lo">○ Almeno una lettera minuscola (a–z)</li><li id="pwr-num">○ Almeno un numero (0–9)</li></ul><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.32 (14/12/2026 18:35) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.33 (14/12/2026 18:45) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -818,6 +831,50 @@ function months(){
   det.append(add);L.append(det)
  }
 }
+function getFullViewList(){
+ return Array.isArray(S.fullViewUsers)?S.fullViewUsers:['Fabiola'];
+}
+function hasFullViewAccess(uKey){
+ if(!uKey)return false;
+ const clean=uname(uKey);
+ return getFullViewList().some(n=>uname(n)===clean);
+}
+function renderFullViewUsers(){
+ const L=$('list-fullview');if(!L)return;
+ L.replaceChildren();
+ const list=getFullViewList();
+ list.forEach((n,idx)=>{
+  const row=el('div',null,'row');
+  const inp=el('input');inp.value=n;inp.setAttribute('aria-label','Utente visibilità completa');
+  inp.onchange=()=>{
+   const v=inp.value.trim();
+   if(!v)return;
+   S.fullViewUsers=getFullViewList();
+   S.fullViewUsers[idx]=v;
+   save();renderFullViewUsers();output();
+  };
+  const del=el('button','Elimina');del.type='button';
+  del.onclick=()=>{
+   S.fullViewUsers=getFullViewList().filter((_,i)=>i!==idx);
+   save();renderFullViewUsers();output();
+  };
+  row.append(inp,del);
+  L.append(row);
+ });
+ if(!list.length)L.append(el('p','Nessun utente configurato.','mute'));
+}
+$('add-fullview-btn')?.addEventListener('click',()=>{
+ const inp=$('new-fullview');if(!inp)return;
+ const v=inp.value.trim();if(!v)return;
+ S.fullViewUsers=[...new Set([...getFullViewList(),v])];
+ inp.value='';
+ save();renderFullViewUsers();output();
+});
+$('new-fullview')?.addEventListener('keydown',e=>{
+ if(e.key==='Enter')$('add-fullview-btn')?.click();
+});
+
+renderFullViewUsers();
 function render(){
  for(const r of ['c','b','s']){
   const L=$('list-'+r);L.replaceChildren();
@@ -1102,7 +1159,7 @@ function output(){
  const{days,stats:planStats,diffNotes}=plan(),sum=$('sum'),cal=$('cal');window.__lastDiffNotes=diffNotes||[];sum.replaceChildren();cal.replaceChildren();
  const du=displayUser();
  if($('greet'))$('greet').textContent=du?'Ciao, '+du+'!':'Ciao!';
- $('mine').hidden=admin||!myRole();
+ $('mine').hidden=admin||!myRole()||hasFullViewAccess(me);
  if($('view-emp')){$('view-emp').hidden=!isIlaria();$('view-emp').textContent=viewAsEmployee?'Torna ad Admin':'Vista dipendente';}
  $('mine').textContent=only?'Mostra tutti i giorni':'Solo i miei giorni';
  $('auto3').checked=S.auto!==false;plast=days;const __errs=[];const __safe=(lbl,fn)=>{try{fn()}catch(e){console.error('Err '+lbl,e);__errs.push(lbl+': '+(e&&e.message?e.message:e))}};__safe('ferieUI',ferieUI);__safe('notices',notices);__safe('weekly',weekly);__safe('oreRiepilogo',oreRiepilogo);__safe('lpForm',lpForm);__safe('form',form);__safe('sabForm',sabForm);
@@ -1113,7 +1170,7 @@ function output(){
  {const k=Object.keys(S.lock||{}).sort().pop();$('lockinfo').textContent=(k?'Turni bloccati fino al '+nice(k)+'.':'Nessun turno bloccato.')+(__errs.length?' [Diagnostica: '+__errs.join(' | ')+']':'')}
  if($('menu').open){const r=myRole();if(r&&me!=='mpm_admin')$('pname').textContent=who(r,me);renderPersonalStats()}
  if(!planStats.length&&admin){sum.append(el('p','Aggiungi i nomi dal menu laterale: i turni si compilano da soli.','mute'))}
- const[vDa,vA]=vista(),showW=admin||!!S.showWeek,vm=showW?$('vm').value:'all',vedi=sab=>vm==='all'||(vm==='sett')===!!sab,extra=admin?[]:extraDi(me).filter(e=>e.k>=vDa&&e.k<=vA&&vedi(new Date(e.k+'T12:00').getDay()!==0&&!holiday(new Date(e.k+'T12:00'))));
+ const[vDa,vA]=vista(),showW=admin||!!S.showWeek||hasFullViewAccess(me),vm=showW?$('vm').value:'all',vedi=sab=>vm==='all'||(vm==='sett')===!!sab,extra=admin?[]:extraDi(me).filter(e=>e.k>=vDa&&e.k<=vA&&vedi(new Date(e.k+'T12:00').getDay()!==0&&!holiday(new Date(e.k+'T12:00'))));
  const listaPeriodo=[];
  for(let d=new Date(vDa+'T12:00'),g=0;iso(d)<=vA&&g<800;d.setDate(d.getDate()+1),g++)listaPeriodo.push(new Date(d));
  try{
@@ -1215,7 +1272,7 @@ function output(){
  const keepPastStart=vDa;
  const keepPastEnd=vA;
  const inKeepRange=k=>k>=keepPastStart&&k<=keepPastEnd;
- const isMyDay=x=>mie(x.date)||['m','p'].some(k=>['c','b'].some(r=>x[k][r].names.some(n=>uname(n)===me)));
+ const isMyDay=x=>hasFullViewAccess(me)||mie(x.date)||['m','p'].some(k=>['c','b'].some(r=>x[k][r].names.some(n=>uname(n)===me)));
  days.filter(x=>vedi(x.sat)&&inKeepRange(iso(x.date))&&(!only||!myRole()||isMyDay(x))&&(!$('f1').value||iso(x.date)>=$('f1').value)&&(!$('f2').value||iso(x.date)<=$('f2').value)).forEach(x=>{byDate[x.date.toDateString()]=x;months[x.date.getFullYear()*12+x.date.getMonth()]=1});
  if(vm!=='fest')for(let d=new Date(keepPastStart+'T12:00'),g=0;iso(d)<=keepPastEnd&&g<1200;d.setDate(d.getDate()+1),g++){
   const k=iso(d),wd=d.getDay();
@@ -2151,6 +2208,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.33',date:'2026-12-14 18:45',title:'Menu laterale utenti con visione completa turni (domeniche e settimanali), Fabiola preimpostata'},
  {ver:'v1.32',date:'2026-12-14 18:35',title:'Requisiti password (min. 6 caratteri, maiuscola, minuscola, numero) con checklist live'},
  {ver:'v1.31',date:'2026-12-14 18:27',title:'Finestra trimestrale mobile in Home e storico/raggruppamento annuale nel menu laterale'},
  {ver:'v1.30',date:'2026-12-14 18:22',title:'Fix sblocco primo mese operativo Gennaio 2027 per dipendenti'},
@@ -2585,7 +2643,7 @@ onAuthStateChanged(auth,async u=>{
  if(!admin&&me!=='utente'&&u.displayName!=='ok'){$('app').hidden=true;if($('dev-footer'))$('dev-footer').hidden=true;openMenu(true)}
  stop=onSnapshot(ref,snap=>{
   if(snap.metadata.hasPendingWrites)return;
-  Object.assign(S,snap.data()||{});
+  Object.assign(S,snap.data()||{});if(!Array.isArray(S.fullViewUsers))S.fullViewUsers=['Fabiola'];renderFullViewUsers();
   document.querySelectorAll('[data-n]').forEach(i=>i.value=S[i.dataset.n]);
   for(const k of ['from','to'])$(k).value=S[k];
   render()
