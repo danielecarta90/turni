@@ -160,7 +160,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 </header>
 
 <h1>Turni di sabati, domeniche e festivi</h1>
-<details class="adm box"><summary>Riepilogo</summary><div class="scroll" id="sum"></div></details>
+<details class="adm box"><summary>Riepilogo</summary><div class="scroll" id="sum"></div><div id="ore"></div></details>
 
 <section id="ask" class="box" hidden>
  <h3>Richiedi un cambio turno</h3>
@@ -608,7 +608,7 @@ function render(){
    inp.value=n;inp.setAttribute('aria-label','Nome');
    const lim=el('input');lim.type='number';lim.min=1;lim.max=5;lim.placeholder=r==='b'?'2':'max';lim.value=S.max[r+':'+n]||'';lim.style.width='64px';lim.setAttribute('aria-label','Massimo domeniche al mese per '+n);
    lim.onchange=()=>{const v=parseInt(lim.value);if(v>0)S.max[r+':'+n]=v;else delete S.max[r+':'+n];save();output()};
-   inp.onchange=()=>{const v=inp.value.trim();if(v){const old=S.max[r+':'+n];delete S.max[r+':'+n];if(old)S.max[r+':'+v]=old;S[r][i]=v;(S.prestiti||[]).forEach(p=>{if(p.n===n)p.n=v});Object.values(S.week||{}).flat().forEach(x=>{if(x.n===n)x.n=v});if(S.nosat?.[r+':'+n]){S.nosat[r+':'+v]=S.nosat[r+':'+n];delete S.nosat[r+':'+n]}S.abs.forEach(a=>{if(a.who===r+':'+n)a.who=r+':'+v})}save();render()};
+   inp.onchange=()=>{const v=inp.value.trim();if(v){const old=S.max[r+':'+n];delete S.max[r+':'+n];if(old)S.max[r+':'+v]=old;S[r][i]=v;if(S.ore&&n in S.ore){S.ore[v]=S.ore[n];delete S.ore[n]}(S.prestiti||[]).forEach(p=>{if(p.n===n)p.n=v});Object.values(S.week||{}).flat().forEach(x=>{if(x.n===n)x.n=v});if(S.nosat?.[r+':'+n]){S.nosat[r+':'+v]=S.nosat[r+':'+n];delete S.nosat[r+':'+n]}S.abs.forEach(a=>{if(a.who===r+':'+n)a.who=r+':'+v})}save();render()};
    del.onclick=()=>{S.abs=S.abs.filter(a=>a.who!==r+':'+n);delete S.max[r+':'+n];if(S.nosat)delete S.nosat[r+':'+n];S[r].splice(i,1);save();render()};
    row.append(inp,lim,del);L.append(row)});
  }
@@ -684,7 +684,7 @@ function output(){
  $('mine').hidden=admin||!myRole();
  if($('view-emp')){$('view-emp').hidden=!isIlaria();$('view-emp').textContent=viewAsEmployee?'Torna ad Admin':'Vista dipendente';}
  $('mine').textContent=only?'Mostra tutti i giorni':'Solo i miei giorni';
- $('auto3').checked=S.auto!==false;plast=days;notices();weekly();lpForm();form();sabForm();
+ $('auto3').checked=S.auto!==false;plast=days;notices();weekly();oreRiepilogo();lpForm();form();sabForm();
  $('weekvis').textContent=S.showWeek?'Nascondi turni lun–sab ai dipendenti':'Mostra turni lun–sab ai dipendenti';
  $('swapbtn').textContent=S.noSwap?'Riattiva cambi turni':'Blocca cambi turni';
  if($('dreqbtn'))$('dreqbtn').textContent=S.noDateReq?'Riattiva richieste date':'Blocca richieste date';
@@ -1040,20 +1040,23 @@ const min=t=>{const[h,m]=t.split(':');return +h*60+ +m};
 const durata=x=>Math.max(0,min(x.a)-min(x.da)-(+x.p||0))/60;
 const fmt=h=>h.toLocaleString('it-IT')+' h';
 const ha=(a,u)=>a.names.some(n=>uname(n)===u);
-function contaMese(u,y,m){
- const t={ord:0,extra:0,dom:0,ass:0,pre:0},fuori=extraDi(u),byK=Object.fromEntries(plast.map(d=>[iso(d.date),d]));
- for(let g=1;g<=new Date(y,m+1,0).getDate();g++){
-  const d=new Date(y,m,g,12),k=iso(d),p=byK[k],wd=d.getDay();
+function conta(u,lista){
+ const t={ord:0,extra:0,dom:0,ass:0,pre:0,preF:0,nl:0},fuori=extraDi(u),byK=Object.fromEntries(plast.map(d=>[iso(d.date),d]));
+ for(const d of lista){
+  const k=iso(d),p=byK[k],wd=d.getDay();
   fuori.filter(e=>e.k===k).forEach(e=>t.pre+=e.da?durata(e):e.t==='m'?4.5:wd===6&&!holiday(d)?6.5:4);
   if(['01/01','15/08','25/12'].includes(md(d)))continue;
   const assente=S.abs.some(a=>uname(a.who.slice(2))===u&&a.from&&k>=a.from&&k<=(a.to||a.from));
   if(assente&&wd)t.ass++;
+  if(wd&&(assente||holiday(d)||['01/01','15/08','25/12'].includes(md(d))))t.nl++;
+  if(!wd||holiday(d))fuori.filter(e=>e.k===k).forEach(e=>t.preF+=e.da?durata(e):e.t==='m'?4.5:4);
   if(holiday(d)){if(p){const am=['c','b'].some(r=>ha(p.m[r],u)),pm=['c','b'].some(r=>ha(p.p[r],u));t.extra+=(am?4.5:0)+(pm?4:0);if(wd===0&&(am||pm))t.dom++}continue}
   if(!assente)(settimana()[wd]||[]).filter(x=>uname(x.n)===u&&!prestato(x.n,k)).forEach(x=>t.ord+=durata(x));
   if(p&&p.sat&&ha(p.p.b,u))t.ord+=6.5
  }
  return t
 }
+const contaMese=(u,y,m)=>conta(u,Array.from({length:new Date(y,m+1,0).getDate()},(_,g)=>new Date(y,m,g+1,12)));
 function stats(){
  const L=$('pstats');L.replaceChildren();if(!myRole()||forced)return;
  const now=new Date();
@@ -1068,6 +1071,30 @@ function stats(){
 try{$('vm').value=localStorage.getItem('vm')||'all'}catch(e){}
 $('vm').onchange=()=>{try{localStorage.setItem('vm',$('vm').value)}catch(e){}output()};
 let oreMese;
+const contratto=n=>+((S.ore||{})[n]??(shop==='balduina'?{Alessia:42,Ilaria:36,Ruben:44}[n]:0))||0;
+const segno=h=>(h>0?'+':'')+fmt(Math.round(h*100)/100);
+function oreRiepilogo(){
+ const L=$('ore');if(!admin){L.replaceChildren();return}
+ const aperti=new Set([...L.querySelectorAll('details[open]')].map(d=>d.dataset.m)),staff=[...S.c,...S.b,...S.s];L.replaceChildren();
+ const c=el('details');c.dataset.m='c';c.open=aperti.has('c');c.append(el('summary','Ore contrattuali settimanali'));
+ staff.forEach(n=>{const lab=el('label',n,'row'),inp=el('input');inp.type='number';inp.min=0;inp.value=contratto(n)||'';inp.onchange=()=>{S.ore=S.ore||{};S.ore[n]=+inp.value||0;save();output()};lab.append(inp);c.append(lab)});L.append(c);
+ for(let m=0;m<12;m++){
+  const det=el('details');det.dataset.m=String(m);det.append(el('summary','Ore di '+new Date(2027,m,1).toLocaleDateString('it-IT',{month:'long'})));
+  let fatto=false;
+  const riempi=()=>{if(fatto||!det.open)return;fatto=true;
+   staff.forEach(n=>{
+    const u=uname(n),h=contratto(n),t=contaMese(u,2027,m),box=el('div',null,'box');let saldo=0;const righe=[];
+    for(let lun=new Date(2027,m,1,12);lun.getMonth()===m;lun.setDate(lun.getDate()+1)){
+     if(lun.getDay()!==1)continue;
+     const w=conta(u,Array.from({length:7},(_,g)=>{const d=new Date(lun);d.setDate(d.getDate()+g);return d})),lavorate=w.ord+w.pre-w.preF,extra=w.extra+w.preF,diff=lavorate-h*(6-w.nl)/6;
+     saldo+=diff;righe.push(el('div','Sett. dal '+nice(iso(lun))+': '+fmt(lavorate)+' + '+fmt(extra)+' extra'+(h?' · saldo '+segno(diff):''),h&&diff<0?'miss':''))
+    }
+    box.append(el('strong',n),el('div','Mese: '+fmt(t.ord+t.extra+t.pre)+' totali, di cui extra '+fmt(t.extra+t.preF)),...(h?[el('div','Saldo delle settimane: '+segno(saldo),saldo<0?'miss':'')]:[]),...righe);
+    det.append(box)
+   })};
+  det.ontoggle=riempi;det.open=aperti.has(String(m));L.append(det);riempi()
+ }
+}
 function weekly(){
  const L=$('week'),w=settimana(),tot={};L.replaceChildren();
  GG.forEach((nome,i)=>{
