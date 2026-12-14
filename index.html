@@ -1342,12 +1342,7 @@ function conta(u,lista,daysList){
   if(holiday(d)){if(p){const am=['c','b'].some(r=>ha(p.m[r],u)),pm=['c','b'].some(r=>ha(p.p[r],u));t.extra+=(am?4.5:0)+(pm?4:0);if(wd===0&&(am||pm))t.dom++}continue}
   if(!assente){
    const daySlots=getDaySlots(d).filter(x=>uname(x.n)===u&&!prestato(x.n,k));
-   if(S.wdayOvr&&Array.isArray(S.wdayOvr[k])){
-    daySlots.forEach(x=>t.ord+=durata(x));
-   }else{
-    (settimana()[wd]||[]).filter(x=>uname(x.n)===u&&!prestato(x.n,k)).forEach(x=>t.ord+=durata(x));
-    if(p&&p.sat&&ha(p.p.b,u))t.ord+=6.5;
-   }
+   daySlots.forEach(x=>t.ord+=durata(x));
   }
   const aggDay=(S.agg||[]).filter(x=>uname(x.n)===u&&x.date===k);
   aggDay.forEach(x=>t.agg+=durata(x));
@@ -1407,7 +1402,7 @@ function oreRiepilogo(){
 // Struttura in S.agg: array di { id, n, date (YYYY-MM-DD), da (HH:MM), a (HH:MM), p (min pausa), nota }
 // Struttura in S.wdayOvr: mappa { "YYYY-MM-DD": [ { n, da, a, p, doppio } ] } per modificare qualsiasi giorno (lun-sab o festivi/domeniche)
 
-const isPomSlot=(da,a)=>min(a)>13*60+30||min(da)>=13*60;
+const isPomSlot=(da,a)=>min(da)>=13*60||min(a)>=18*60;
 const isMattSlot=(da,a)=>min(da)<13*60+30;
 
 function applyAfternoonExcludesMorning(slots){
@@ -1471,6 +1466,8 @@ function getDayContractedShift(u,d){
   const dayObj=plast.find(x=>iso(x.date)===k);
   if(dayObj&&dayObj.p&&dayObj.p.b&&dayObj.p.b.names.some(n=>uname(n)===u))stdOre=6.5;
  }
+ // sabato solo pomeriggio: sostituisce la mattina, non è un permesso
+ if(wd===6&&slots.every(x=>isPomSlot(x.da,x.a)))stdOre=6.5;
  return {k,date:d,slots,oreEff,stdOre,diff:oreEff-stdOre};
 }
 
