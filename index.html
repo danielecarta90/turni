@@ -9,18 +9,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.33">
-<meta name="app-revision-count" content="33">
+<meta name="app-version" content="1.35">
+<meta name="app-revision-count" content="35">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.33 (Revisione #33) – Rilascio: 2026-12-14 18:45
+- Versione corrente: 1.35 (Revisione #35) – Rilascio: 2026-12-14 19:15
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe e MAI nomi o username di persone, utenti o amministratori per privacy).
 - STORICO REVISIONI:
+  * v1.35 (2026-12-14 19:15): Proposte di prestito tra punti vendita con approvazione dell'altro admin
+  * v1.34 (2026-12-14 19:12): Ruolo admin dedicato al punto vendita Apuleio con vista dipendente
   * v1.33 (2026-12-14 18:45): Menu laterale utenti con visione completa turni (domeniche e settimanali), primo utente preimpostato
   * v1.32 (2026-12-14 18:35): Requisiti password (min. 6 caratteri, maiuscola, minuscola, numero) con checklist live
   * v1.31 (2026-12-14 18:27): Finestra trimestrale mobile in Home e storico/raggruppamento annuale nel menu laterale
@@ -209,7 +211,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.33 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.35 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -403,7 +405,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (min. 6 car., maiusc., minusc., numero)" autocomplete="new-password"></p><ul id="pw-rules" class="pw-rules" aria-live="polite"><li id="pwr-len">○ Almeno 6 caratteri (senza spazi iniziali/finali)</li><li id="pwr-up">○ Almeno una lettera maiuscola (A–Z)</li><li id="pwr-lo">○ Almeno una lettera minuscola (a–z)</li><li id="pwr-num">○ Almeno un numero (0–9)</li></ul><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.33 (14/12/2026 18:45) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.35 (14/12/2026 19:15) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -496,7 +498,7 @@ let S={c:[],b:[],s:[],mc:1,mb:1,pc:1,pb:1,from:'2027-01-01',to:'2027-12-31',patr
 const $=i=>document.getElementById(i);
 let admin=false;
 const save=()=>{if(admin)setDoc(ref,S).catch(()=>alert('Salvataggio non riuscito: controlla la connessione.'))};
-const saveAltro=()=>{if(admin)setDoc(rif(altroNeg()),altro).catch(()=>alert('Salvataggio altro punto vendita non riuscito: controlla la connessione.'))};
+const saveAltro=()=>{if(admin&&!isStoreAdminUser(me))setDoc(rif(altroNeg()),altro).catch(()=>alert('Salvataggio altro punto vendita non riuscito: controlla la connessione.'))};
 const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 const md=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
 
@@ -892,12 +894,20 @@ function render(){
 
 function displayUser(){
  if(me==='ilaria')return'Admin Ilaria';
+ if(me==='orietta')return'Admin Apuleio';
  if(admin||me==='mpm_admin')return'Admin';
  const r=myRole();
  if(r){const full=who(r,me);return full.split(' ')[0]||full}
  if(me==='utente')return'Utente';
  return me?me[0].toUpperCase()+me.slice(1):'';
 }
+const isStoreAdminUser=u=>['ilaria','orietta'].includes(uname(u||''));
+const getAssignedStoreForUser=u=>{
+ const clean=uname(u||'');
+ if(clean==='orietta')return 'apuleio';
+ if(clean==='ilaria')return 'balduina';
+ return null;
+};
 const scoperto=d=>['m','p'].some(s=>!d[s].off&&['c','b'].some(r=>{if(d.sat&&(s==='m'||r==='c'))return false;const a=d[s][r];return a.miss>0||(+(d.sat?S.sb:S[s+r])>0&&!a.names.length)}));
 function sabForm(){
  const sel=$('ns-who'),mese=$('ns-mese'),L=$('ns-list'),old=sel.value;
@@ -1029,6 +1039,8 @@ $('lp-dir')?.addEventListener('change',()=>{lpEdit=null;populateLpWho()});
 
 function lpForm(){
  const otherName=NEGOZI[altroNeg()].nome,currName=NEGOZI[shop].nome;
+ if(isStoreAdminUser(me)&&$('lpsave'))$('lpsave').textContent='Invia richiesta prestito';
+ else if($('lpsave'))$('lpsave').textContent='Salva prestito';
  if($('lp-title'))$('lp-title').textContent='Prestiti ('+currName+' ↔ '+otherName+')';
  const dirSel=$('lp-dir');
  if(dirSel){
@@ -1079,6 +1091,23 @@ $('lpsave').onclick=()=>{
  if(!w||!from||to<from||!days.length||!da||a<=da)return alert('Controlla operazione, persona, giorni, date e orari.');
  const n=w.slice(2),q={n,r:w[0]==='c'?'c':'b',days,from,to,da,a};
  const otherName=NEGOZI[altroNeg()].nome,currName=NEGOZI[shop].nome;
+ if(isStoreAdminUser(me)){
+  const targetStore=dir==='out'?altroNeg():shop;
+  const loanReq={
+   type:'prestito',
+   dir,
+   loan:q,
+   fromStore:shop,
+   targetStore,
+   fromUser:me,
+   state:'attesa',
+   ts:Date.now(),
+   store:targetStore
+  };
+  if(!confirm('INVIARE richiesta di prestito ('+(dir==='out'?'dai '+n+' a '+otherName:'chiedi '+n+' da '+otherName)+') in attesa di approvazione?'))return;
+  addDoc(rq,loanReq).then(()=>{lpEdit=null;alert('Richiesta di prestito inviata per approvazione.');}).catch(()=>alert('Invio richiesta prestito non riuscito.'));
+  return;
+ }
  const confMsg=dir==='out'
   ?'CONFERMI: DARE IN PRESTITO '+n+' da '+currName+' a '+otherName+'?'
   :'CONFERMI: PRENDERE IN PRESTITO '+n+' da '+otherName+' a '+currName+'?';
@@ -1160,7 +1189,7 @@ function output(){
  const du=displayUser();
  if($('greet'))$('greet').textContent=du?'Ciao, '+du+'!':'Ciao!';
  $('mine').hidden=admin||!myRole()||hasFullViewAccess(me);
- if($('view-emp')){$('view-emp').hidden=!isIlaria();$('view-emp').textContent=viewAsEmployee?'Torna ad Admin':'Vista dipendente';}
+ if($('view-emp')){$('view-emp').hidden=!isStoreAdminUser(me);$('view-emp').textContent=viewAsEmployee?'Torna ad Admin':'Vista dipendente';}
  $('mine').textContent=only?'Mostra tutti i giorni':'Solo i miei giorni';
  $('auto3').checked=S.auto!==false;plast=days;const __errs=[];const __safe=(lbl,fn)=>{try{fn()}catch(e){console.error('Err '+lbl,e);__errs.push(lbl+': '+(e&&e.message?e.message:e))}};__safe('ferieUI',ferieUI);__safe('notices',notices);__safe('weekly',weekly);__safe('oreRiepilogo',oreRiepilogo);__safe('lpForm',lpForm);__safe('form',form);__safe('sabForm',sabForm);
  $('weekvis').textContent=S.showWeek?'Nascondi turni lun–sab ai dipendenti':'Mostra turni lun–sab ai dipendenti';
@@ -1462,7 +1491,13 @@ function buildReqCard(q,nuovo,isUrgent){
  const reqNum=userRequestCount(q.from);
  const reqTag=' [richieste effettuate: '+reqNum+']';
  let labelText='';
- if(q.type==='date_off'){
+ if(q.type==='prestito'){
+  const ln=q.loan||{};
+  const fStore=NEGOZI[q.fromStore||shop]?.nome||q.fromStore;
+  const tStore=NEGOZI[q.targetStore||altroNeg()]?.nome||q.targetStore;
+  const dTxt=GS.filter(g=>(ln.days||[]).includes(g[0])).map(g=>g[1]).join(', ');
+  labelText='Richiesta prestito ('+(q.dir==='out'?'cede '+ln.n+' da '+fStore+' a '+tStore:'chiede '+ln.n+' da '+tStore+' per '+fStore)+', '+dTxt+' '+nice(ln.from||'')+'–'+nice(ln.to||'')+' '+ln.da+'–'+ln.a+') – '+({attesa:'IN ATTESA DI APPROVAZIONE',approvata:'APPROVATA',respinta:'RESPINTA'}[q.state]||q.state.toUpperCase());
+ }else if(q.type==='date_off'){
   const dList=(q.dates||[]).map(nice).join(', ')||'—';
   labelText='Richiesta date libere ('+dList+') di '+who(q.r,q.from)+reqTag+' – '+({attesa:'IN ATTESA DELL’AMMINISTRATORE',approvata:'APPROVATA DALL’AMMINISTRATORE',respinta:'RESPINTA DALL’AMMINISTRATORE'}[q.state]||q.state.toUpperCase());
  }else{
@@ -1479,7 +1514,24 @@ function buildReqCard(q,nuovo,isUrgent){
  const btn=(t,f)=>{const b=el('button',t);b.onclick=()=>f().catch(()=>alert('Operazione non riuscita.'));box.append(' ',b)};
  if(q.state==='attesa'&&q.to===me)for(const[t,v]of[['Accetta','accettata'],['Rifiuta','rifiutata']])btn(t,()=>updateDoc(doc(db,'richieste',q.id),{state:v}));
  if(q.state==='attesa'&&q.from===me)btn('Annulla richiesta',()=>updateDoc(doc(db,'richieste',q.id),{state:'annullata'}));
- if(q.type==='date_off'){
+ if(q.type==='prestito'){
+  if(admin&&q.state==='attesa'){
+   btn('Approva',async()=>{
+    const ln=q.loan||{};
+    if(q.dir==='out'){
+     // fromStore gave ln.n to targetStore -> if targetStore is current shop, add to altro.prestiti or S.prestiti
+     if(shop===q.targetStore){altro.prestiti=altro.prestiti||[];altro.prestiti.push(ln);saveAltro();}
+     else if(shop===q.fromStore){S.prestiti=S.prestiti||[];S.prestiti.push(ln);save();}
+    }else{
+     // fromStore asked for ln.n from targetStore
+     if(shop===q.targetStore){S.prestiti=S.prestiti||[];S.prestiti.push(ln);save();}
+     else if(shop===q.fromStore){altro.prestiti=altro.prestiti||[];altro.prestiti.push(ln);saveAltro();}
+    }
+    await updateDoc(doc(db,'richieste',q.id),{state:'approvata'});
+   });
+   btn('Respingi',()=>updateDoc(doc(db,'richieste',q.id),{state:'respinta'}));
+  }
+ }else if(q.type==='date_off'){
   if(admin&&q.state==='attesa'){
    btn('Approva',()=>updateDoc(doc(db,'richieste',q.id),{state:'approvata'}));
    btn('Respingi',()=>updateDoc(doc(db,'richieste',q.id),{state:'respinta'}));
@@ -1551,7 +1603,7 @@ function notices(){
  const hideNotif=!admin&&(!myRole()||(!!S.noSwap&&!!S.noDateReq&&!novita));
  if($('menu-notif-sec'))$('menu-notif-sec').hidden=hideNotif;
 
- const actionRequired=mine.filter(q=>(admin?(q.state==='accettata'||(q.type==='date_off'&&q.state==='attesa')):(q.state==='attesa'&&q.to===me)));
+ const actionRequired=mine.filter(q=>(admin?(q.state==='accettata'||((q.type==='date_off'||q.type==='prestito')&&q.state==='attesa')):(q.state==='attesa'&&q.to===me)));
  const badgeCount=actionRequired.length+mine.filter(nuovo).length+unreadDiffs.length;
  [$('top-nbadge'),$('side-nbadge')].forEach(b=>{
   if(!b)return;
@@ -1623,7 +1675,7 @@ document.addEventListener('click',e=>{
  if(q&&!confirm(q.toUpperCase().startsWith('ELIMINA')?q.toUpperCase():q)){e.preventDefault();e.stopImmediatePropagation()}
 },true);
 let only=false,viewAsEmployee=false;
-const isIlaria=()=>me==='ilaria'||uname(me)==='ilaria';
+const isIlaria=()=>isStoreAdminUser(me);
 const hasAdminAccess=()=>me==='mpm_admin'||(isIlaria()&&!viewAsEmployee);
 $('mine').onclick=()=>{only=!only;output()};
 $('view-emp').onclick=()=>{
@@ -2208,6 +2260,8 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.35',date:'2026-12-14 19:15',title:'Proposte di prestito tra punti vendita con approvazione dell\'altro admin'},
+ {ver:'v1.34',date:'2026-12-14 19:12',title:'Ruolo admin dedicato al punto vendita Apuleio con vista dipendente'},
  {ver:'v1.33',date:'2026-12-14 18:45',title:'Menu laterale utenti con visione completa turni (domeniche e settimanali), primo utente preimpostato'},
  {ver:'v1.32',date:'2026-12-14 18:35',title:'Requisiti password (min. 6 caratteri, maiuscola, minuscola, numero) con checklist live'},
  {ver:'v1.31',date:'2026-12-14 18:27',title:'Finestra trimestrale mobile in Home e storico/raggruppamento annuale nel menu laterale'},
@@ -2626,24 +2680,27 @@ onAuthStateChanged(auth,async u=>{
   const scelto=sessionStorage.getItem('negozio');
   if(!NEGOZI[scelto]){$('app').hidden=true;$('scelta').showModal();return}
   shop=scelto
- }else if(me!=='ilaria'){
+ }else if(getAssignedStoreForUser(me)){
+  shop=getAssignedStoreForUser(me);
+  sessionStorage.setItem('negozio',shop);
+ }else if(!isStoreAdminUser(me)){
   const leggi=n=>getDoc(rif(n)).then(x=>x.data()||{}).catch(()=>({})),[a,b]=await Promise.all([leggi('balduina'),leggi('apuleio')]);
   const dentro=d=>['c','b','s'].some(r=>(d[r]||[]).some(n=>uname(n)===me));
   shop=!dentro(a)&&dentro(b)?'apuleio':'balduina'
  }
  ref=rif(shop);
  $('app').querySelector('.brand-sub').textContent='MARKET '+NEGOZI[shop].nome.toUpperCase();
- stopA=onSnapshot(rif(shop==='balduina'?'apuleio':'balduina'),x=>{altro=x.data()||{};output()},()=>{});
+ stopA=isStoreAdminUser(me)?null:onSnapshot(rif(shop==='balduina'?'apuleio':'balduina'),x=>{altro=x.data()||{};output()},()=>{});
  viewAsEmployee=false;
- admin=u.email===mail('MPM_Admin')||u.email===mail('ilaria');
+ admin=u.email===mail('MPM_Admin')||isStoreAdminUser(me);
  if($('greet'))$('greet').textContent='Ciao, '+displayUser()+'!';
  only=!admin&&me!=='utente';
  document.body.classList.toggle('viewer',!admin);
- stopR=onSnapshot(rq,q=>{const tutte=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(x.store||'balduina')===shop);ferieReq=tutte.filter(x=>x.type==='ferie');req=tutte.filter(x=>x.type!=='ferie');output()});
+ stopR=onSnapshot(rq,q=>{const tutte=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(x.store||'balduina')===shop||x.fromStore===shop||x.targetStore===shop);ferieReq=tutte.filter(x=>x.type==='ferie');req=tutte.filter(x=>x.type!=='ferie');output()});
  if(!admin&&me!=='utente'&&u.displayName!=='ok'){$('app').hidden=true;if($('dev-footer'))$('dev-footer').hidden=true;openMenu(true)}
  stop=onSnapshot(ref,snap=>{
   if(snap.metadata.hasPendingWrites)return;
-  Object.assign(S,snap.data()||{});if(!Array.isArray(S.fullViewUsers))S.fullViewUsers=['Fabiola'];renderFullViewUsers();
+  Object.assign(S,snap.data()||{});if(!Array.isArray(S.fullViewUsers))S.fullViewUsers=[];renderFullViewUsers();
   document.querySelectorAll('[data-n]').forEach(i=>i.value=S[i.dataset.n]);
   for(const k of ['from','to'])$(k).value=S[k];
   render()
