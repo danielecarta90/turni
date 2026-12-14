@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.23">
-<meta name="app-revision-count" content="23">
+<meta name="app-version" content="1.24">
+<meta name="app-revision-count" content="24">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.23 (Revisione #23) – Rilascio: 2026-12-14 17:12
+- Versione corrente: 1.24 (Revisione #24) – Rilascio: 2026-12-14 17:17
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.20 -> 1.21); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (formato `YYYY-MM-DD HH:MM`) e sintesi modifiche.
 - STORICO REVISIONI:
+  * v1.24 (2026-12-14 17:17): Corretto il punto e virgola mancante tra L.append(box) e renderSunFestEditor(plast) in weekly() che bloccava il rendering del calendario per gli account Admin (MPM_Admin e Ilaria), e aggiunta protezione try/catch su riepilogo e widget admin.
   * v1.23 (2026-12-14 17:12): Risolto errore JavaScript in output() dovuto alla variabile locale stats che oscurava la funzione stats(); ripristinata la visualizzazione completa dei turni in home; aggiunta in schermata di login versione, sviluppatore greatdna2 e diritti riservati.
   * v1.22 (2026-12-14 17:07): Schermata di login essenziale (solo indicazione versione corrente senza dettagli revisioni); post-login rimosso il banner superiore duplicato e spostata la dicitura "Sviluppato da greatdna2 · Tutti i diritti riservati." nel footer in fondo alla pagina (visibile solo dopo il login), lasciando la cronologia revisioni cliccabile nel menu laterale.
   * v1.21 (2026-12-14 16:59): Inserita regola obbligatoria per registrare data e ora esatta di ogni rilascio (YYYY-MM-DD HH:MM) sia nel codice che nella cronologia versioni visibile in app.
@@ -195,7 +196,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.23 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.24 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -367,7 +368,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.23 (14/12/2026 17:12) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.24 (14/12/2026 17:17) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -1023,17 +1024,18 @@ function output(){
  $('mine').hidden=admin||!myRole();
  if($('view-emp')){$('view-emp').hidden=!isIlaria();$('view-emp').textContent=viewAsEmployee?'Torna ad Admin':'Vista dipendente';}
  $('mine').textContent=only?'Mostra tutti i giorni':'Solo i miei giorni';
- $('auto3').checked=S.auto!==false;plast=days;ferieUI();notices();weekly();oreRiepilogo();lpForm();form();sabForm();
+ $('auto3').checked=S.auto!==false;plast=days;const __errs=[];const __safe=(lbl,fn)=>{try{fn()}catch(e){console.error('Err '+lbl,e);__errs.push(lbl+': '+(e&&e.message?e.message:e))}};__safe('ferieUI',ferieUI);__safe('notices',notices);__safe('weekly',weekly);__safe('oreRiepilogo',oreRiepilogo);__safe('lpForm',lpForm);__safe('form',form);__safe('sabForm',sabForm);
  $('weekvis').textContent=S.showWeek?'Nascondi turni lun–sab ai dipendenti':'Mostra turni lun–sab ai dipendenti';
  $('swapbtn').textContent=S.noSwap?'Riattiva cambi turni':'Blocca cambi turni';
  if($('dreqbtn'))$('dreqbtn').textContent=S.noDateReq?'Riattiva richieste date':'Blocca richieste date';
  updateDateReqUI();
- {const k=Object.keys(S.lock||{}).sort().pop();$('lockinfo').textContent=k?'Turni bloccati fino al '+nice(k)+'.':'Nessun turno bloccato.'}
+ {const k=Object.keys(S.lock||{}).sort().pop();$('lockinfo').textContent=(k?'Turni bloccati fino al '+nice(k)+'.':'Nessun turno bloccato.')+(__errs.length?' [Diagnostica: '+__errs.join(' | ')+']':'')}
  if($('menu').open){const r=myRole();if(r&&me!=='mpm_admin')$('pname').textContent=who(r,me);renderPersonalStats()}
  if(!planStats.length&&admin){sum.append(el('p','Aggiungi i nomi dal menu laterale: i turni si compilano da soli.','mute'))}
  const[vDa,vA]=vista(),showW=admin||!!S.showWeek,vm=showW?$('vm').value:'all',vedi=sab=>vm==='all'||(vm==='sett')===!!sab,extra=admin?[]:extraDi(me).filter(e=>e.k>=vDa&&e.k<=vA&&vedi(new Date(e.k+'T12:00').getDay()!==0&&!holiday(new Date(e.k+'T12:00'))));
  const listaPeriodo=[];
  for(let d=new Date(vDa+'T12:00'),g=0;iso(d)<=vA&&g<800;d.setDate(d.getDate()+1),g++)listaPeriodo.push(new Date(d));
+ try{
  const t=el('table'),head=el('tr');['Nome','Giornate','Domeniche','Mattine','Pomeriggi','Sabati','Saldo ordinario','Tot. extra'].forEach(h=>head.append(el('th',h)));t.append(head);
  planStats.forEach(x=>{
   const tr=el('tr'),u=uname(x.name);
@@ -1094,6 +1096,7 @@ function output(){
   }
   tr.append(tdB);
  });
+ }catch(e){console.error('Err sum',e);sum.append(el('p','Errore riepilogo: '+(e&&e.message?e.message:e),'miss'))}
 
  const byDate={},months={};
  const righe=(d,satOnlyMorning=false)=>{
@@ -1802,6 +1805,10 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.24',date:'2026-12-14 17:17',title:'Fix calendario Admin (MPM_Admin e Ilaria)',items:[
+  'Corretto il punto e virgola mancante in weekly() prima di renderSunFestEditor(plast) che interrompeva la visualizzazione del calendario esclusivamente per gli amministratori.',
+  'Aggiunta protezione anti-blocco sulle sezioni amministrative del riepilogo così il calendario viene sempre renderizzato.'
+ ]},
  {ver:'v1.23',date:'2026-12-14 17:12',title:'Fix visualizzazione turni in home e info complete in login',items:[
   'Risolto il blocco della funzione output() causato dalla variabile stats che sovrascriveva la funzione omonima, ripristinando subito tutti i turni nel calendario.',
   'Mostrati in pagina di login versione corrente, sviluppatore greatdna2 e diritti riservati.'
@@ -1893,7 +1900,7 @@ function renderSunFestEditor(daysList){
 
  const prevWho=wSel.value;
  wSel.replaceChildren();
- const knownPeople=[...new Set([...S.c,...S.b,...S.s,...((S.ext||{}).c||[]),...((S.ext||{}).b||[]),'Brigida','Marco'])];
+ const knownPeople=[...new Set([...(S.c||[]),...(S.b||[]),...(S.s||[]),...((S.ext||{}).c||[]),...((S.ext||{}).b||[]),'Brigida','Marco'])];
  knownPeople.forEach(n=>{
   const optEl=el('option',n);
   optEl.value=n;
@@ -2142,8 +2149,8 @@ function weekly(){
   row.append(bBtn);
   box.append(row);
  });
- L.append(box)
- renderSunFestEditor(plast)
+ L.append(box);
+ renderSunFestEditor(plast);
 }
 let wday;
 function rigaW(x={n:'',da:'07:00',a:'14:30',p:0,doppio:false}){
