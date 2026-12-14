@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.31">
-<meta name="app-revision-count" content="31">
+<meta name="app-version" content="1.32">
+<meta name="app-revision-count" content="32">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.31 (Revisione #31) – Rilascio: 2026-12-14 18:27
+- Versione corrente: 1.32 (Revisione #32) – Rilascio: 2026-12-14 18:35
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe né nomi/username di utenti o amministratori).
 - STORICO REVISIONI:
+  * v1.32 (2026-12-14 18:35): Requisiti password (min. 6 caratteri, maiuscola, minuscola, numero) con checklist live
   * v1.31 (2026-12-14 18:27): Finestra trimestrale mobile in Home e storico/raggruppamento annuale nel menu laterale
   * v1.30 (2026-12-14 18:22): Fix sblocco primo mese operativo Gennaio 2027 per dipendenti
   * v1.29 (2026-12-14 18:20): Fix filtro giorni dipendente per Ilaria e avviso periodo vuoto
@@ -190,6 +191,10 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 .wr{flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}#wdlg{width:min(460px,94vw);max-height:90vh}
 .mgrid>div.ord strong{display:block;font-size:1.15rem;margin-bottom:4px}
 .sperim{display:block;width:100%;order:3;color:var(--mute);font-size:.75rem;font-weight:600;line-height:1.35}.head-top{flex-wrap:wrap}.giorni{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}.giorni button{padding:6px 2px;font-size:.8rem}.giorni button.scelto{background:var(--acc);color:var(--card)}.giorni button:disabled{opacity:.4}
+.pw-rules{margin:8px 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.82rem;list-style:none}
+.pw-rules li{margin:3px 0;color:var(--mute)}
+.pw-rules li.ok{color:#1b7a3d;font-weight:600}
+@media(prefers-color-scheme:dark){.pw-rules li.ok{color:#5ee28b}}
 </style>
 </head>
 <body>
@@ -203,7 +208,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.31 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.32 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -383,9 +388,9 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 
  <div class="menu-sec">
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
-  <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
+  <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (min. 6 car., maiusc., minusc., numero)" autocomplete="new-password"></p><ul id="pw-rules" class="pw-rules" aria-live="polite"><li id="pwr-len">○ Almeno 6 caratteri (senza spazi iniziali/finali)</li><li id="pwr-up">○ Almeno una lettera maiuscola (A–Z)</li><li id="pwr-lo">○ Almeno una lettera minuscola (a–z)</li><li id="pwr-num">○ Almeno un numero (0–9)</li></ul><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.31 (14/12/2026 18:27) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.32 (14/12/2026 18:35) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -2146,6 +2151,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.32',date:'2026-12-14 18:35',title:'Requisiti password (min. 6 caratteri, maiuscola, minuscola, numero) con checklist live'},
  {ver:'v1.31',date:'2026-12-14 18:27',title:'Finestra trimestrale mobile in Home e storico/raggruppamento annuale nel menu laterale'},
  {ver:'v1.30',date:'2026-12-14 18:22',title:'Fix sblocco primo mese operativo Gennaio 2027 per dipendenti'},
  {ver:'v1.29',date:'2026-12-14 18:20',title:'Fix filtro giorni dipendente per Ilaria e avviso periodo vuoto'},
@@ -2490,20 +2496,45 @@ function openMenu(first){
  $('pprofile').textContent=admin?'Gestione completa · '+me:r?'Ruolo: '+({c:'Cassiere',b:'Banchista'}[r]||r):'';
  $('pfirst').hidden=$('pclose').hidden=false;$('pfirst').hidden=!first;$('pclose').hidden=first;$('pbox').hidden=!first;$('pshow').hidden=first||me==='utente';$('pstats').hidden=false;$('aset').hidden=!admin||first;
  if($('menu-notif-sec'))$('menu-notif-sec').hidden=first||(!admin&&(!myRole()||(!!S.noSwap)));
- showPw(false);$('pmsg').textContent='';for(const k of ['p0','p1','p2'])$(k).value='';
+ showPw(false);$('pmsg').textContent='';for(const k of ['p0','p1','p2'])$(k).value='';checkPwRules('');
  $('switch').hidden=me!=='mpm_admin';$('switch').textContent='⇄ Sei su '+NEGOZI[shop].nome+' · passa a '+NEGOZI[shop==='balduina'?'apuleio':'balduina'].nome;
  ferieUI();renderPersonalStats();if(!$('menu').open)$('menu').showModal()
 }
 function showPw(on){for(const k of ['p0','p1','p2'])$(k).type=on?'text':'password';$('peye').textContent=on?'🙈 Nascondi le password':'👁 Mostra le password'}
 $('peye').onclick=()=>showPw($('p0').type==='password');
-$('pshow').onclick=()=>{$('pbox').hidden=false;$('pshow').hidden=$('pstats').hidden=true};
+$('pshow').onclick=()=>{$('pbox').hidden=false;$('pshow').hidden=$('pstats').hidden=true;checkPwRules($('p1').value)};
 $('burger').onclick=()=>openMenu(false);
 $('pclose').onclick=()=>$('menu').close();
 $('menu').oncancel=e=>{if(forced)e.preventDefault()};
 $('pout').onclick=()=>$('out').click();
+function checkPwRules(pw){
+ const v=pw||'';
+ const noEdgeSpace=v.length>0&&v===v.trim();
+ const lenOk=v.length>=6&&noEdgeSpace;
+ const upOk=/[A-Z]/.test(v);
+ const loOk=/[a-z]/.test(v);
+ const numOk=/[0-9]/.test(v);
+ const setRule=(id,ok,txt)=>{
+  const li=$(id);if(!li)return;
+  li.classList.toggle('ok',ok);
+  li.textContent=(ok?'✓ ':'○ ')+txt;
+ };
+ setRule('pwr-len',lenOk,'Almeno 6 caratteri (senza spazi iniziali/finali)');
+ setRule('pwr-up',upOk,'Almeno una lettera maiuscola (A–Z)');
+ setRule('pwr-lo',loOk,'Almeno una lettera minuscola (a–z)');
+ setRule('pwr-num',numOk,'Almeno un numero (0–9)');
+ return {lenOk,upOk,loOk,numOk,allOk:lenOk&&upOk&&loOk&&numOk};
+}
+$('p1')?.addEventListener('input',()=>checkPwRules($('p1').value));
+checkPwRules('');
+
 $('psave').onclick=async()=>{
  const a=$('p0').value,b=$('p1').value,msg=t=>$('pmsg').textContent=t,u=auth.currentUser;
- if(b.length<6)return msg('La nuova password deve avere almeno 6 caratteri.');
+ const st=checkPwRules(b);
+ if(!st.lenOk)return msg('La nuova password deve avere almeno 6 caratteri e non iniziare/finire con spazi.');
+ if(!st.upOk)return msg('La nuova password deve contenere almeno una lettera maiuscola.');
+ if(!st.loOk)return msg('La nuova password deve contenere almeno una lettera minuscola.');
+ if(!st.numOk)return msg('La nuova password deve contenere almeno un numero.');
  if(b!==$('p2').value)return msg('Le due password nuove non coincidono.');
  if(b===a)return msg('Scegli una password diversa da quella attuale.');
  try{
