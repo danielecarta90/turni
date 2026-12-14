@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.28">
-<meta name="app-revision-count" content="28">
+<meta name="app-version" content="1.29">
+<meta name="app-revision-count" content="29">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.28 (Revisione #28) – Rilascio: 2026-12-14 18:10
+- Versione corrente: 1.29 (Revisione #29) – Rilascio: 2026-12-14 18:20
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe né nomi/username di utenti o amministratori).
 - STORICO REVISIONI:
+  * v1.29 (2026-12-14 18:20): Fix filtro giorni dipendente per Ilaria e avviso periodo vuoto
   * v1.28 (2026-12-14 18:10): Conteggio automatico ore/ferie/permessi, riepilogo dipendenti home e mesi banca ore
   * v1.27 (2026-12-14 17:52): Ferie in Assenze, sblocco progressivo mesi da data online e blocco cambio ora telefono
   * v1.26 (2026-12-14 17:46): Storico mesi calendario, sezione ferie visibile e dettaglio giorni banca ore
@@ -200,7 +201,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.28 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.29 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -382,7 +383,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.28 (14/12/2026 18:10) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.29 (14/12/2026 18:20) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -1203,7 +1204,8 @@ function output(){
  const keepPastStart=(S.auto!==false&&hasFilter)?'2027-01-01':vDa;
  const keepPastEnd=vA;
  const inKeepRange=k=>k>=keepPastStart&&k<=keepPastEnd;
- days.filter(x=>vedi(x.sat)&&inKeepRange(iso(x.date))&&(!only||!myRole()||['m','p'].some(k=>['c','b'].some(r=>x[k][r].names.some(n=>uname(n)===me)))||(x.sat&&mie(x.date)))&&(!$('f1').value||iso(x.date)>=$('f1').value)&&(!$('f2').value||iso(x.date)<=$('f2').value)).forEach(x=>{byDate[x.date.toDateString()]=x;months[x.date.getFullYear()*12+x.date.getMonth()]=1});
+ const isMyDay=x=>mie(x.date)||['m','p'].some(k=>['c','b'].some(r=>x[k][r].names.some(n=>uname(n)===me)));
+ days.filter(x=>vedi(x.sat)&&inKeepRange(iso(x.date))&&(!only||!myRole()||isMyDay(x))&&(!$('f1').value||iso(x.date)>=$('f1').value)&&(!$('f2').value||iso(x.date)<=$('f2').value)).forEach(x=>{byDate[x.date.toDateString()]=x;months[x.date.getFullYear()*12+x.date.getMonth()]=1});
  if(vm!=='fest')for(let d=new Date(keepPastStart+'T12:00'),g=0;iso(d)<=keepPastEnd&&g<1200;d.setDate(d.getDate()+1),g++){
   const k=iso(d),wd=d.getDay();
   if(wd<1||wd>5||holiday(d)||['01/01','15/08','25/12'].includes(md(d))||($('f1').value&&k<$('f1').value)||($('f2').value&&k>$('f2').value))continue;
@@ -1296,6 +1298,21 @@ function output(){
   prevYearBuckets[yr].forEach(mSec=>ySec.append(mSec));
   cal.prepend(ySec);
  });
+ if(!cal.children.length){
+  const emptyBox=el('div',null,'box');
+  emptyBox.append(
+   el('strong',only&&!admin?'Nessun turno trovato per te nel periodo attualmente visibile ('+nice(keepPastStart)+' – '+nice(keepPastEnd)+').':'Nessun turno presente nel periodo selezionato.'),
+   el('div','Verifica i turni settimanali, le domeniche/festivi o il filtro periodo.','mute')
+  );
+  if(only&&!admin){
+   const bAll=el('button','Mostra tutti i giorni');
+   bAll.type='button';
+   bAll.style.marginTop='8px';
+   bAll.onclick=()=>{only=false;output()};
+   emptyBox.append(bAll);
+  }
+  cal.append(emptyBox);
+ }
 }
 
 document.querySelectorAll('[data-add]').forEach(btn=>{
@@ -2049,6 +2066,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.29',date:'2026-12-14 18:20',title:'Fix filtro giorni dipendente per Ilaria e avviso periodo vuoto'},
  {ver:'v1.28',date:'2026-12-14 18:10',title:'Conteggio automatico ore/ferie/permessi, riepilogo dipendenti home e mesi banca ore'},
  {ver:'v1.27',date:'2026-12-14 17:52',title:'Ferie in Assenze, sblocco progressivo mesi da data online e blocco cambio ora telefono'},
  {ver:'v1.26',date:'2026-12-14 17:46',title:'Storico mesi calendario, sezione ferie visibile e dettaglio giorni banca ore'},
