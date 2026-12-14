@@ -9,18 +9,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.17">
-<meta name="app-revision-count" content="17">
+<meta name="app-version" content="1.21">
+<meta name="app-revision-count" content="21">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.17 (Revisione #17)
+- Versione corrente: 1.21 (Revisione #21) – Rilascio: 2026-12-14 16:59
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
-  di `app-version` (es. 1.17 -> 1.18), aumenta di +1 `app-revision-count`,
-  aggiorna il numero visibile in #app-ver-label nel menu laterale e aggiungi
-  una nuova voce in cima allo storico qui sotto con data e sintesi modifiche.
+  di `app-version` (es. 1.20 -> 1.21); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
+  aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
+  una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (formato `YYYY-MM-DD HH:MM`) e sintesi modifiche.
 - STORICO REVISIONI:
+  * v1.21 (2026-12-14 16:59): Inserita regola obbligatoria per registrare data e ora esatta di ogni rilascio (YYYY-MM-DD HH:MM) sia nel codice che nella cronologia versioni visibile in app.
+  * v1.20 (2026-12-14 16:52): Indicazione sviluppatore greatdna2 e diritti riservati sia nella schermata di accesso che nella home dopo il login; regola di passaggio da x.99 a (x+1).0 (es. 1.99 -> 2.0) e nota istruzioni di versione nel codice.
+  * v1.19 (2026-12-14): Dialogo cronologia versioni cliccando sulla versione in basso; nota sviluppatore greatdna2 in fondo alla pagina; gestione turni fissi, orari aggiuntivi e assegnazioni domeniche/festivi (es. Brigida e Marco) spostata nel menu laterale; filtro vista settimanale dedicato a chi lavora solo domeniche/festivi.
+  * v1.18 (2026-12-14): Ore contrattuali giornaliere e settimanali configurabili per persona; eccedenze giornaliere (es. 14:30-21:00 = +30m su 6h) conteggiate automaticamente in Banca ore; tasto "+ Aggiungi ore" (con supporto decimali 1, 1.5, 2.5) nel popup Banca ore per caricare saldo pregresso da carta.
   * v1.17 (2026-12-14): Pulsante Stampa visibile sempre anche in modalita dipendente/Ilaria; in Modifica giornata con TURNO SCOPERTO vengono precompilate le fasce previste (es. 09:00-13:30 mattina, 16:00-20:00 pomeriggio) pronte per scegliere il personale.
   * v1.16 (2026-12-14): Ripristinati avviso sperimentale e tasto Stampa per dipendenti (con promemoria sperimentale); aggiunto tracker versione/revisioni e indicatore v1.16 nel menu.
   * v1.15: Sezione ferie estive, precedenze Ferragosto e avviso sperimentale in header.
@@ -189,6 +193,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -210,6 +215,10 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  </nav>
 </header>
 
+<div id="home-rights" class="box bar" style="margin-bottom:12px;padding:8px 12px;font-size:.82rem;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+ <span>Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</span>
+ <button id="open-changelog-home" type="button" style="border:0;background:transparent;padding:0;font-size:.82rem;text-decoration:underline;color:var(--acc)">Cronologia versioni (v1.21 · 14/12/2026 16:59)</button>
+</div>
 <h1>Turni di sabati, domeniche e festivi</h1>
 <details class="adm box"><summary>Riepilogo</summary><div class="scroll" id="sum"></div><div id="ore"></div></details>
 
@@ -233,7 +242,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 </div>
 <details class="box" id="ferie"><summary id="ftitle">Ferie</summary><div id="fbody"><div id="fform"><p class="mute" id="finfo"></p><label class="row">Mese <input type="month" id="fmese"></label><div id="fweeks"></div><p><button id="fsend" type="button">Invia richiesta ferie</button></p></div><div id="flist"></div></div></details>
 <label class="row">Mostra <select id="vm"><option value="all">Settimana intera</option><option value="sett">Solo lun–sab</option><option value="fest">Solo domeniche e festivi</option></select></label>
-<details class="box" id="weekbox"><summary>Modifica turni fissi (lun–sab) e orari aggiuntivi</summary><div style="margin:6px 0 8px"><button id="open-agg-btn" type="button">+ Aggiungi orario aggiuntivo / spezzato su qualsiasi giorno</button></div><div id="week" class="mgrid"></div></details>
+
 <div id="extra"></div>
 <div id="cal"></div>
 </div>
@@ -304,6 +313,28 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
    <div class="acc-body"><p class="mute" style="margin:0 0 8px;font-size:.85rem">Spunta i sabati in cui il banchista non deve lavorare. Si salva subito.</p><label class="row">Banchista <select id="ns-who"></select></label><label class="row">Mese <input type="month" id="ns-mese"></label><div id="ns-list"></div></div>
   </details>
 
+  <details class="acc-sec" id="weekbox">
+   <summary>Turni fissi, orari aggiuntivi e domeniche/festivi</summary>
+   <div class="acc-body">
+    <div style="margin:0 0 10px"><button id="open-agg-btn" type="button">+ Aggiungi orario aggiuntivo / spezzato su qualsiasi giorno</button></div>
+    <div id="week" class="mgrid"></div>
+    <div class="box" style="margin-top:10px">
+     <h4 style="margin:0 0 6px">Assegnazioni solo domeniche e festivi (es. Brigida, Marco)</h4>
+     <p class="mute" style="margin:0 0 8px;font-size:.82rem">Scegli una domenica o festivo e assegna persone (anche solo per domeniche/festivi). Chi ha assegnazioni solo domeniche/festivi non vedrà i giorni feriali infrasettimanali quando sono attivi i turni settimanali.</p>
+     <div class="row">
+      <select id="df-day-sel" style="flex:1"></select>
+      <select id="df-shift-sel"><option value="m">Mattina (9–13.30)</option><option value="p">Pomeriggio (16–20)</option></select>
+     </div>
+     <div class="row">
+      <select id="df-who-sel" style="flex:1"></select>
+      <input id="df-new-name" type="text" placeholder="Nuovo nome (es. Brigida)" style="max-width:150px">
+      <button id="df-add-btn" type="button">+ Assegna</button>
+     </div>
+     <div id="df-day-assignments" style="margin-top:6px"></div>
+    </div>
+   </div>
+  </details>
+
   <details class="acc-sec">
    <summary>Impostazioni turni e periodo</summary>
    <div class="acc-body">
@@ -338,7 +369,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right">Versione 1.17 · Uso sperimentale</p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.21 (14/12/2026 16:59) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -401,6 +432,20 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  </div>
  <div id="blist"></div>
 </dialog>
+<dialog id="cdlg" class="box" style="width:min(520px,95vw);max-height:88vh;overflow:auto;padding:16px">
+ <div class="menu-head" style="margin-bottom:10px">
+  <div>
+   <h3 style="margin:0">Cronologia modifiche e versioni</h3>
+   <small class="mute">Aggiornamenti dell’applicazione MPM Market</small>
+  </div>
+  <button id="cclose" type="button">Chiudi</button>
+ </div>
+ <div id="clist"></div>
+</dialog>
+<footer id="dev-footer" class="bar" style="margin-top:28px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:.82rem;color:var(--mute)">
+ <span>Sviluppato da <strong>greatdna2</strong></span>
+ <button id="open-changelog-footer" type="button" style="border:0;background:transparent;padding:0;font-size:.82rem;text-decoration:underline;color:var(--acc)">Note di versione (v1.21 · 14/12/2026 16:59)</button>
+</footer>
 </main>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -713,7 +758,7 @@ function render(){
    inp.value=n;inp.setAttribute('aria-label','Nome');
    const lim=el('input');lim.type='number';lim.min=1;lim.max=5;lim.placeholder=r==='b'?'2':'max';lim.value=S.max[r+':'+n]||'';lim.style.width='64px';lim.setAttribute('aria-label','Massimo domeniche al mese per '+n);
    lim.onchange=()=>{const v=parseInt(lim.value);if(v>0)S.max[r+':'+n]=v;else delete S.max[r+':'+n];save();output()};
-   inp.onchange=()=>{const v=inp.value.trim();if(v){const old=S.max[r+':'+n];delete S.max[r+':'+n];if(old)S.max[r+':'+v]=old;S[r][i]=v;if(S.ore&&n in S.ore){S.ore[v]=S.ore[n];delete S.ore[n]}(S.prestiti||[]).forEach(p=>{if(p.n===n)p.n=v});Object.values(S.week||{}).flat().forEach(x=>{if(x.n===n)x.n=v});if(S.nosat?.[r+':'+n]){S.nosat[r+':'+v]=S.nosat[r+':'+n];delete S.nosat[r+':'+n]}S.abs.forEach(a=>{if(a.who===r+':'+n)a.who=r+':'+v})}save();render()};
+   inp.onchange=()=>{const v=inp.value.trim();if(v){const old=S.max[r+':'+n];delete S.max[r+':'+n];if(old)S.max[r+':'+v]=old;S[r][i]=v;if(S.ore&&n in S.ore){S.ore[v]=S.ore[n];delete S.ore[n]}if(S.oreGiorno&&n in S.oreGiorno){S.oreGiorno[v]=S.oreGiorno[n];delete S.oreGiorno[n]}if(S.bancaManuale&&n in S.bancaManuale){S.bancaManuale[v]=S.bancaManuale[n];delete S.bancaManuale[n]}(S.prestiti||[]).forEach(p=>{if(p.n===n)p.n=v});Object.values(S.week||{}).flat().forEach(x=>{if(x.n===n)x.n=v});if(S.nosat?.[r+':'+n]){S.nosat[r+':'+v]=S.nosat[r+':'+n];delete S.nosat[r+':'+n]}S.abs.forEach(a=>{if(a.who===r+':'+n)a.who=r+':'+v})}save();render()};
    del.onclick=()=>{S.abs=S.abs.filter(a=>a.who!==r+':'+n);delete S.max[r+':'+n];if(S.nosat)delete S.nosat[r+':'+n];S[r].splice(i,1);save();render()};
    row.append(inp,lim,del);L.append(row)});
  }
@@ -1070,7 +1115,7 @@ function output(){
  if(vm!=='fest')for(let d=new Date(vDa+'T12:00'),g=0;iso(d)<=vA&&g<800;d.setDate(d.getDate()+1),g++){
   const k=iso(d),wd=d.getDay();
   if(wd<1||wd>5||holiday(d)||['01/01','15/08','25/12'].includes(md(d))||($('f1').value&&k<$('f1').value)||($('f2').value&&k>$('f2').value))continue;
-  if(!righe(d).length&&!(S.agg||[]).some(x=>x.date===k)||(only&&myRole()&&!mie(d)))continue;
+  if(!righe(d).length&&!(S.agg||[]).some(x=>x.date===k)||(only&&myRole()&&!mie(d))||(!admin&&myRole()&&worksOnlySunFest(me,days)))continue;
   byDate[d.toDateString()]={ord:true,date:new Date(d)};months[d.getFullYear()*12+d.getMonth()]=1
  }
  const fissi=(c,d,satOnlyMorning=false)=>{
@@ -1448,12 +1493,36 @@ try{$('vm').value=localStorage.getItem('vm')||'all'}catch(e){}
 $('vm').onchange=()=>{try{localStorage.setItem('vm',$('vm').value)}catch(e){}output()};
 let oreMese;
 const contratto=n=>+((S.ore||{})[n]??(shop==='balduina'?{Alessia:42,Ilaria:36,Ruben:44}[n]:0))||0;
+const contrattoGiorno=n=>{
+ const v=(S.oreGiorno||{})[n];
+ if(v!==undefined&&v!==null&&v!=='')return +v||0;
+ if(shop==='balduina'&&{Alessia:7,Ilaria:6,Ruben:7.5}[n])return {Alessia:7,Ilaria:6,Ruben:7.5}[n];
+ const w=contratto(n);
+ return w?Math.round((w/6)*2)/2:0;
+};
 const segno=h=>(h>0?'+':'')+fmt(Math.round(h*100)/100);
 function oreRiepilogo(){
  const L=$('ore');if(!admin){L.replaceChildren();return}
  const aperti=new Set([...L.querySelectorAll('details[open]')].map(d=>d.dataset.m)),staff=[...S.c,...S.b,...S.s];L.replaceChildren();
- const c=el('details');c.dataset.m='c';c.open=aperti.has('c');c.append(el('summary','Ore contrattuali settimanali'));
- staff.forEach(n=>{const lab=el('label',n,'row'),inp=el('input');inp.type='number';inp.min=0;inp.value=contratto(n)||'';inp.onchange=()=>{S.ore=S.ore||{};S.ore[n]=+inp.value||0;save();output()};lab.append(inp);c.append(lab)});L.append(c);
+ const c=el('details');c.dataset.m='c';c.open=aperti.has('c');c.append(el('summary','Ore contrattuali (settimanali e giornaliere)'));
+ staff.forEach(n=>{
+  const row=el('div',null,'row');
+  row.style.flexWrap='wrap';
+  const nameSpan=el('span',n);nameSpan.style.fontWeight='600';nameSpan.style.minWidth='95px';
+  const wrap=el('div');wrap.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+  const lSett=el('label','Sett. ');lSett.style.fontSize='.84rem';
+  const inpS=el('input');inpS.type='number';inpS.min=0;inpS.step=0.5;inpS.style.width='68px';inpS.value=contratto(n)||'';
+  inpS.onchange=()=>{S.ore=S.ore||{};S.ore[n]=+inpS.value||0;if(!(S.oreGiorno||{})[n]&&inpS.value){S.oreGiorno=S.oreGiorno||{};S.oreGiorno[n]=Math.round((+inpS.value/6)*2)/2}save();output()};
+  lSett.append(inpS);
+  const lG=el('label','Giorno ');lG.style.fontSize='.84rem';
+  const inpG=el('input');inpG.type='number';inpG.min=0;inpG.step=0.5;inpG.style.width='68px';inpG.value=contrattoGiorno(n)||'';
+  inpG.onchange=()=>{S.oreGiorno=S.oreGiorno||{};S.oreGiorno[n]=+inpG.value||0;save();output()};
+  lG.append(inpG);
+  wrap.append(lSett,lG);
+  row.append(nameSpan,wrap);
+  c.append(row);
+ });
+ L.append(c);
  for(let m=0;m<12;m++){
   const det=el('details');det.dataset.m=String(m);det.append(el('summary','Ore di '+new Date(2027,m,1).toLocaleDateString('it-IT',{month:'long'})));
   let fatto=false;
@@ -1543,63 +1612,155 @@ function getDayContractedShift(u,d){
  const slots=getDaySlots(d).filter(x=>uname(x.n)===u);
  if(!slots.length)return null;
  const oreEff=slots.reduce((acc,x)=>acc+durata(x),0);
+ const personFull=[...S.c,...S.b,...S.s].find(n=>uname(n)===u)||'';
+ const gContr=contrattoGiorno(personFull);
  const stdBase=(settimana()[wd]||[]).filter(x=>uname(x.n)===u);
  let stdOre=stdBase.reduce((acc,x)=>acc+durata(x),0);
+ if(gContr>0)stdOre=gContr;
  if(wd===6&&!stdOre){
   const dayObj=plast.find(x=>iso(x.date)===k);
-  if(dayObj&&dayObj.p&&dayObj.p.b&&dayObj.p.b.names.some(n=>uname(n)===u))stdOre=6.5;
+  if(dayObj&&dayObj.p&&dayObj.p.b&&dayObj.p.b.names.some(n=>uname(n)===u))stdOre=gContr||6.5;
  }
- // sabato solo pomeriggio: sostituisce la mattina, non è un permesso
- if(wd===6&&slots.every(x=>isPomSlot(x.da,x.a)))stdOre=6.5;
  return {k,date:d,slots,oreEff,stdOre,diff:oreEff-stdOre};
 }
 
+function getManualBancaEntries(personName){
+ const bm=S.bancaManuale||{};
+ if(Array.isArray(bm[personName]))return bm[personName];
+ const foundKey=Object.keys(bm).find(k=>uname(k)===uname(personName));
+ return foundKey&&Array.isArray(bm[foundKey])?bm[foundKey]:[];
+}
+
 function bancaOreCalcolo(u,lista){
- // Calcola le ore aggiuntive (da S.agg) e i permessi (riduzioni manuali a mezz'ora rispetto al turno standard o contratto)
- // Regola: i permessi vengono prima detratti dalla banca ore aggiuntive!
+ // Calcola:
+ // 1. Ore aggiuntive inserite in S.agg
+ // 2. Eccedenze giornaliere automatiche (es. Ilaria contratto 6h/giorno che fa 14:30-21:00 = 6.5h -> +0.5h)
+ // 3. Ore pregresse inserite manualmente da carta tramite tasto "+ Aggiungi ore"
+ // 4. Permessi (riduzioni orario rispetto al turno contrattuale/standard), detratti prima dalla banca ore!
+ const personFull=[...S.c,...S.b,...S.s].find(n=>uname(n)===u)||u;
  const aggItems=getAggForUser(u,lista);
- const oreAgg=aggItems.reduce((acc,x)=>acc+x.ore,0);
+ const manualItems=getManualBancaEntries(personFull);
+ const autoExtraItems=[];
  const permItems=[];
  if(lista&&lista.length){
   for(const d of lista){
    const info=getDayContractedShift(u,d);
    if(!info)continue;
-   // Se l'orario effettivo è inferiore allo standard del giorno (riduzione manuale, tipicamente a mezz'ora)
-   if(info.oreEff<info.stdOre-0.01){
+   if(info.oreEff>info.stdOre+0.01){
+    const plus=Math.round((info.oreEff-info.stdOre)*2)/2;
+    if(plus>0){
+     autoExtraItems.push({date:info.k,ore:plus,desc:'Eccedenza turno ('+info.slots.map(s=>s.da+'–'+s.a).join(', ')+' vs '+fmt(info.stdOre)+'/g)'});
+    }
+   }else if(info.oreEff<info.stdOre-0.01){
     const rid=Math.round((info.stdOre-info.oreEff)*2)/2;
     if(rid>0){
-     permItems.push({date:info.k,ore:rid,desc:'Permesso / riduzione turno ('+info.slots.map(s=>s.da+'–'+s.a).join(', ')+' vs '+fmt(info.stdOre)+')'});
+     permItems.push({date:info.k,ore:rid,desc:'Permesso / riduzione turno ('+info.slots.map(s=>s.da+'–'+s.a).join(', ')+' vs '+fmt(info.stdOre)+'/g)'});
     }
    }
   }
  }
+ const oreAgg=aggItems.reduce((acc,x)=>acc+x.ore,0);
+ const oreAutoExtra=autoExtraItems.reduce((acc,x)=>acc+x.ore,0);
+ const oreManuali=manualItems.reduce((acc,x)=>acc+(+x.ore||0),0);
+ const totCrediti=oreAgg+oreAutoExtra+oreManuali;
  const totPermessi=permItems.reduce((acc,x)=>acc+x.ore,0);
- const assorbitoDaBanca=Math.min(oreAgg,totPermessi);
- const residuoBanca=Math.max(0,oreAgg-totPermessi);
- const permessoScoperto=Math.max(0,totPermessi-oreAgg);
- return {aggItems,oreAgg,permItems,totPermessi,assorbitoDaBanca,residuoBanca,permessoScoperto};
+ const assorbitoDaBanca=Math.min(totCrediti,totPermessi);
+ const residuoBanca=Math.max(0,totCrediti-totPermessi);
+ const permessoScoperto=Math.max(0,totPermessi-totCrediti);
+ return {aggItems,autoExtraItems,manualItems,oreAgg,oreAutoExtra,oreManuali,totCrediti,permItems,totPermessi,assorbitoDaBanca,residuoBanca,permessoScoperto};
 }
 
 function openBancaPopup(personName,lista){
  const u=uname(personName);
  const b=bancaOreCalcolo(u,lista||plast.map(d=>d.date));
  $('btitle').textContent='Banca ore · '+personName;
- $('bsub').textContent='Aggiuntive: '+fmt(b.oreAgg)+' · Permessi: '+fmt(b.totPermessi)+' (assorbiti '+fmt(b.assorbitoDaBanca)+') · Residuo banca: '+fmt(b.residuoBanca);
+ $('bsub').textContent='Totale crediti: '+fmt(b.totCrediti)+' · Permessi: '+fmt(b.totPermessi)+' · Residuo banca: '+fmt(b.residuoBanca);
  const L=$('blist');L.replaceChildren();
  const sumBox=el('div',null,'box');
  sumBox.style.marginBottom='10px';
  sumBox.append(
-  el('div','Ore aggiuntive accumulate: '+fmt(b.oreAgg)),
+  el('div','Eccedenze giornaliere automatiche (es. 14:30–21:00): '+fmt(b.oreAutoExtra)),
+  el('div','Orari aggiuntivi / spezzati inseriti: '+fmt(b.oreAgg)),
+  el('div','Ore aggiunte manualmente (da carta): '+fmt(b.oreManuali)),
   el('div','Permessi registrati (riduzioni turno): '+fmt(b.totPermessi)),
   el('div','Detratto da banca ore: '+fmt(b.assorbitoDaBanca)),
-  el('div','Residuo banca ore disponibile: '+fmt(b.residuoBanca))
+  el('strong','Residuo banca ore disponibile: '+fmt(b.residuoBanca))
  );
  if(b.permessoScoperto>0){
   sumBox.append(el('div','Permessi oltre banca ore: '+fmt(b.permessoScoperto),'miss'));
  }
+ if(admin){
+  const addWrap=el('div');
+  addWrap.style.cssText='margin-top:10px;padding-top:10px;border-top:1px solid var(--line)';
+  const addRow=el('div');
+  addRow.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+  const inpOre=el('input');
+  inpOre.type='text';
+  inpOre.inputMode='decimal';
+  inpOre.placeholder='Es. 1, 2 o 1,5';
+  inpOre.style.width='125px';
+  const inpNota=el('input');
+  inpNota.type='text';
+  inpNota.placeholder='Nota (es. saldo da carta)';
+  inpNota.style.flex='1';
+  const btnAddOre=el('button','+ Aggiungi ore');
+  btnAddOre.type='button';
+  btnAddOre.onclick=()=>{
+   const rawVal=(inpOre.value||'').trim().replace(',','.');
+   const val=parseFloat(rawVal);
+   if(isNaN(val)||val<=0)return alert('Inserisci un numero di ore valido (es. 1, 2, 1,5 o 2,5).');
+   S.bancaManuale=S.bancaManuale||{};
+   S.bancaManuale[personName]=S.bancaManuale[personName]||[];
+   S.bancaManuale[personName].push({
+    id:'bm_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+    ore:Math.round(val*100)/100,
+    nota:inpNota.value.trim()||'Ore inserite manualmente',
+    ts:Date.now()
+   });
+   save();
+   openBancaPopup(personName,lista);
+   output();
+  };
+  addRow.append(inpOre,inpNota,btnAddOre);
+  addWrap.append(addRow);
+  sumBox.append(addWrap);
+ }
  L.append(sumBox);
+
+ if(b.manualItems.length){
+  L.append(el('h4','Ore aggiunte manualmente (da carta)','mute'));
+  b.manualItems.forEach(item=>{
+   const row=el('div',null,'agg-row');
+   const left=el('div');
+   left.append(el('strong',item.nota||'Ore aggiunte'),el('div',new Date(item.ts||Date.now()).toLocaleDateString('it-IT'),'mute'));
+   const right=el('div');
+   right.append(el('strong','+'+fmt(+item.ore||0)));
+   if(admin){
+    const del=el('button','Elimina');
+    del.style.marginLeft='8px';
+    del.onclick=()=>{
+     S.bancaManuale[personName]=(S.bancaManuale[personName]||[]).filter(x=>x.id!==item.id);
+     save();openBancaPopup(personName,lista);output();
+    };
+    right.append(del);
+   }
+   row.append(left,right);L.append(row);
+  });
+ }
+
+ if(b.autoExtraItems.length){
+  L.append(el('h4','Eccedenze giornaliere automatiche','mute'));
+  b.autoExtraItems.forEach(item=>{
+   const row=el('div',null,'agg-row');
+   const left=el('div');
+   left.append(el('strong',nice(item.date)),el('div',item.desc,'mute'));
+   row.append(left,el('strong','+'+fmt(item.ore)));
+   L.append(row);
+  });
+ }
+
  if(b.aggItems.length){
-  L.append(el('h4','Orari aggiuntivi inseriti','mute'));
+  L.append(el('h4','Orari aggiuntivi / spezzati','mute'));
   b.aggItems.forEach(item=>{
    const row=el('div',null,'agg-row');
    const left=el('div');
@@ -1628,12 +1789,175 @@ function openBancaPopup(personName,lista){
    L.append(row);
   });
  }
- if(!b.aggItems.length&&!b.permItems.length){
-  L.append(el('p','Nessun orario aggiuntivo o permesso registrato nel periodo.','mute'));
+ if(!b.manualItems.length&&!b.autoExtraItems.length&&!b.aggItems.length&&!b.permItems.length){
+  L.append(el('p','Nessun movimento in banca ore nel periodo.','mute'));
  }
  $('bdlg').showModal();
 }
 $('bclose')?.addEventListener('click',()=>$('bdlg').close());
+
+function nextSemVer(vStr){
+ const m=String(vStr||'1.20').match(/^(\d+)\.(\d+)$/);
+ if(!m)return '1.21';
+ const maj=parseInt(m[1],10),minV=parseInt(m[2],10);
+ if(minV>=99)return (maj+1)+'.0';
+ return maj+'.'+String(minV+1).padStart(2,'0');
+}
+
+const CHANGELOG=[
+ {ver:'v1.21',date:'2026-12-14 16:59',title:'Data e ora esatta del rilascio in ogni aggiornamento',items:[
+  'Aggiunta specifica obbligatoria per registrare giorno e ora del rilascio (es. 2026-12-14 16:59) in ogni aggiornamento, sia nel tracciamento interno che nella cronologia versioni visibile agli utenti.'
+ ]},
+ {ver:'v1.20',date:'2026-12-14 16:52',title:'Attribuzione greatdna2 in login e home, diritti riservati e regola x.99 → (x+1).0',items:[
+  'Aggiunta indicazione "Sviluppato da greatdna2 · Tutti i diritti riservati" sia nella schermata di accesso che nella home dopo il login.',
+  'Aggiornata la regola di versione nel codice: incremento di +0.01 per aggiornamento e passaggio automatico da x.99 alla versione maggiore successiva (es. 1.99 → 2.0).'
+ ]},
+ {ver:'v1.19',date:'2026-12-14',title:'Storico versioni cliccabile, menu laterale turni/festivi e filtro domeniche/festivi',items:[
+  'Aggiunta finestra "Cronologia modifiche e versioni" aprendo la versione dal menu o dal fondo pagina.',
+  'Aggiunta info sviluppatore greatdna2 in fondo alla pagina.',
+  'Spostata la gestione turni fissi, orari aggiuntivi e assegnazioni domeniche/festivi nel menu laterale.',
+  'Aggiunta gestione diretta delle singole domeniche e festivi per inserire persone (es. Brigida e Marco) e nascondere i giorni feriali extra a chi lavora solo domeniche e festivi.'
+ ]},
+ {ver:'v1.18',date:'2026-12-14',title:'Ore giornaliere/settimanali, eccedenze in Banca ore e inserimento manuale da carta',items:[
+  'Aggiunte ore contrattuali giornaliere e settimanali configurabili per ciascuna persona.',
+  'Conteggio automatico in Banca ore delle eccedenze rispetto all’orario giornaliero (es. 14:30–21:00 = 6,5 h su 6 h → +30 min).',
+  'Aggiunto tasto "+ Aggiungi ore" nel popup Banca ore con supporto per valori come 1, 2, 1,5 o 2,5.'
+ ]},
+ {ver:'v1.17',date:'2026-12-14',title:'Pulsante Stampa per dipendenti e precompilazione su TURNO SCOPERTO',items:[
+  'Pulsante Stampa visibile anche in modalità dipendente e in Vista dipendente di Ilaria.',
+  'Aprendo Modifica su una giornata con TURNO SCOPERTO vengono precompilate le fasce previste (es. 09:00–13:30 mattina, 16:00–20:00 pomeriggio) pronte per scegliere il personale.'
+ ]},
+ {ver:'v1.16',date:'2026-12-14',title:'Avviso sperimentale, tasto Stampa e tracker revisioni',items:[
+  'Ripristinato avviso sperimentale in testata e promemoria in stampa per i dipendenti.',
+  'Aggiunto tracker revisioni e indicatore versione nel menu laterale.'
+ ]},
+ {ver:'v1.15',date:'2026-12-14',title:'Ferie estive e precedenze Ferragosto',items:[
+  'Aggiunta sezione ferie estive con calcolo precedenze su Ferragosto e giorni estivi.'
+ ]}
+];
+
+function openChangelog(){
+ const L=$('clist');if(!L)return;
+ L.replaceChildren();
+ CHANGELOG.forEach(entry=>{
+  const box=el('div',null,'box');
+  box.style.marginBottom='10px';
+  const hdr=el('div');
+  hdr.style.cssText='display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px';
+  hdr.append(el('strong',entry.ver+' · '+entry.title),el('span',entry.date,'mute'));
+  box.append(hdr);
+  const ul=el('ul');
+  ul.style.cssText='margin:4px 0 0;padding-left:18px';
+  entry.items.forEach(txt=>ul.append(el('li',txt)));
+  box.append(ul);
+  L.append(box);
+ });
+ if($('cdlg')&&!$('cdlg').open)$('cdlg').showModal();
+}
+$('app-ver-btn')?.addEventListener('click',openChangelog);
+$('open-changelog-footer')?.addEventListener('click',openChangelog);
+$('open-changelog-home')?.addEventListener('click',openChangelog);
+$('cclose')?.addEventListener('click',()=>$('cdlg').close());
+
+function worksOnlySunFest(u,daysList){
+ if(!u||!myRole())return false;
+ const hasWeekdaySlot=(daysList||plast).some(d=>{
+  if(d.sat||holiday(d))return false;
+  const k=iso(d),wd=d.getDay();
+  if(wd<1||wd>5||['01/01','15/08','25/12'].includes(md(d)))return false;
+  return getDaySlots(d,daysList).some(x=>uname(x.n)===u&&!prestato(x.n,k))||(S.agg||[]).some(x=>x.date===k&&uname(x.n)===u);
+ });
+ const hasSunFestSlot=(daysList||plast).some(d=>{
+  if(d.sat||!holiday(d))return false;
+  return ['m','p'].some(s=>!d[s]?.off&&['c','b'].some(r=>(d[s]?.[r]?.names||[]).some(n=>uname(n)===u)));
+ });
+ return !hasWeekdaySlot&&hasSunFestSlot;
+}
+
+function renderSunFestEditor(daysList){
+ const dSel=$('df-day-sel'),sSel=$('df-shift-sel'),wSel=$('df-who-sel'),nInp=$('df-new-name'),btn=$('df-add-btn'),listWrap=$('df-day-assignments');
+ if(!dSel||!sSel||!wSel||!btn||!listWrap)return;
+ const sunFestDays=(daysList||plast).filter(d=>!d.sat&&holiday(d));
+ const prevDay=dSel.value;
+ dSel.replaceChildren();
+ sunFestDays.forEach(d=>{
+  const k=iso(d);
+  const optEl=el('option',nice(k)+' · '+d.label);
+  optEl.value=k;
+  dSel.append(optEl);
+ });
+ if([...dSel.options].some(o=>o.value===prevDay))dSel.value=prevDay;
+
+ const prevWho=wSel.value;
+ wSel.replaceChildren();
+ const knownPeople=[...new Set([...S.c,...S.b,...S.s,...((S.ext||{}).c||[]),...((S.ext||{}).b||[]),'Brigida','Marco'])];
+ knownPeople.forEach(n=>{
+  const optEl=el('option',n);
+  optEl.value=n;
+  wSel.append(optEl);
+ });
+ if([...wSel.options].some(o=>o.value===prevWho))wSel.value=prevWho;
+
+ const redrawAssigned=()=>{
+  listWrap.replaceChildren();
+  const k=dSel.value;
+  if(!k){listWrap.append(el('div','Nessuna domenica o festivo disponibile.','mute'));return;}
+  const dayObj=(daysList||plast).find(x=>iso(x.date)===k);
+  if(!dayObj)return;
+  for(const[sh,shLab]of[['m','Mattina (9–13.30)'],['p','Pomeriggio (16–20)']]){
+   if(dayObj[sh]?.off)continue;
+   for(const[r,rLab]of[['c','Cassa'],['b','Banco']]){
+    const names=dayObj[sh]?.[r]?.names||[];
+    names.forEach(nm=>{
+     const row=el('div',null,'agg-row');
+     row.append(el('span',shLab+' · '+rLab+': '+nm));
+     const rmBtn=el('button','Rimuovi');
+     rmBtn.type='button';
+     rmBtn.onclick=()=>{
+      S.ovr=S.ovr||{};
+      const curOvr=S.ovr[k]||{
+       m:{off:!!dayObj.m?.off,c:[...(dayObj.m?.c?.names||[])],b:[...(dayObj.m?.b?.names||[])]},
+       p:{off:!!dayObj.p?.off,c:[...(dayObj.p?.c?.names||[])],b:[...(dayObj.p?.b?.names||[])]}
+      };
+      curOvr[sh][r]=(curOvr[sh][r]||[]).filter(x=>x!==nm);
+      S.ovr[k]=curOvr;
+      save();
+      output();
+     };
+     row.append(rmBtn);
+     listWrap.append(row);
+    });
+   }
+  }
+  if(!listWrap.children.length){
+   listWrap.append(el('div','Nessuna persona assegnata in questa data.','mute'));
+  }
+ };
+
+ dSel.onchange=redrawAssigned;
+ btn.onclick=()=>{
+  const k=dSel.value;if(!k)return;
+  const sh=sSel.value||'m';
+  const typed=(nInp?.value||'').trim();
+  const chosen=typed||wSel.value;
+  if(!chosen)return alert('Seleziona o scrivi un nome.');
+  const dayObj=(daysList||plast).find(x=>iso(x.date)===k);
+  if(!dayObj)return;
+  const role=S.c.includes(chosen)?'c':'b';
+  S.ovr=S.ovr||{};
+  const curOvr=S.ovr[k]||{
+   m:{off:!!dayObj.m?.off,c:[...(dayObj.m?.c?.names||[])],b:[...(dayObj.m?.b?.names||[])]},
+   p:{off:!!dayObj.p?.off,c:[...(dayObj.p?.c?.names||[])],b:[...(dayObj.p?.b?.names||[])]}
+  };
+  curOvr[sh][role]=curOvr[sh][role]||[];
+  if(!curOvr[sh][role].includes(chosen))curOvr[sh][role].push(chosen);
+  S.ovr[k]=curOvr;
+  if(nInp)nInp.value='';
+  save();
+  output();
+ };
+ redrawAssigned();
+}
 
 function openDayEditor(dateIso,labelText){
  if(!admin)return;
@@ -1816,6 +2140,7 @@ function weekly(){
   box.append(row);
  });
  L.append(box)
+ renderSunFestEditor(plast)
 }
 let wday;
 function rigaW(x={n:'',da:'07:00',a:'14:30',p:0,doppio:false}){
