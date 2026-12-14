@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.27">
-<meta name="app-revision-count" content="27">
+<meta name="app-version" content="1.28">
+<meta name="app-revision-count" content="28">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.27 (Revisione #27) – Rilascio: 2026-12-14 17:52
+- Versione corrente: 1.28 (Revisione #28) – Rilascio: 2026-12-14 18:10
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe né nomi/username di utenti o amministratori).
 - STORICO REVISIONI:
+  * v1.28 (2026-12-14 18:10): Conteggio automatico ore/ferie/permessi, riepilogo dipendenti home e mesi banca ore
   * v1.27 (2026-12-14 17:52): Ferie in Assenze, sblocco progressivo mesi da data online e blocco cambio ora telefono
   * v1.26 (2026-12-14 17:46): Storico mesi calendario, sezione ferie visibile e dettaglio giorni banca ore
   * v1.25 (2026-12-14 17:29): Fix calendario admin, ferie nel menu laterale e patch sicurezza database
@@ -199,7 +200,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.27 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.28 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -235,6 +236,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  <button id="send" type="button">Invia richiesta</button>
 </section>
 
+<section id="emp-home-summary" class="box" hidden style="margin-bottom:14px"></section>
 <h2>Calendario</h2>
 <div id="filt" class="filt-bar bar">
  <label>Mese <input type="month" id="fm"></label>
@@ -380,7 +382,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.27 (14/12/2026 17:52) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.28 (14/12/2026 18:10) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -1143,6 +1145,26 @@ function output(){
   t.append(tr);
  });
  sum.append(t);
+ const empBox=$('emp-home-summary');
+ if(empBox){
+  empBox.replaceChildren();
+  const rMe=myRole();
+  if(!admin&&rMe&&!forced){
+   const pNameMe=who(rMe,me)||me;
+   const bMe=bancaOreCalcolo(me,listaPeriodo);
+   const myDaysCnt=days.filter(x=>inKeepRange(iso(x.date))&&['m','p'].some(k=>['c','b'].some(r=>x[k][r].names.some(n=>uname(n)===me)))).length;
+   const mySunCnt=days.filter(x=>inKeepRange(iso(x.date))&&x.date.getDay()===0&&['m','p'].some(k=>['c','b'].some(r=>x[k][r].names.some(n=>uname(n)===me)))).length;
+   empBox.hidden=false;
+   empBox.append(
+    el('h3','Il mio riepilogo · '+pNameMe),
+    el('div','Contratto: '+fmt(bMe.hSett)+'/sett ('+fmt(bMe.hGiorno)+'/g) · Domeniche nel periodo: '+mySunCnt+' · Giornate turno: '+myDaysCnt),
+    el('div','Ferie residue: '+bMe.remFerieDays+' gg · Permessi residui: '+bMe.remPermDays+' gg · Assenze/ferie prese: '+bMe.absDaysCount+' gg'),
+    el('div','Banca ore disponibile: '+fmt(bMe.residuoBanca)+' (Maturate: '+fmt(bMe.totCrediti)+' · Utilizzate: '+fmt(bMe.assorbitoDaBanca)+')')
+   );
+  }else{
+   empBox.hidden=true;
+  }
+ }
  $('weekbox').hidden=!admin;$('vm').parentElement.hidden=!showW;
  // Add Banca ore column in summary table
  const thBanca=el('th','Banca ore');head.append(thBanca);
@@ -1736,13 +1758,30 @@ function getManualBancaEntries(personName){
  return foundKey&&Array.isArray(bm[foundKey])?bm[foundKey]:[];
 }
 
+function getPersonDayAlloc(personName){
+ const alloc=S.bancaGiorni||{};
+ if(alloc[personName])return alloc[personName];
+ const foundKey=Object.keys(alloc).find(k=>uname(k)===uname(personName));
+ return foundKey?alloc[foundKey]:{ferieDays:0,permDays:0,manualHours:0,extraPermHours:0};
+}
+
+function getAbsenceDaysInList(u,lista){
+ if(!lista||!lista.length)return[];
+ const out=[];
+ for(const d of lista){
+  const k=iso(d);
+  if(d.getDay()===0||holiday(d)||['01/01','15/08','25/12'].includes(md(d)))continue;
+  const hasAbs=(S.abs||[]).some(a=>uname((a.who||'').slice(2))===u&&a.from&&k>=a.from&&k<=(a.to||a.from));
+  if(hasAbs)out.push(k);
+ }
+ return out;
+}
+
 function bancaOreCalcolo(u,lista){
- // Calcola:
- // 1. Ore aggiuntive inserite in S.agg
- // 2. Eccedenze giornaliere automatiche (es. Ilaria contratto 6h/giorno che fa 14:30-21:00 = 6.5h -> +0.5h)
- // 3. Ore pregresse inserite manualmente da carta tramite tasto "+ Aggiungi ore"
- // 4. Permessi (riduzioni orario rispetto al turno contrattuale/standard), detratti prima dalla banca ore!
  const personFull=[...S.c,...S.b,...S.s].find(n=>uname(n)===u)||u;
+ const hSett=contratto(personFull);
+ const hGiorno=contrattoGiorno(personFull)||(hSett?Math.round((hSett/6)*2)/2:6);
+ const alloc=getPersonDayAlloc(personFull);
  const aggItems=getAggForUser(u,lista);
  const manualItems=getManualBancaEntries(personFull);
  const autoExtraItems=[];
@@ -1764,37 +1803,135 @@ function bancaOreCalcolo(u,lista){
    }
   }
  }
+ const absDaysList=getAbsenceDaysInList(u,lista);
+ const absDaysCount=absDaysList.length;
  const oreAgg=aggItems.reduce((acc,x)=>acc+x.ore,0);
  const oreAutoExtra=autoExtraItems.reduce((acc,x)=>acc+x.ore,0);
- const oreManuali=manualItems.reduce((acc,x)=>acc+(+x.ore||0),0);
- const totCrediti=oreAgg+oreAutoExtra+oreManuali;
- const totPermessi=permItems.reduce((acc,x)=>acc+x.ore,0);
- const assorbitoDaBanca=Math.min(totCrediti,totPermessi);
- const residuoBanca=Math.max(0,totCrediti-totPermessi);
- const permessoScoperto=Math.max(0,totPermessi-totCrediti);
- return {aggItems,autoExtraItems,manualItems,oreAgg,oreAutoExtra,oreManuali,totCrediti,permItems,totPermessi,assorbitoDaBanca,residuoBanca,permessoScoperto};
+ const oreManuali=manualItems.reduce((acc,x)=>acc+(+x.ore||0),0)+(+alloc.manualHours||0);
+ const baseOreMaturate=Math.round((oreAgg+oreAutoExtra+oreManuali)*100)/100;
+
+ const oreRiduzioneTurno=permItems.reduce((acc,x)=>acc+x.ore,0);
+ const orePermessoExtra=+alloc.extraPermHours||0;
+ const totRichiesteOrePermesso=Math.round((oreRiduzioneTurno+orePermessoExtra)*100)/100;
+
+ // Disponibilità iniziale giorni pieni Ferie e Permessi (scalando eventuali giorni in Assenze se impostati)
+ let remFerieDays=Math.max(0,(+alloc.ferieDays||0)-absDaysCount);
+ let remPermDays=Math.max(0,(+alloc.permDays||0));
+ let bancaOreDisponibili=baseOreMaturate;
+ let oreConvertiteDaPermDays=0;
+ let oreConvertiteDaFerieDays=0;
+ let convPermDaysCount=0;
+ let convFerieDaysCount=0;
+
+ // Scala ore di permesso: prima da banca ore maturata, poi convertendo 1 giorno pieno di permesso -> ore giornaliere, poi 1 giorno pieno di ferie -> ore giornaliere
+ let daScalare=totRichiesteOrePermesso;
+ while(daScalare>0.001){
+  if(bancaOreDisponibili>=daScalare-0.001){
+   bancaOreDisponibili=Math.round((bancaOreDisponibili-daScalare)*100)/100;
+   daScalare=0;
+  }else{
+   daScalare=Math.round((daScalare-bancaOreDisponibili)*100)/100;
+   bancaOreDisponibili=0;
+   if(remPermDays>0){
+    remPermDays-=1;
+    convPermDaysCount+=1;
+    oreConvertiteDaPermDays=Math.round((oreConvertiteDaPermDays+hGiorno)*100)/100;
+    bancaOreDisponibili=Math.round((bancaOreDisponibili+hGiorno)*100)/100;
+   }else if(remFerieDays>0){
+    remFerieDays-=1;
+    convFerieDaysCount+=1;
+    oreConvertiteDaFerieDays=Math.round((oreConvertiteDaFerieDays+hGiorno)*100)/100;
+    bancaOreDisponibili=Math.round((bancaOreDisponibili+hGiorno)*100)/100;
+   }else{
+    break;
+   }
+  }
+ }
+
+ const totCrediti=Math.round((baseOreMaturate+oreConvertiteDaPermDays+oreConvertiteDaFerieDays)*100)/100;
+ const assorbitoDaBanca=Math.round((totCrediti-bancaOreDisponibili)*100)/100;
+ const residuoBanca=Math.max(0,Math.round(bancaOreDisponibili*100)/100);
+ const permessoScoperto=Math.max(0,Math.round(daScalare*100)/100);
+
+ return {
+  hSett,hGiorno,
+  aggItems,autoExtraItems,manualItems,
+  absDaysList,absDaysCount,
+  oreAgg,oreAutoExtra,oreManuali,baseOreMaturate,
+  permItems,oreRiduzioneTurno,orePermessoExtra,totRichiesteOrePermesso,
+  remFerieDays,remPermDays,
+  convPermDaysCount,convFerieDaysCount,oreConvertiteDaPermDays,oreConvertiteDaFerieDays,
+  totCrediti,totPermessi:totRichiesteOrePermesso,assorbitoDaBanca,residuoBanca,permessoScoperto
+ };
 }
 
 function openBancaPopup(personName,lista){
  const u=uname(personName);
- const b=bancaOreCalcolo(u,lista||plast.map(d=>d.date));
+ const baseList=(lista&&lista.length)?lista:plast.map(d=>d.date);
+ const nowRef=getTrustedNow();
+ const curYM=nowRef.getFullYear()*12+nowRef.getMonth();
+ const effList=(!admin&&S.auto!==false)?baseList.filter(d=>d.getFullYear()*12+d.getMonth()<=curYM):baseList;
+ const b=bancaOreCalcolo(u,effList);
+ const alloc=getPersonDayAlloc(personName);
  $('btitle').textContent='Banca ore · '+personName;
- $('bsub').textContent='Totale crediti: '+fmt(b.totCrediti)+' · Permessi: '+fmt(b.totPermessi)+' · Residuo banca: '+fmt(b.residuoBanca);
+ $('bsub').textContent='Contratto: '+fmt(b.hSett)+'/sett ('+fmt(b.hGiorno)+'/g) · Ferie: '+b.remFerieDays+' gg · Permessi: '+b.remPermDays+' gg · Banca: '+fmt(b.residuoBanca);
  const L=$('blist');L.replaceChildren();
  const sumBox=el('div',null,'box');
  sumBox.style.marginBottom='10px';
  sumBox.append(
-  el('div','Eccedenze giornaliere automatiche (es. 14:30–21:00): '+fmt(b.oreAutoExtra)),
+  el('div','Ore settimanali / giornaliere: '+fmt(b.hSett)+' / '+fmt(b.hGiorno)+' al giorno'),
+  el('div','Giorni di Ferie residui: '+b.remFerieDays+' gg (Assenze/ferie prese: '+b.absDaysCount+' gg'+(b.convFerieDaysCount?', convertiti in ore: '+b.convFerieDaysCount+' gg':'')+')'),
+  el('div','Giorni di Permesso residui: '+b.remPermDays+' gg'+(b.convPermDaysCount?', convertiti in ore: '+b.convPermDaysCount+' gg':'')),
+  el('div','Eccedenze giornaliere automatiche: '+fmt(b.oreAutoExtra)),
   el('div','Orari aggiuntivi / spezzati inseriti: '+fmt(b.oreAgg)),
   el('div','Ore aggiunte manualmente (da carta): '+fmt(b.oreManuali)),
-  el('div','Permessi registrati (riduzioni turno): '+fmt(b.totPermessi)),
-  el('div','Detratto da banca ore: '+fmt(b.assorbitoDaBanca)),
+  el('div','Permessi in ore richiesti: '+fmt(b.totPermessi)+' · Detratto da banca ore: '+fmt(b.assorbitoDaBanca)),
   el('strong','Residuo banca ore disponibile: '+fmt(b.residuoBanca))
  );
  if(b.permessoScoperto>0){
-  sumBox.append(el('div','Permessi oltre banca ore: '+fmt(b.permessoScoperto),'miss'));
+  sumBox.append(el('div','Permessi oltre banca ore e giorni: '+fmt(b.permessoScoperto),'miss'));
  }
  if(admin){
+  const daysWrap=el('div');
+  daysWrap.style.cssText='margin-top:10px;padding-top:10px;border-top:1px solid var(--line)';
+  daysWrap.append(el('strong','Giorni pieni Ferie e Permessi'));
+  const dRow=el('div');
+  dRow.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px';
+  const lblF=el('label','Ferie (gg) ');lblF.style.fontSize='.84rem';
+  const inpF=el('input');inpF.type='number';inpF.min=0;inpF.max=60;inpF.style.width='68px';inpF.value=+alloc.ferieDays||0;
+  lblF.append(inpF);
+  const lblP=el('label','Permessi (gg) ');lblP.style.fontSize='.84rem';
+  const inpP=el('input');inpP.type='number';inpP.min=0;inpP.max=60;inpP.style.width='68px';inpP.value=+alloc.permDays||0;
+  lblP.append(inpP);
+  const btnSaveDays=el('button','Salva giorni');btnSaveDays.type='button';
+  btnSaveDays.onclick=()=>{
+   S.bancaGiorni=S.bancaGiorni||{};
+   const prev=getPersonDayAlloc(personName);
+   S.bancaGiorni[personName]={...prev,ferieDays:Math.max(0,parseInt(inpF.value,10)||0),permDays:Math.max(0,parseInt(inpP.value,10)||0)};
+   save();openBancaPopup(personName,effList);output();
+  };
+  dRow.append(lblF,lblP,btnSaveDays);
+  daysWrap.append(dRow);
+  sumBox.append(daysWrap);
+
+  const permWrap=el('div');
+  permWrap.style.cssText='margin-top:10px;padding-top:10px;border-top:1px solid var(--line)';
+  const pRow=el('div');
+  pRow.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+  const inpPermOre=el('input');inpPermOre.type='text';inpPermOre.inputMode='decimal';inpPermOre.placeholder='Permesso ore (es. 0,5 o 1)';inpPermOre.style.width='155px';
+  const btnAddPerm=el('button','- Scala permesso (ore)');btnAddPerm.type='button';
+  btnAddPerm.onclick=()=>{
+   const val=parseFloat((inpPermOre.value||'').trim().replace(',','.'));
+   if(isNaN(val)||val<=0)return alert('Inserisci ore o mezz’ore di permesso (es. 0,5 o 1).');
+   S.bancaGiorni=S.bancaGiorni||{};
+   const prev=getPersonDayAlloc(personName);
+   S.bancaGiorni[personName]={...prev,ferieDays:+alloc.ferieDays||0,permDays:+alloc.permDays||0,extraPermHours:Math.round(((+prev.extraPermHours||0)+val)*100)/100};
+   save();openBancaPopup(personName,effList);output();
+  };
+  pRow.append(inpPermOre,btnAddPerm);
+  permWrap.append(pRow);
+  sumBox.append(permWrap);
+
   const addWrap=el('div');
   addWrap.style.cssText='margin-top:10px;padding-top:10px;border-top:1px solid var(--line)';
   const addRow=el('div');
@@ -1823,7 +1960,7 @@ function openBancaPopup(personName,lista){
     ts:Date.now()
    });
    save();
-   openBancaPopup(personName,lista);
+   openBancaPopup(personName,effList);
    output();
   };
   addRow.append(inpOre,inpNota,btnAddOre);
@@ -1912,6 +2049,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.28',date:'2026-12-14 18:10',title:'Conteggio automatico ore/ferie/permessi, riepilogo dipendenti home e mesi banca ore'},
  {ver:'v1.27',date:'2026-12-14 17:52',title:'Ferie in Assenze, sblocco progressivo mesi da data online e blocco cambio ora telefono'},
  {ver:'v1.26',date:'2026-12-14 17:46',title:'Storico mesi calendario, sezione ferie visibile e dettaglio giorni banca ore'},
  {ver:'v1.25',date:'2026-12-14 17:29',title:'Fix calendario admin, ferie nel menu laterale e patch sicurezza database'},
