@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.26">
-<meta name="app-revision-count" content="26">
+<meta name="app-version" content="1.27">
+<meta name="app-revision-count" content="27">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.26 (Revisione #26) – Rilascio: 2026-12-14 17:46
+- Versione corrente: 1.27 (Revisione #27) – Rilascio: 2026-12-14 17:52
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe né nomi/username di utenti o amministratori).
 - STORICO REVISIONI:
+  * v1.27 (2026-12-14 17:52): Ferie in Assenze, sblocco progressivo mesi da data online e blocco cambio ora telefono
   * v1.26 (2026-12-14 17:46): Storico mesi calendario, sezione ferie visibile e dettaglio giorni banca ore
   * v1.25 (2026-12-14 17:29): Fix calendario admin, ferie nel menu laterale e patch sicurezza database
   * v1.24 (2026-12-14 17:17): Fix rendering calendario
@@ -198,7 +199,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.26 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.27 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -275,7 +276,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
     <p style="margin:8px 0 0"><button id="dreq-send" type="button">Invia richiesta date</button></p>
    </div>
   </details>
-  <details class="acc-sec" id="ferie"><summary id="ftitle">Ferie</summary><div id="fbody" class="acc-body"><div id="fform"><p class="mute" id="finfo"></p><label class="row">Mese <input type="month" id="fmese"></label><div id="fweeks"></div><p><button id="fsend" type="button">Invia richiesta ferie</button></p></div><div id="flist"></div></div></details>
+
  </div>
 
  <div id="aset" class="menu-sec">
@@ -290,8 +291,17 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   </details>
 
   <details class="acc-sec" id="acc-ass">
-   <summary>Assenze</summary>
-   <div class="acc-body" id="abs"></div>
+   <summary>Assenze e ferie</summary>
+   <div class="acc-body">
+    <div id="abs"></div>
+    <div id="ferie" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+     <h4 id="ftitle" style="margin:0 0 8px">Ferie</h4>
+     <div id="fbody">
+      <div id="fform"><p class="mute" id="finfo"></p><label class="row">Mese <input type="month" id="fmese"></label><div id="fweeks"></div><p><button id="fsend" type="button">Invia richiesta ferie</button></p></div>
+      <div id="flist"></div>
+     </div>
+    </div>
+   </div>
   </details>
 
   <details class="acc-sec" id="acc-prestiti">
@@ -370,7 +380,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.26 (14/12/2026 17:46) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.27 (14/12/2026 17:52) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -467,14 +477,62 @@ const saveAltro=()=>{if(admin)setDoc(rif(altroNeg()),altro).catch(()=>alert('Sal
 const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 const md=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
 
+/* Trusted Online Clock & Date Anchor */
+let timeOffsetMs=0;
+let onlineTimeVerified=false;
+
+function getTrustedNow(){
+ return new Date(Date.now()+timeOffsetMs);
+}
+
+async function syncOnlineTime(){
+ try{
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),4000);
+  const res=await fetch(window.location.href,{method:'HEAD',cache:'no-store',signal:ctrl.signal});
+  clearTimeout(timer);
+  const hdrDate=res.headers.get('date');
+  if(hdrDate){
+   const srvMs=Date.parse(hdrDate);
+   if(!isNaN(srvMs)){
+    timeOffsetMs=srvMs-Date.now();
+    onlineTimeVerified=true;
+    tickClock();
+    if(plast&&plast.length)output();
+    return;
+   }
+  }
+ }catch(e){}
+ try{
+  const ctrl2=new AbortController();
+  const timer2=setTimeout(()=>ctrl2.abort(),4000);
+  const r2=await fetch('https://timeapi.io/api/time/current/zone?timeZone=Europe%2FRome',{cache:'no-store',signal:ctrl2.signal});
+  clearTimeout(timer2);
+  if(r2.ok){
+   const j=await r2.json();
+   if(j&&j.dateTime){
+    const srvMs2=Date.parse(j.dateTime);
+    if(!isNaN(srvMs2)){
+     timeOffsetMs=srvMs2-Date.now();
+     onlineTimeVerified=true;
+     tickClock();
+     if(plast&&plast.length)output();
+    }
+   }
+  }
+ }catch(e){}
+}
+
 /* Digital Clock */
 function tickClock(){
  const c=$('clock');if(!c)return;
- const now=new Date();
- c.textContent=now.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ const now=getTrustedNow();
+ c.textContent=now.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+(onlineTimeVerified?'':' · rete');
 }
 tickClock();
+syncOnlineTime();
 setInterval(tickClock,1000);
+setInterval(syncOnlineTime,300000);
 
 /* Backdrop click-outside to close dialogs */
 ['menu','ndlg','udlg','adlg','dlg','edlg','wdlg','ddlg','bdlg'].forEach(id=>{
@@ -790,12 +848,14 @@ function sabForm(){
 // finestra visibile: mese in corso + 3, oppure le date scelte a mano
 function vista(){
  if(S.auto===false)return[S.from,S.to];
- const n=new Date();
+ const n=getTrustedNow();
  const curYM=n.getFullYear()*12+n.getMonth();
  const minYM=2027*12+0; // Gennaio 2027
  const startYM=Math.max(minYM,curYM);
  const sy=Math.floor(startYM/12),sm=startYM%12;
- const ey=Math.floor((curYM+3)/12),em=(curYM+3)%12;
+ // Per i dipendenti i mesi futuri si sbloccano solo mese per mese in base alla data online reale
+ const endYM=admin?Math.max(minYM+3,curYM+3):Math.max(minYM,curYM);
+ const ey=Math.floor(endYM/12),em=endYM%12;
  return[iso(new Date(sy,sm,1,12)),iso(new Date(ey,em+1,0,12))];
 }
 // turni fatti nell'altro punto vendita dalla persona u
@@ -1136,9 +1196,10 @@ function output(){
   });
  };
  extra.forEach(e=>{const d=new Date(e.k+'T12:00');months[d.getFullYear()*12+d.getMonth()]=1});
- const nowRef=new Date(),curYearNow=nowRef.getFullYear();
+ const nowRef=getTrustedNow(),curYearNow=nowRef.getFullYear();
+ const curYMTrusted=nowRef.getFullYear()*12+nowRef.getMonth();
  const prevYearBuckets={};
- Object.keys(months).sort((a,b)=>+a-+b).forEach(key=>{
+ Object.keys(months).filter(key=>admin||S.auto===false||+key<=curYMTrusted).sort((a,b)=>+a-+b).forEach(key=>{
   const y=Math.floor(key/12),m=key%12,sec=el('details',null,'month'),g=el('div',null,'mgrid');
   const mm=new Date(y,m,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
   if(!opened){const nowYM=nowRef.getFullYear()*12+nowRef.getMonth(),ks=Object.keys(months);opened=new Set([ks.find(k=>+k>=nowYM)||ks[ks.length-1]])}
@@ -1517,8 +1578,9 @@ function renderPersonalStats(){
  bBtn.onclick=()=>openBancaPopup(pName,allDays);
  bBox.append(el('strong','La mia Banca Ore'),el('div','Maturate: '+fmt(bTot.totCrediti)+' · Utilizzate: '+fmt(bTot.assorbitoDaBanca),'mute'),el('div',null,'',bBtn.parentNode).appendChild(bBtn));
  L.append(bBox);
- const now=new Date();
- for(let m=0;m<12;m++){
+ const now=getTrustedNow();
+ const maxMonthIdx=(!admin&&now.getFullYear()===2027)?now.getMonth():(!admin&&now.getFullYear()<2027)?-1:11;
+ for(let m=0;m<=maxMonthIdx;m++){
   const t=contaMese(me,2027,m);if(!admin&&!S.showWeek)t.ord=0;
   const mDays=Array.from({length:new Date(2027,m+1,0).getDate()},(_,g)=>new Date(2027,m,g+1,12));
   const bm=bancaOreCalcolo(me,mDays);
@@ -1850,6 +1912,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.27',date:'2026-12-14 17:52',title:'Ferie in Assenze, sblocco progressivo mesi da data online e blocco cambio ora telefono'},
  {ver:'v1.26',date:'2026-12-14 17:46',title:'Storico mesi calendario, sezione ferie visibile e dettaglio giorni banca ore'},
  {ver:'v1.25',date:'2026-12-14 17:29',title:'Fix calendario admin, ferie nel menu laterale e patch sicurezza database'},
  {ver:'v1.24',date:'2026-12-14 17:17',title:'Fix rendering calendario'},
