@@ -483,6 +483,11 @@ function runBasePlan(extraPref){
      .sort((a,b)=>(extraPref?.softOnly?isBlockedPref(a,k)-isBlockedPref(b,k):0)||a.satLast-b.satLast||a.sat-b.sat).slice(0,need);
     let names=picked.map(x=>x.name),miss=need-picked.length;
     if(o&&(o.off||o.b)){names=o.off?[]:o.b;miss=0;day.p.off=o.off;picked=Object.values(stats).filter(x=>(x.r==='b'||x.r==='s')&&names.includes(x.name))}
+    if(S.wdayOvr&&Array.isArray(S.wdayOvr[k])){
+     const pomOvr=S.wdayOvr[k].filter(s=>s.n&&isPomSlot(s.da,s.a)).map(s=>s.n);
+     names=pomOvr;miss=0;day.p.off=pomOvr.length===0;
+     picked=Object.values(stats).filter(x=>(x.r==='b'||x.r==='s')&&names.includes(x.name));
+    }
     picked.forEach(x=>{x.sat++;x.satLast=satN});
     day.p.b={names:[...new Set([...names,...ins(d,'p','b')])],miss};days.push(day);satN++
    }
@@ -966,10 +971,14 @@ function output(){
  });
 
  const byDate={},months={};
- const righe=d=>{
+ const righe=(d,satOnlyMorning=false)=>{
   if(!showW)return[];
   const k=iso(d),wd=d.getDay();
-  const baseSlots=getDaySlots(d).filter(x=>!prestato(x.n,k)&&!S.abs.some(a=>uname(a.who.slice(2))===uname(x.n)&&a.from&&k>=a.from&&k<=(a.to||a.from)));
+  let baseSlots=getDaySlots(d).filter(x=>!prestato(x.n,k)&&!S.abs.some(a=>uname(a.who.slice(2))===uname(x.n)&&a.from&&k>=a.from&&k<=(a.to||a.from)));
+  if(satOnlyMorning){
+   // Nel blocco superiore del sabato mostra solo i turni mattutini (il pomeriggio 14.30-21 è già mostrato nel blocco dedicato sotto)
+   baseSlots=baseSlots.filter(x=>!isPomSlot(x.da,x.a)||isMattSlot(x.da,x.a));
+  }
   const arrSlots=arrivi(k).filter(p=>!(wd===6&&turno(p)==='p')).filter(x=>!prestato(x.n,k)&&!S.abs.some(a=>uname(a.who.slice(2))===uname(x.n)&&a.from&&k>=a.from&&k<=(a.to||a.from)));
   return [...baseSlots,...arrSlots];
  };
@@ -981,8 +990,8 @@ function output(){
   if(!righe(d).length&&!(S.agg||[]).some(x=>x.date===k)||(only&&myRole()&&!mie(d)))continue;
   byDate[d.toDateString()]={ord:true,date:new Date(d)};months[d.getFullYear()*12+d.getMonth()]=1
  }
- const fissi=(c,d)=>{
-  righe(d).forEach(x=>c.append(el('div',x.da+'–'+x.a+' '+x.n,uname(x.n)===me?'io':'')));
+ const fissi=(c,d,satOnlyMorning=false)=>{
+  righe(d,satOnlyMorning).forEach(x=>c.append(el('div',x.da+'–'+x.a+' '+x.n,uname(x.n)===me?'io':'')));
   const k=iso(d);
   (S.agg||[]).filter(x=>x.date===k).forEach(x=>{
    c.append(el('div','+'+x.da+'–'+x.a+' '+x.n+(x.nota?' ('+x.nota+')':''),'agg-pill'+(uname(x.n)===me?' io':'')));
@@ -1012,7 +1021,7 @@ function output(){
    if(scoperto(day)){c.classList.add('vuoto');c.append(el('div','⚠ TURNO SCOPERTO','chiuso'))}
    if(day){
     if(day.label!=='Domenica')c.append(el('em',day.label));
-    if(day.sat&&showW){const f=el('div',null,'shift-blk');fissi(f,day.date);c.append(f)}
+    if(day.sat&&showW){const f=el('div',null,'shift-blk');fissi(f,day.date,true);c.append(f)}
     if(!day.sat&&!day.p.off&&(day.chiuso||day.p.b.names.some(n=>S.s.includes(n))))c.append(el('div','BANCO CHIUSO POMERIGGIO','chiuso'));
     for(const[s,title]of day.sat?[['p','14.30–21']]:[['m','9–13.30'],['p','16–20']]){
      const blk=el('div',null,'shift-blk');
@@ -1412,15 +1421,28 @@ function applyAfternoonExcludesMorning(slots){
  });
 }
 
-function getDaySlots(d){
+function getDaySlots(d,daysRef){
  const k=iso(d),wd=d.getDay();
  // Se esiste override specifico per data k, usalo
  if(S.wdayOvr&&Array.isArray(S.wdayOvr[k])){
   return applyAfternoonExcludesMorning(S.wdayOvr[k].map(x=>({...x})));
  }
+ const listDays=daysRef||plast;
+ const dayObj=listDays.find(x=>iso(x.date)===k);
+ if(holiday(d)&&dayObj&&!dayObj.sat){
+  const holSlots=[];
+  for(const[s,da,a]of[['m','09:00','13:30'],['p','16:00','20:00']]){
+   if(dayObj[s]?.off)continue;
+   for(const r of ['c','b']){
+    (dayObj[s]?.[r]?.names||[]).forEach(n=>{
+     holSlots.push({n:n.replace(/\s*\([^)]+\)$/,''),da,a,p:0,r,doppio:true});
+    });
+   }
+  }
+  return holSlots;
+ }
  const base=(settimana()[wd]||[]).map(x=>({...x,doppio:!!x.doppio}));
  if(wd===6&&!holiday(d)&&!['01/01','15/08','25/12'].includes(md(d))){
-  const dayObj=plast.find(x=>iso(x.date)===k);
   const satNames=(dayObj&&dayObj.p&&dayObj.p.b&&dayObj.p.b.names)||[];
   satNames.forEach(n=>{
    const cleanN=n.replace(/\s*\([^)]+\)$/,'');
@@ -1538,6 +1560,7 @@ function openDayEditor(dateIso,labelText){
  const dObj=new Date(dateIso+'T12:00');
  $('dtitle').textContent='Modifica giornata · '+nice(dateIso)+(labelText?' ('+labelText+')':'');
  const body=$('dbody');body.replaceChildren();
+ const slotsWrap=el('div');slotsWrap.id='dslots-wrap';
  const curSlots=getDaySlots(dObj);
 
  function addSlotRow(st={n:'',da:'08:30',a:'14:30',p:0,doppio:false}){
@@ -1578,9 +1601,13 @@ function openDayEditor(dateIso,labelText){
    }
   };
 
-  sub.append(lblDopp,btnPerm,btnExtra30);
+  const tipoTag=el('span',isPomSlot(iDa.value,iA.value)?'Pomeriggio':'Mattina','prio-tag');
+  const syncTag=()=>{tipoTag.textContent=isPomSlot(iDa.value,iA.value)?'Pomeriggio':'Mattina'};
+  iDa.addEventListener('change',syncTag);
+  iA.addEventListener('change',syncTag);
+  sub.append(tipoTag,lblDopp,btnPerm,btnExtra30);
   card.append(top,sub);
-  body.append(card);
+  slotsWrap.append(card);
  }
 
  // Sezione per aggiungere subito un orario aggiuntivo / spezzato su questa data
@@ -1605,7 +1632,6 @@ function openDayEditor(dateIso,labelText){
  aggSec.append(aggRow);
  body.append(aggSec);
 
- const slotsWrap=el('div');slotsWrap.id='dslots-wrap';
  body.append(slotsWrap);
  curSlots.forEach(addSlotRow);
 
@@ -1622,14 +1648,25 @@ function openDayEditor(dateIso,labelText){
     doppio:inputs[3].checked
    };
   }).filter(x=>x.n&&x.da&&x.a&&min(x.a)>min(x.da));
-  const cleaned=applyAfternoonExcludesMorning(raw);
+  const cleaned=holiday(dObj)?raw:applyAfternoonExcludesMorning(raw);
   S.wdayOvr=S.wdayOvr||{};
   S.wdayOvr[dateIso]=cleaned;
+  if(holiday(dObj)){
+   S.ovr=S.ovr||{};
+   const mSlots=cleaned.filter(x=>!isPomSlot(x.da,x.a));
+   const pSlots=cleaned.filter(x=>isPomSlot(x.da,x.a));
+   const roleOf=n=>(S.c.includes(n)?'c':'b');
+   S.ovr[dateIso]={
+    m:{off:mSlots.length===0,c:mSlots.filter(x=>roleOf(x.n)==='c').map(x=>x.n),b:mSlots.filter(x=>roleOf(x.n)==='b').map(x=>x.n)},
+    p:{off:pSlots.length===0,c:pSlots.filter(x=>roleOf(x.n)==='c').map(x=>x.n),b:pSlots.filter(x=>roleOf(x.n)==='b').map(x=>x.n)}
+   };
+  }
   save();$('ddlg').close();output();
  };
  $('dreset').onclick=()=>{
   if(!confirm('Ripristinare lo schema standard per '+nice(dateIso)+'?'))return;
   if(S.wdayOvr)delete S.wdayOvr[dateIso];
+  if(holiday(dObj)&&S.ovr)delete S.ovr[dateIso];
   save();$('ddlg').close();output();
  };
 
