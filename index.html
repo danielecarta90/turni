@@ -67,6 +67,20 @@ dialog{color:var(--ink);max-width:92vw;border:1px solid var(--line);border-radiu
 @media print{.edit,.bar,dialog{display:none!important}main>#app{display:block!important}#app>:not(#cal){display:none!important}}
 .old,.new{color:var(--red)}.old{display:block}.new{font-weight:700}.blu{color:#1565c0}@media(prefers-color-scheme:dark){.blu{color:#82b7ff}}@media print{.blu{color:#1565c0}}
 
+.agg-pill{display:inline-block;margin-top:3px;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--acc) 15%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));color:var(--acc);font-size:.76rem;font-weight:700}
+.perm-pill{display:inline-block;margin-top:3px;padding:2px 6px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:.76rem;font-weight:700}
+.banca-link{background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));color:var(--acc);border-radius:6px;padding:2px 8px;font-weight:700;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.banca-link:hover{background:color-mix(in srgb,var(--acc) 24%,var(--card))}
+#ddlg,#bdlg{width:min(520px,95vw);max-height:88vh;overflow:auto;padding:16px}
+.slot-card{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--bg)}
+.slot-card-top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.slot-card-top select.w-who{flex:1;min-width:120px}
+.slot-card-top input.w-tm{width:84px;padding:5px 6px;font-size:.84rem}
+.slot-card-top input.w-p{width:64px;padding:5px 6px;font-size:.84rem}
+.slot-card-sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:.8rem;color:var(--mute)}
+.slot-card-sub label{display:inline-flex;align-items:center;gap:4px}
+.agg-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--bg);font-size:.86rem}
+
 /* Sidebar menu */
 #menu{margin:0;height:100%;max-height:100%;width:min(370px,90vw);overflow:auto;border-radius:0 14px 14px 0;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 28px;border-left:0}
 .menu-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
@@ -198,7 +212,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  <button id="all" type="button">Tutto</button>
 </div>
 <label class="row">Mostra <select id="vm"><option value="all">Settimana intera</option><option value="sett">Solo lun–sab</option><option value="fest">Solo domeniche e festivi</option></select></label>
-<details class="box" id="weekbox"><summary>Modifica turni fissi (lun–sab)</summary><div id="week" class="mgrid"></div></details>
+<details class="box" id="weekbox"><summary>Modifica turni fissi (lun–sab) e orari aggiuntivi</summary><div style="margin:6px 0 8px"><button id="open-agg-btn" type="button">+ Aggiungi orario aggiuntivo / spezzato su qualsiasi giorno</button></div><div id="week" class="mgrid"></div></details>
 <div id="extra"></div>
 <div id="cal"></div>
 </div>
@@ -340,6 +354,31 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  </div>
  <div id="elist"></div>
 </dialog>
+<dialog id="ddlg" class="box">
+ <div class="menu-head" style="margin-bottom:10px">
+  <div>
+   <h3 id="dtitle" style="margin:0">Modifica giornata</h3>
+   <small id="dsub" class="mute">Se una persona è impostata nel pomeriggio, la mattina viene esclusa in automatico (salvo spunta "Doppio turno").</small>
+  </div>
+  <button id="dclose" type="button">Chiudi</button>
+ </div>
+ <div id="dbody"></div>
+ <p class="row" style="margin-top:12px;margin-bottom:0">
+  <button id="dadd-slot" type="button">+ Aggiungi fascia / spezzato</button>
+  <button id="dsave" type="button">Salva giornata</button>
+  <button id="dreset" type="button">Ripristina standard</button>
+ </p>
+</dialog>
+<dialog id="bdlg" class="box">
+ <div class="menu-head" style="margin-bottom:10px">
+  <div>
+   <h3 id="btitle" style="margin:0">Banca ore · Dettaglio</h3>
+   <small id="bsub" class="mute"></small>
+  </div>
+  <button id="bclose" type="button">Chiudi</button>
+ </div>
+ <div id="blist"></div>
+</dialog>
 </main>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -371,7 +410,7 @@ tickClock();
 setInterval(tickClock,1000);
 
 /* Backdrop click-outside to close dialogs */
-['menu','ndlg','udlg','adlg','dlg','edlg','wdlg'].forEach(id=>{
+['menu','ndlg','udlg','adlg','dlg','edlg','wdlg','ddlg','bdlg'].forEach(id=>{
  const d=$(id);if(!d)return;
  d.addEventListener('click',e=>{
   if(id==='menu'&&forced)return;
@@ -906,17 +945,49 @@ function output(){
  });
  sum.append(t);
  $('weekbox').hidden=!admin;$('vm').parentElement.hidden=!showW;
+ // Add Banca ore column in summary table
+ const thBanca=el('th','Banca ore');head.append(thBanca);
+ [...t.querySelectorAll('tr')].slice(1).forEach(tr=>{
+  const firstTxt=tr.children[0]?.textContent||'';
+  const rawName=firstTxt.replace(/\s*\([^)]+\).*$/,'').trim();
+  const isExt=firstTxt.includes(', esterno)');
+  const tdB=el('td');
+  if(!isExt&&rawName){
+   const bInfo=bancaOreCalcolo(uname(rawName),listaPeriodo);
+   const btnB=el('button',fmt(bInfo.residuoBanca),'banca-link');
+   btnB.type='button';
+   btnB.title='Dettaglio banca ore e permessi di '+rawName;
+   btnB.onclick=()=>openBancaPopup(rawName,listaPeriodo);
+   tdB.append(btnB);
+  }else{
+   tdB.textContent='—';
+  }
+  tr.append(tdB);
+ });
+
  const byDate={},months={};
- const righe=d=>{if(!showW)return[];const k=iso(d),wd=d.getDay();return[...(settimana()[wd]||[]),...arrivi(k).filter(p=>!(wd===6&&turno(p)==='p'))].filter(x=>!prestato(x.n,k)&&!S.abs.some(a=>uname(a.who.slice(2))===uname(x.n)&&a.from&&k>=a.from&&k<=(a.to||a.from)))};
- const mie=d=>righe(d).some(x=>uname(x.n)===me);
+ const righe=d=>{
+  if(!showW)return[];
+  const k=iso(d),wd=d.getDay();
+  const baseSlots=getDaySlots(d).filter(x=>!prestato(x.n,k)&&!S.abs.some(a=>uname(a.who.slice(2))===uname(x.n)&&a.from&&k>=a.from&&k<=(a.to||a.from)));
+  const arrSlots=arrivi(k).filter(p=>!(wd===6&&turno(p)==='p')).filter(x=>!prestato(x.n,k)&&!S.abs.some(a=>uname(a.who.slice(2))===uname(x.n)&&a.from&&k>=a.from&&k<=(a.to||a.from)));
+  return [...baseSlots,...arrSlots];
+ };
+ const mie=d=>righe(d).some(x=>uname(x.n)===me)||(S.agg||[]).some(x=>x.date===iso(d)&&uname(x.n)===me);
  days.filter(x=>vedi(x.sat)&&iso(x.date)>=vDa&&iso(x.date)<=vA&&(!only||!myRole()||['m','p'].some(k=>['c','b'].some(r=>x[k][r].names.some(n=>uname(n)===me)))||(x.sat&&mie(x.date)))&&(!$('f1').value||iso(x.date)>=$('f1').value)&&(!$('f2').value||iso(x.date)<=$('f2').value)).forEach(x=>{byDate[x.date.toDateString()]=x;months[x.date.getFullYear()*12+x.date.getMonth()]=1});
  if(vm!=='fest')for(let d=new Date(vDa+'T12:00'),g=0;iso(d)<=vA&&g<800;d.setDate(d.getDate()+1),g++){
   const k=iso(d),wd=d.getDay();
   if(wd<1||wd>5||holiday(d)||['01/01','15/08','25/12'].includes(md(d))||($('f1').value&&k<$('f1').value)||($('f2').value&&k>$('f2').value))continue;
-  if(!righe(d).length||(only&&myRole()&&!mie(d)))continue;
+  if(!righe(d).length&&!(S.agg||[]).some(x=>x.date===k)||(only&&myRole()&&!mie(d)))continue;
   byDate[d.toDateString()]={ord:true,date:new Date(d)};months[d.getFullYear()*12+d.getMonth()]=1
  }
- const fissi=(c,d)=>righe(d).forEach(x=>c.append(el('div',x.da+'–'+x.a+' '+x.n,uname(x.n)===me?'io':'')));
+ const fissi=(c,d)=>{
+  righe(d).forEach(x=>c.append(el('div',x.da+'–'+x.a+' '+x.n,uname(x.n)===me?'io':'')));
+  const k=iso(d);
+  (S.agg||[]).filter(x=>x.date===k).forEach(x=>{
+   c.append(el('div','+'+x.da+'–'+x.a+' '+x.n+(x.nota?' ('+x.nota+')':''),'agg-pill'+(uname(x.n)===me?' io':'')));
+  });
+ };
  extra.forEach(e=>{const d=new Date(e.k+'T12:00');months[d.getFullYear()*12+d.getMonth()]=1});
  Object.keys(months).forEach(key=>{
   const y=Math.floor(key/12),m=key%12,sec=el('details',null,'month'),g=el('div',null,'mgrid');
@@ -931,11 +1002,11 @@ function output(){
   sec.append(sm);
   for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
    const day=byDate[new Date(y,m,n).toDateString()];if(!day)continue;
-   if(day.ord){const t=el('div',null,'cell ord');t.dataset.k=iso(day.date);t.append(el('strong',n+' '+day.date.toLocaleDateString('it-IT',{weekday:'short'})));fissi(t,day.date);g.append(t);continue}
+   if(day.ord){const t=el('div',null,'cell ord');t.dataset.k=iso(day.date);const hRow=el('div',null,'n');hRow.append(el('span',n+' '+day.date.toLocaleDateString('it-IT',{weekday:'short'})));if(admin){const e=el('button','Modifica','edit');e.style.marginTop='0';e.style.padding='3px 7px';e.style.fontSize='.78rem';e.onclick=()=>openDayEditor(iso(day.date),'Giorno feriale');hRow.append(e)}t.append(hRow);fissi(t,day.date);g.append(t);continue}
    const c=el('div',null,day.sat?'cell on sab':'cell on');
    const headRow=el('div',null,'n');
    headRow.append(el('span',n+' '+day.date.toLocaleDateString('it-IT',{weekday:'short'})));
-   if(admin){const e=el('button','Modifica','edit');e.style.marginTop='0';e.style.padding='3px 7px';e.style.fontSize='.78rem';e.onclick=()=>edit(day);headRow.append(e)}
+   if(admin){const e=el('button','Modifica','edit');e.style.marginTop='0';e.style.padding='3px 7px';e.style.fontSize='.78rem';e.onclick=()=>openDayEditor(iso(day.date),day.label);headRow.append(e)}
    c.dataset.k=iso(day.date);
    c.append(headRow);
    if(scoperto(day)){c.classList.add('vuoto');c.append(el('div','⚠ TURNO SCOPERTO','chiuso'))}
@@ -1250,7 +1321,7 @@ const durata=x=>Math.max(0,min(x.a)-min(x.da)-(+x.p||0))/60;
 const fmt=h=>h.toLocaleString('it-IT')+' h';
 const ha=(a,u)=>a.names.some(n=>uname(n)===u);
 function conta(u,lista,daysList){
- const t={ord:0,extra:0,dom:0,ass:0,pre:0,preF:0,nl:0},fuori=extraDi(u),byK=Object.fromEntries((daysList||plast).map(d=>[iso(d.date),d]));
+ const t={ord:0,extra:0,dom:0,ass:0,pre:0,preF:0,nl:0,agg:0},fuori=extraDi(u),byK=Object.fromEntries((daysList||plast).map(d=>[iso(d.date),d]));
  for(const d of lista){
   const k=iso(d),p=byK[k],wd=d.getDay();
   fuori.filter(e=>e.k===k).forEach(e=>t.pre+=e.da?durata(e):e.t==='m'?4.5:wd===6&&!holiday(d)?6.5:4);
@@ -1260,8 +1331,17 @@ function conta(u,lista,daysList){
   if(wd&&(assente||holiday(d)||['01/01','15/08','25/12'].includes(md(d))))t.nl++;
   if(!wd||holiday(d))fuori.filter(e=>e.k===k).forEach(e=>t.preF+=e.da?durata(e):e.t==='m'?4.5:4);
   if(holiday(d)){if(p){const am=['c','b'].some(r=>ha(p.m[r],u)),pm=['c','b'].some(r=>ha(p.p[r],u));t.extra+=(am?4.5:0)+(pm?4:0);if(wd===0&&(am||pm))t.dom++}continue}
-  if(!assente)(settimana()[wd]||[]).filter(x=>uname(x.n)===u&&!prestato(x.n,k)).forEach(x=>t.ord+=durata(x));
-  if(p&&p.sat&&ha(p.p.b,u))t.ord+=6.5
+  if(!assente){
+   const daySlots=getDaySlots(d).filter(x=>uname(x.n)===u&&!prestato(x.n,k));
+   if(S.wdayOvr&&Array.isArray(S.wdayOvr[k])){
+    daySlots.forEach(x=>t.ord+=durata(x));
+   }else{
+    (settimana()[wd]||[]).filter(x=>uname(x.n)===u&&!prestato(x.n,k)).forEach(x=>t.ord+=durata(x));
+    if(p&&p.sat&&ha(p.p.b,u))t.ord+=6.5;
+   }
+  }
+  const aggDay=(S.agg||[]).filter(x=>uname(x.n)===u&&x.date===k);
+  aggDay.forEach(x=>t.agg+=durata(x));
  }
  return t
 }
@@ -1314,6 +1394,254 @@ function oreRiepilogo(){
   det.ontoggle=riempi;det.open=aperti.has(String(m));L.append(det);riempi()
  }
 }
+// Orari aggiuntivi / spezzati e Banca Monte Ore (con assorbimento permessi ridotti a mezz'ora)
+// Struttura in S.agg: array di { id, n, date (YYYY-MM-DD), da (HH:MM), a (HH:MM), p (min pausa), nota }
+// Struttura in S.wdayOvr: mappa { "YYYY-MM-DD": [ { n, da, a, p, doppio } ] } per modificare qualsiasi giorno (lun-sab o festivi/domeniche)
+
+const isPomSlot=(da,a)=>min(a)>13*60+30||min(da)>=13*60;
+const isMattSlot=(da,a)=>min(da)<13*60+30;
+
+function applyAfternoonExcludesMorning(slots){
+ // Se una persona ha almeno una fascia pomeridiana e non ha spuntato "doppio", rimuove eventuali fasce puramente mattutine
+ const pomUsers=new Set(slots.filter(s=>s.n&&!s.doppio&&isPomSlot(s.da,s.a)&&!isMattSlot(s.da,s.a)).map(s=>uname(s.n)));
+ if(!pomUsers.size)return slots;
+ return slots.filter(s=>{
+  if(!s.n||s.doppio)return true;
+  if(pomUsers.has(uname(s.n))&&isMattSlot(s.da,s.a)&&!isPomSlot(s.da,s.a))return false;
+  return true;
+ });
+}
+
+function getDaySlots(d){
+ const k=iso(d),wd=d.getDay();
+ // Se esiste override specifico per data k, usalo
+ if(S.wdayOvr&&Array.isArray(S.wdayOvr[k])){
+  return applyAfternoonExcludesMorning(S.wdayOvr[k].map(x=>({...x})));
+ }
+ const base=(settimana()[wd]||[]).map(x=>({...x,doppio:!!x.doppio}));
+ if(wd===6&&!holiday(d)&&!['01/01','15/08','25/12'].includes(md(d))){
+  const dayObj=plast.find(x=>iso(x.date)===k);
+  const satNames=(dayObj&&dayObj.p&&dayObj.p.b&&dayObj.p.b.names)||[];
+  satNames.forEach(n=>{
+   const cleanN=n.replace(/\s*\([^)]+\)$/,'');
+   if(!base.some(x=>uname(x.n)===uname(cleanN)&&isPomSlot(x.da,x.a))){
+    base.push({n:cleanN,da:'14:30',a:'21:00',p:0,doppio:false});
+   }
+  });
+ }
+ return applyAfternoonExcludesMorning(base);
+}
+
+function getAggForUser(u,lista){
+ const setK=lista?new Set(lista.map(d=>iso(d))):null;
+ return (S.agg||[]).filter(x=>uname(x.n)===u&&(!setK||setK.has(x.date))).map(x=>({...x,ore:durata(x)}));
+}
+
+function getDayContractedShift(u,d){
+ const k=iso(d),wd=d.getDay();
+ if(wd===0||holiday(d)||['01/01','15/08','25/12'].includes(md(d)))return null;
+ const slots=getDaySlots(d).filter(x=>uname(x.n)===u);
+ if(!slots.length)return null;
+ const oreEff=slots.reduce((acc,x)=>acc+durata(x),0);
+ const stdBase=(settimana()[wd]||[]).filter(x=>uname(x.n)===u);
+ let stdOre=stdBase.reduce((acc,x)=>acc+durata(x),0);
+ if(wd===6&&!stdOre){
+  const dayObj=plast.find(x=>iso(x.date)===k);
+  if(dayObj&&dayObj.p&&dayObj.p.b&&dayObj.p.b.names.some(n=>uname(n)===u))stdOre=6.5;
+ }
+ return {k,date:d,slots,oreEff,stdOre,diff:oreEff-stdOre};
+}
+
+function bancaOreCalcolo(u,lista){
+ // Calcola le ore aggiuntive (da S.agg) e i permessi (riduzioni manuali a mezz'ora rispetto al turno standard o contratto)
+ // Regola: i permessi vengono prima detratti dalla banca ore aggiuntive!
+ const aggItems=getAggForUser(u,lista);
+ const oreAgg=aggItems.reduce((acc,x)=>acc+x.ore,0);
+ const permItems=[];
+ if(lista&&lista.length){
+  for(const d of lista){
+   const info=getDayContractedShift(u,d);
+   if(!info)continue;
+   // Se l'orario effettivo è inferiore allo standard del giorno (riduzione manuale, tipicamente a mezz'ora)
+   if(info.oreEff<info.stdOre-0.01){
+    const rid=Math.round((info.stdOre-info.oreEff)*2)/2;
+    if(rid>0){
+     permItems.push({date:info.k,ore:rid,desc:'Permesso / riduzione turno ('+info.slots.map(s=>s.da+'–'+s.a).join(', ')+' vs '+fmt(info.stdOre)+')'});
+    }
+   }
+  }
+ }
+ const totPermessi=permItems.reduce((acc,x)=>acc+x.ore,0);
+ const assorbitoDaBanca=Math.min(oreAgg,totPermessi);
+ const residuoBanca=Math.max(0,oreAgg-totPermessi);
+ const permessoScoperto=Math.max(0,totPermessi-oreAgg);
+ return {aggItems,oreAgg,permItems,totPermessi,assorbitoDaBanca,residuoBanca,permessoScoperto};
+}
+
+function openBancaPopup(personName,lista){
+ const u=uname(personName);
+ const b=bancaOreCalcolo(u,lista||plast.map(d=>d.date));
+ $('btitle').textContent='Banca ore · '+personName;
+ $('bsub').textContent='Aggiuntive: '+fmt(b.oreAgg)+' · Permessi: '+fmt(b.totPermessi)+' (assorbiti '+fmt(b.assorbitoDaBanca)+') · Residuo banca: '+fmt(b.residuoBanca);
+ const L=$('blist');L.replaceChildren();
+ const sumBox=el('div',null,'box');
+ sumBox.style.marginBottom='10px';
+ sumBox.append(
+  el('div','Ore aggiuntive accumulate: '+fmt(b.oreAgg)),
+  el('div','Permessi registrati (riduzioni turno): '+fmt(b.totPermessi)),
+  el('div','Detratto da banca ore: '+fmt(b.assorbitoDaBanca)),
+  el('div','Residuo banca ore disponibile: '+fmt(b.residuoBanca))
+ );
+ if(b.permessoScoperto>0){
+  sumBox.append(el('div','Permessi oltre banca ore: '+fmt(b.permessoScoperto),'miss'));
+ }
+ L.append(sumBox);
+ if(b.aggItems.length){
+  L.append(el('h4','Orari aggiuntivi inseriti','mute'));
+  b.aggItems.forEach(item=>{
+   const row=el('div',null,'agg-row');
+   const left=el('div');
+   left.append(el('strong',nice(item.date)+' · '+item.da+'–'+item.a+(item.p?' (pausa '+item.p+'m)':'')),...(item.nota?[el('div',item.nota,'mute')]:[]));
+   const right=el('div');
+   right.append(el('strong','+'+fmt(item.ore)));
+   if(admin){
+    const del=el('button','Elimina');
+    del.style.marginLeft='8px';
+    del.onclick=()=>{
+     S.agg=(S.agg||[]).filter(x=>x.id!==item.id);
+     save();openBancaPopup(personName,lista);output();
+    };
+    right.append(del);
+   }
+   row.append(left,right);L.append(row);
+  });
+ }
+ if(b.permItems.length){
+  L.append(el('h4','Permessi / riduzioni orario','mute'));
+  b.permItems.forEach(p=>{
+   const row=el('div',null,'agg-row');
+   const left=el('div');
+   left.append(el('strong',nice(p.date)),el('div',p.desc,'mute'));
+   row.append(left,el('strong','-'+fmt(p.ore),'miss'));
+   L.append(row);
+  });
+ }
+ if(!b.aggItems.length&&!b.permItems.length){
+  L.append(el('p','Nessun orario aggiuntivo o permesso registrato nel periodo.','mute'));
+ }
+ $('bdlg').showModal();
+}
+$('bclose')?.addEventListener('click',()=>$('bdlg').close());
+
+function openDayEditor(dateIso,labelText){
+ if(!admin)return;
+ const dObj=new Date(dateIso+'T12:00');
+ $('dtitle').textContent='Modifica giornata · '+nice(dateIso)+(labelText?' ('+labelText+')':'');
+ const body=$('dbody');body.replaceChildren();
+ const curSlots=getDaySlots(dObj);
+
+ function addSlotRow(st={n:'',da:'08:30',a:'14:30',p:0,doppio:false}){
+  const card=el('div',null,'slot-card');
+  const top=el('div',null,'slot-card-top');
+  const sel=el('select');sel.className='w-who';
+  const allStaff=[...new Set([...S.b,...S.c,...S.s,...(st.n?[st.n]:[])])];
+  sel.append(el('option','— Seleziona persona —'));
+  allStaff.forEach(v=>{const o=el('option',v);o.value=v;sel.append(o)});
+  if(st.n)sel.value=st.n;
+
+  const iDa=el('input');iDa.type='time';iDa.className='w-tm';iDa.value=st.da||'08:30';iDa.title='Ora inizio';
+  const iA=el('input');iA.type='time';iA.className='w-tm';iA.value=st.a||'14:30';iA.title='Ora fine';
+  const iP=el('input');iP.type='number';iP.className='w-p';iP.min=0;iP.max=240;iP.step=15;iP.value=st.p||0;iP.title='Pausa (min)';
+
+  const del=el('button','Togli');del.type='button';del.onclick=()=>card.remove();
+  top.append(sel,iDa,iA,iP,del);
+
+  const sub=el('div',null,'slot-card-sub');
+  const lblDopp=el('label');
+  const cbDopp=el('input');cbDopp.type='checkbox';cbDopp.checked=!!st.doppio;
+  lblDopp.append(cbDopp,'Consenti doppio turno (mattina + pomeriggio)');
+
+  // Pulsante rapido per ridurre di 30 minuti (permesso)
+  const btnPerm=el('button','-30m permesso');btnPerm.type='button';
+  btnPerm.onclick=()=>{
+   const curMin=min(iA.value);
+   if(curMin-30>min(iDa.value)){
+    const nm=curMin-30;
+    iA.value=String(Math.floor(nm/60)).padStart(2,'0')+':'+String(nm%60).padStart(2,'0');
+   }
+  };
+  const btnExtra30=el('button','+30m');btnExtra30.type='button';
+  btnExtra30.onclick=()=>{
+   const nm=min(iA.value)+30;
+   if(nm<=23*60+59){
+    iA.value=String(Math.floor(nm/60)).padStart(2,'0')+':'+String(nm%60).padStart(2,'0');
+   }
+  };
+
+  sub.append(lblDopp,btnPerm,btnExtra30);
+  card.append(top,sub);
+  body.append(card);
+ }
+
+ // Sezione per aggiungere subito un orario aggiuntivo / spezzato su questa data
+ const aggSec=el('div',null,'box');
+ aggSec.style.marginBottom='10px';
+ aggSec.append(el('strong','Aggiungi orario aggiuntivo / spezzato su '+nice(dateIso)));
+ const aggRow=el('div',null,'slot-card-top');
+ aggRow.style.marginTop='6px';
+ const aSel=el('select');aSel.className='w-who';
+ [...new Set([...S.b,...S.c,...S.s])].forEach(v=>{const o=el('option',v);o.value=v;aSel.append(o)});
+ const aDa=el('input');aDa.type='time';aDa.className='w-tm';aDa.value='17:00';
+ const aA=el('input');aA.type='time';aA.className='w-tm';aA.value='20:00';
+ const aNota=el('input');aNota.type='text';aNota.placeholder='Nota / spezzato';aNota.style.flex='1';
+ const aBtn=el('button','+ Aggiungi a banca ore');aBtn.type='button';
+ aBtn.onclick=()=>{
+  if(!aSel.value||!aDa.value||!aA.value||min(aA.value)<=min(aDa.value))return alert('Controlla persona e orari.');
+  S.agg=S.agg||[];
+  S.agg.push({id:'agg_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),n:aSel.value,date:dateIso,da:aDa.value,a:aA.value,p:0,nota:aNota.value.trim()});
+  save();aNota.value='';alert('Orario aggiuntivo salvato nella banca ore di '+aSel.value+'.');output();
+ };
+ aggRow.append(aSel,aDa,aA,aNota,aBtn);
+ aggSec.append(aggRow);
+ body.append(aggSec);
+
+ const slotsWrap=el('div');slotsWrap.id='dslots-wrap';
+ body.append(slotsWrap);
+ curSlots.forEach(addSlotRow);
+
+ $('dadd-slot').onclick=()=>addSlotRow({n:'',da:'14:30',a:'21:00',p:0,doppio:false});
+ $('dsave').onclick=()=>{
+  if(!confirm('SALVARE le modifiche della giornata '+nice(dateIso)+'?'))return;
+  const raw=[...slotsWrap.querySelectorAll('.slot-card')].map(c=>{
+   const inputs=c.querySelectorAll('input');
+   return {
+    n:c.querySelector('select').value,
+    da:inputs[0].value,
+    a:inputs[1].value,
+    p:+inputs[2].value||0,
+    doppio:inputs[3].checked
+   };
+  }).filter(x=>x.n&&x.da&&x.a&&min(x.a)>min(x.da));
+  const cleaned=applyAfternoonExcludesMorning(raw);
+  S.wdayOvr=S.wdayOvr||{};
+  S.wdayOvr[dateIso]=cleaned;
+  save();$('ddlg').close();output();
+ };
+ $('dreset').onclick=()=>{
+  if(!confirm('Ripristinare lo schema standard per '+nice(dateIso)+'?'))return;
+  if(S.wdayOvr)delete S.wdayOvr[dateIso];
+  save();$('ddlg').close();output();
+ };
+
+ $('ddlg').showModal();
+}
+$('dclose')?.addEventListener('click',()=>$('ddlg').close());
+
+$('open-agg-btn')?.addEventListener('click',()=>{
+ const defDate=(vista()[0]||'2027-01-01');
+ openDayEditor(defDate,'Orario aggiuntivo');
+});
+
 function weekly(){
  const L=$('week'),w=settimana(),tot={};L.replaceChildren();
  GG.forEach((nome,i)=>{
@@ -1328,15 +1656,27 @@ function weekly(){
  const box=el('div',null,'box'),mi=el('input');mi.type='month';mi.value=oreMese||(vista()[0]||'2027-01').slice(0,7);
  mi.onchange=()=>{oreMese=mi.value;weekly()};box.append(el('strong','Ore del mese '),mi);
  const[y,m]=mi.value.split('-').map(Number);
- [...S.c,...S.b,...S.s].forEach(n=>{const t=contaMese(uname(n),y,m-1);box.append(el('div',n+': '+fmt(t.ord+t.extra+t.pre)+' (prestito '+fmt(t.pre)+', ordinarie '+fmt(t.ord)+', extra '+fmt(t.extra)+', assenze '+t.ass+' gg)'))});
+ [...S.c,...S.b,...S.s].forEach(n=>{
+  const t=contaMese(uname(n),y,m-1);
+  const mDays=Array.from({length:new Date(y,m,0).getDate()},(_,g)=>new Date(y,m-1,g+1,12));
+  const b=bancaOreCalcolo(uname(n),mDays);
+  const row=el('div');
+  row.append(n+': '+fmt(t.ord+t.extra+t.pre)+' (prestito '+fmt(t.pre)+', ordinarie '+fmt(t.ord)+', extra '+fmt(t.extra)+', assenze '+t.ass+' gg) · ');
+  const bBtn=el('button','Banca ore: '+fmt(b.residuoBanca),'banca-link');
+  bBtn.type='button';
+  bBtn.onclick=()=>openBancaPopup(n,mDays);
+  row.append(bBtn);
+  box.append(row);
+ });
  L.append(box)
 }
 let wday;
-function rigaW(x={n:'',da:'07:00',a:'14:30',p:0}){
+function rigaW(x={n:'',da:'07:00',a:'14:30',p:0,doppio:false}){
  const r=el('div',null,'row wr'),n=el('select');
  [...new Set([...S.b,...S.c,...S.s,...(x.n?[x.n]:[])])].forEach(v=>n.append(el('option',v)));if(x.n)n.value=x.n;
  r.append(n);
  for(const[c,v,type]of[['da',x.da,'time'],['a',x.a,'time'],['p',x.p,'number']]){const lab=el('label',c==='p'?'pausa min ':c==='da'?'dalle ':'alle '),inp=el('input');inp.type=type;inp.value=v;inp.dataset.c=c;lab.append(inp);r.append(lab)}
+ const labD=el('label');const cbD=el('input');cbD.type='checkbox';cbD.checked=!!x.doppio;cbD.dataset.c='doppio';labD.append(cbD,'Doppio turno');r.append(labD);
  const del=el('button','Togli');del.onclick=()=>r.remove();r.append(del);$('wrows').append(r)
 }
 function editWeek(g){wday=g;$('wtitle').textContent=GG[g-1];$('wrows').replaceChildren();(settimana()[g]||[]).forEach(rigaW);$('wdlg').showModal()}
@@ -1345,7 +1685,8 @@ $('wno').onclick=()=>$('wdlg').close();
 $('wsave').onclick=()=>{
  if(!confirm('SALVARE i turni fissi di '+GG[wday-1]+'?'))return;
  S.week=JSON.parse(JSON.stringify(settimana()));
- S.week[wday]=[...$('wrows').querySelectorAll('.wr')].map(r=>({n:r.querySelector('select').value,da:r.querySelector('[data-c=da]').value,a:r.querySelector('[data-c=a]').value,p:+r.querySelector('[data-c=p]').value||0})).filter(x=>x.n&&x.da&&x.a);
+ const raw=[...$('wrows').querySelectorAll('.wr')].map(r=>({n:r.querySelector('select').value,da:r.querySelector('[data-c=da]').value,a:r.querySelector('[data-c=a]').value,p:+r.querySelector('[data-c=p]').value||0,doppio:!!r.querySelector('[data-c=doppio]')?.checked})).filter(x=>x.n&&x.da&&x.a);
+ S.week[wday]=applyAfternoonExcludesMorning(raw);
  save();$('wdlg').close();output()
 };
 function openMenu(first){
