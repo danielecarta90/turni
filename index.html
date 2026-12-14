@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.21">
-<meta name="app-revision-count" content="21">
+<meta name="app-version" content="1.22">
+<meta name="app-revision-count" content="22">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.21 (Revisione #21) – Rilascio: 2026-12-14 16:59
+- Versione corrente: 1.22 (Revisione #22) – Rilascio: 2026-12-14 17:07
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.20 -> 1.21); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (formato `YYYY-MM-DD HH:MM`) e sintesi modifiche.
 - STORICO REVISIONI:
+  * v1.22 (2026-12-14 17:07): Schermata di login essenziale (solo indicazione versione corrente senza dettagli revisioni); post-login rimosso il banner superiore duplicato e spostata la dicitura "Sviluppato da greatdna2 · Tutti i diritti riservati." nel footer in fondo alla pagina (visibile solo dopo il login), lasciando la cronologia revisioni cliccabile nel menu laterale.
   * v1.21 (2026-12-14 16:59): Inserita regola obbligatoria per registrare data e ora esatta di ogni rilascio (YYYY-MM-DD HH:MM) sia nel codice che nella cronologia versioni visibile in app.
   * v1.20 (2026-12-14 16:52): Indicazione sviluppatore greatdna2 e diritti riservati sia nella schermata di accesso che nella home dopo il login; regola di passaggio da x.99 a (x+1).0 (es. 1.99 -> 2.0) e nota istruzioni di versione nel codice.
   * v1.19 (2026-12-14): Dialogo cronologia versioni cliccando sulla versione in basso; nota sviluppatore greatdna2 in fondo alla pagina; gestione turni fissi, orari aggiuntivi e assegnazioni domeniche/festivi (es. Brigida e Marco) spostata nel menu laterale; filtro vista settimanale dedicato a chi lavora solo domeniche/festivi.
@@ -193,7 +194,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.22</p>
 </section>
 
 <div id="app" hidden>
@@ -215,10 +216,6 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  </nav>
 </header>
 
-<div id="home-rights" class="box bar" style="margin-bottom:12px;padding:8px 12px;font-size:.82rem;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
- <span>Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</span>
- <button id="open-changelog-home" type="button" style="border:0;background:transparent;padding:0;font-size:.82rem;text-decoration:underline;color:var(--acc)">Cronologia versioni (v1.21 · 14/12/2026 16:59)</button>
-</div>
 <h1>Turni di sabati, domeniche e festivi</h1>
 <details class="adm box"><summary>Riepilogo</summary><div class="scroll" id="sum"></div><div id="ore"></div></details>
 
@@ -369,7 +366,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (almeno 6 caratteri)" autocomplete="new-password"></p><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.21 (14/12/2026 16:59) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.22 (14/12/2026 17:07) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -442,9 +439,8 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  </div>
  <div id="clist"></div>
 </dialog>
-<footer id="dev-footer" class="bar" style="margin-top:28px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:.82rem;color:var(--mute)">
- <span>Sviluppato da <strong>greatdna2</strong></span>
- <button id="open-changelog-footer" type="button" style="border:0;background:transparent;padding:0;font-size:.82rem;text-decoration:underline;color:var(--acc)">Note di versione (v1.21 · 14/12/2026 16:59)</button>
+<footer id="dev-footer" class="bar" hidden style="margin-top:28px;padding-top:12px;border-top:1px solid var(--line);text-align:center;font-size:.82rem;color:var(--mute)">
+ <span>Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</span>
 </footer>
 </main>
 <script type="module">
@@ -1805,6 +1801,10 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.22',date:'2026-12-14 17:07',title:'Pulizia schermata login, footer diritti post-login e storico nel menu laterale',items:[
+  'Nella pagina di autenticazione viene mostrata esclusivamente l’indicazione della versione corrente (Versione 1.22), senza dettagli di revisione.',
+  'Dopo il login, la dicitura "Sviluppato da greatdna2 · Tutti i diritti riservati." compare solo nel footer in fondo alla pagina, eliminando i riquadri duplicati e lasciando la cronologia completa delle revisioni nel menu laterale.'
+ ]},
  {ver:'v1.21',date:'2026-12-14 16:59',title:'Data e ora esatta del rilascio in ogni aggiornamento',items:[
   'Aggiunta specifica obbligatoria per registrare giorno e ora del rilascio (es. 2026-12-14 16:59) in ogni aggiornamento, sia nel tracciamento interno che nella cronologia versioni visibile agli utenti.'
  ]},
@@ -1855,8 +1855,6 @@ function openChangelog(){
  if($('cdlg')&&!$('cdlg').open)$('cdlg').showModal();
 }
 $('app-ver-btn')?.addEventListener('click',openChangelog);
-$('open-changelog-footer')?.addEventListener('click',openChangelog);
-$('open-changelog-home')?.addEventListener('click',openChangelog);
 $('cclose')?.addEventListener('click',()=>$('cdlg').close());
 
 function worksOnlySunFest(u,daysList){
@@ -2186,7 +2184,7 @@ $('psave').onclick=async()=>{
  try{
   await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,a));
   await updatePassword(u,b);await updateProfile(u,{displayName:'ok'});
-  if(forced){forced=false;$('app').hidden=false;$('menu').close()}else msg('Password aggiornata.')
+  if(forced){forced=false;$('app').hidden=false;if($('dev-footer'))$('dev-footer').hidden=false;$('menu').close()}else msg('Password aggiornata.')
  }catch(e){msg('Non riuscito: controlla la password attuale e la connessione.')}
 };
 
@@ -2208,7 +2206,7 @@ $('switch').onclick=()=>{sessionStorage.setItem('negozio',shop==='balduina'?'apu
 $('out').onclick=()=>(sessionStorage.removeItem('negozio'),signOut(auth)).then(()=>location.reload());
 let stop;
 onAuthStateChanged(auth,async u=>{
- $('login').hidden=!!u;$('app').hidden=!u;if(stop)stop();if(stopR)stopR();if(stopA)stopA();if(!u)return;
+ $('login').hidden=!!u;$('app').hidden=!u;if($('dev-footer'))$('dev-footer').hidden=!u;if(stop)stop();if(stopR)stopR();if(stopA)stopA();if(!u)return;
  me=u.email.split('@')[0];
  if(me==='mpm_admin'){
   const scelto=sessionStorage.getItem('negozio');
@@ -2228,7 +2226,7 @@ onAuthStateChanged(auth,async u=>{
  only=!admin&&me!=='utente';
  document.body.classList.toggle('viewer',!admin);
  stopR=onSnapshot(rq,q=>{const tutte=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(x.store||'balduina')===shop);ferieReq=tutte.filter(x=>x.type==='ferie');req=tutte.filter(x=>x.type!=='ferie');output()});
- if(!admin&&me!=='utente'&&u.displayName!=='ok'){$('app').hidden=true;openMenu(true)}
+ if(!admin&&me!=='utente'&&u.displayName!=='ok'){$('app').hidden=true;if($('dev-footer'))$('dev-footer').hidden=true;openMenu(true)}
  stop=onSnapshot(ref,snap=>{
   if(snap.metadata.hasPendingWrites)return;
   Object.assign(S,snap.data()||{});
