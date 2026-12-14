@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.35">
-<meta name="app-revision-count" content="35">
+<meta name="app-version" content="1.36">
+<meta name="app-revision-count" content="36">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.35 (Revisione #35) – Rilascio: 2026-12-14 19:15
+- Versione corrente: 1.36 (Revisione #36) – Rilascio: 2026-12-14 19:23
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe e MAI nomi o username di persone, utenti o amministratori per privacy).
 - STORICO REVISIONI:
+  * v1.36 (2026-12-14 19:23): Pulsante mostra/nascondi password uniformato su login, primo accesso e cambio password con compatibilità cross-browser
   * v1.35 (2026-12-14 19:15): Proposte di prestito tra punti vendita con approvazione dell'altro admin
   * v1.34 (2026-12-14 19:12): Ruolo admin dedicato al punto vendita Apuleio con vista dipendente
   * v1.33 (2026-12-14 18:45): Menu laterale utenti con visione completa turni (domeniche e settimanali), primo utente preimpostato
@@ -165,9 +166,12 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 .feas-ok{color:#1b7a3d;font-weight:700}
 .feas-warn{color:var(--red);font-weight:700}
 .pw-wrap{position:relative;display:flex;align-items:center;width:100%}
-.pw-wrap input{width:100%;padding-right:42px}
-.pw-eye{position:absolute;right:6px;background:transparent;border:0;padding:4px 6px;font-size:1rem;line-height:1;color:var(--mute)}
-.pw-eye:hover{color:var(--ink)}
+.pw-wrap input{width:100%;padding-right:44px}
+.pw-wrap input::-ms-reveal,.pw-wrap input::-ms-clear{display:none!important}
+.pw-wrap input::-webkit-credentials-auto-fill-button{right:38px}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;padding:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--mute);min-width:34px;min-height:34px;border-radius:6px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;z-index:2}
+.pw-eye:hover,.pw-eye:focus-visible{color:var(--ink);background:color-mix(in srgb,var(--line) 35%,transparent)}
+.pw-eye svg{width:20px;height:20px;display:block;pointer-events:none}
 .req-counter-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));color:var(--ink);font-size:.8rem;font-weight:600;margin-top:6px}
 .prio-tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.75rem;font-weight:700;background:color-mix(in srgb,var(--acc) 16%,var(--card));color:var(--acc);margin-left:4px}
 @media(prefers-color-scheme:dark){.feas-ok{color:#5ee28b}}
@@ -207,11 +211,11 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  <h1>Turni – Accedi</h1>
  <form id="login-form" autocomplete="on">
   <p><input id="user" name="username" type="text" placeholder="Nome utente" autocomplete="username" autocapitalize="none" required></p>
-  <p class="pw-wrap"><input id="pw" name="password" type="password" placeholder="Password" autocomplete="current-password" required><button id="pw-toggle" type="button" class="pw-eye" aria-label="Mostra o nascondi password" title="Mostra/nascondi password">👁</button></p>
+  <p class="pw-wrap"><input id="pw" name="password" type="password" placeholder="Password" autocomplete="current-password" required><button id="pw-toggle" type="button" class="pw-eye" data-pw-target="pw" aria-label="Mostra password" aria-pressed="false" title="Mostra/nascondi password"></button></p>
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.35 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.36 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -403,9 +407,9 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 
  <div class="menu-sec">
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
-  <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"></p><p><input type="password" id="p1" placeholder="Nuova (min. 6 car., maiusc., minusc., numero)" autocomplete="new-password"></p><ul id="pw-rules" class="pw-rules" aria-live="polite"><li id="pwr-len">○ Almeno 6 caratteri (senza spazi iniziali/finali)</li><li id="pwr-up">○ Almeno una lettera maiuscola (A–Z)</li><li id="pwr-lo">○ Almeno una lettera minuscola (a–z)</li><li id="pwr-num">○ Almeno un numero (0–9)</li></ul><p><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"></p><p><button id="peye" type="button">👁 Mostra le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
+  <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p class="pw-wrap"><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"><button type="button" class="pw-eye" data-pw-target="p0" aria-label="Mostra password attuale" aria-pressed="false" title="Mostra/nascondi password"></button></p><p class="pw-wrap"><input type="password" id="p1" placeholder="Nuova (min. 6 car., maiusc., minusc., numero)" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p1" aria-label="Mostra nuova password" aria-pressed="false" title="Mostra/nascondi password"></button></p><ul id="pw-rules" class="pw-rules" aria-live="polite"><li id="pwr-len">○ Almeno 6 caratteri (senza spazi iniziali/finali)</li><li id="pwr-up">○ Almeno una lettera maiuscola (A–Z)</li><li id="pwr-lo">○ Almeno una lettera minuscola (a–z)</li><li id="pwr-num">○ Almeno un numero (0–9)</li></ul><p class="pw-wrap"><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p2" aria-label="Mostra conferma password" aria-pressed="false" title="Mostra/nascondi password"></button></p><p><button id="peye" type="button">Mostra tutte le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.35 (14/12/2026 19:15) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.36 (14/12/2026 19:23) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -2260,6 +2264,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.36',date:'2026-12-14 19:23',title:'Pulsante mostra/nascondi password uniformato su login, primo accesso e cambio password con compatibilità cross-browser'},
  {ver:'v1.35',date:'2026-12-14 19:15',title:'Proposte di prestito tra punti vendita con approvazione dell\'altro admin'},
  {ver:'v1.34',date:'2026-12-14 19:12',title:'Ruolo admin dedicato al punto vendita Apuleio con vista dipendente'},
  {ver:'v1.33',date:'2026-12-14 18:45',title:'Menu laterale utenti con visione completa turni (domeniche e settimanali), primo utente preimpostato'},
@@ -2612,8 +2617,41 @@ function openMenu(first){
  $('switch').hidden=me!=='mpm_admin';$('switch').textContent='⇄ Sei su '+NEGOZI[shop].nome+' · passa a '+NEGOZI[shop==='balduina'?'apuleio':'balduina'].nome;
  ferieUI();renderPersonalStats();if(!$('menu').open)$('menu').showModal()
 }
-function showPw(on){for(const k of ['p0','p1','p2'])$(k).type=on?'text':'password';$('peye').textContent=on?'🙈 Nascondi le password':'👁 Mostra le password'}
-$('peye').onclick=()=>showPw($('p0').type==='password');
+const EYE_SVG_OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_SVG_CLOSED='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+function syncEyeBtn(btn,visible){
+ if(!btn)return;
+ btn.innerHTML=visible?EYE_SVG_CLOSED:EYE_SVG_OPEN;
+ btn.setAttribute('aria-pressed',visible?'true':'false');
+ btn.setAttribute('aria-label',visible?'Nascondi password':'Mostra password');
+}
+function setPwFieldVisible(inputId,visible){
+ const inp=$(inputId);if(!inp)return;
+ inp.setAttribute('type',visible?'text':'password');
+ const btn=document.querySelector('.pw-eye[data-pw-target="'+inputId+'"]');
+ syncEyeBtn(btn,visible);
+ if(['p0','p1','p2'].includes(inputId)){
+  const allOpen=['p0','p1','p2'].every(k=>$(k)?.type==='text');
+  if($('peye'))$('peye').textContent=allOpen?'Nascondi tutte le password':'Mostra tutte le password';
+ }
+}
+function initPwToggles(){
+ document.querySelectorAll('.pw-eye[data-pw-target]').forEach(btn=>{
+  const tid=btn.dataset.pwTarget;
+  const inp=$(tid);
+  syncEyeBtn(btn,inp?.type==='text');
+  btn.onclick=e=>{
+   e.preventDefault();
+   const cur=$(tid);if(!cur)return;
+   const next=cur.type==='password';
+   setPwFieldVisible(tid,next);
+   try{cur.focus({preventScroll:true})}catch(_){}
+  };
+ });
+}
+initPwToggles();
+function showPw(on){for(const k of ['p0','p1','p2'])setPwFieldVisible(k,on);if($('peye'))$('peye').textContent=on?'Nascondi tutte le password':'Mostra tutte le password'}
+$('peye').onclick=()=>showPw(!['p0','p1','p2'].every(k=>$(k)?.type==='text'));
 $('pshow').onclick=()=>{$('pbox').hidden=false;$('pshow').hidden=$('pstats').hidden=true;checkPwRules($('p1').value)};
 $('burger').onclick=()=>openMenu(false);
 $('pclose').onclick=()=>$('menu').close();
@@ -2656,13 +2694,7 @@ $('psave').onclick=async()=>{
  }catch(e){msg('Non riuscito: controlla la password attuale e la connessione.')}
 };
 
-$('pw-toggle')?.addEventListener('click',()=>{
- const p=$('pw'),b=$('pw-toggle');
- if(!p)return;
- const show=p.type==='password';
- p.type=show?'text':'password';
- if(b)b.textContent=show?'🙈':'👁';
-});
+
 const mail=u=>u.trim().toLowerCase()+'@turni.local';
 $('login-form').onsubmit=e=>{
  e.preventDefault();
@@ -2674,7 +2706,7 @@ $('switch').onclick=()=>{sessionStorage.setItem('negozio',shop==='balduina'?'apu
 $('out').onclick=()=>(sessionStorage.removeItem('negozio'),signOut(auth)).then(()=>location.reload());
 let stop;
 onAuthStateChanged(auth,async u=>{
- $('login').hidden=!!u;$('app').hidden=!u;if($('dev-footer'))$('dev-footer').hidden=!u;if(stop)stop();if(stopR)stopR();if(stopA)stopA();if(!u)return;
+ $('login').hidden=!!u;if(!u)setPwFieldVisible('pw',false);$('app').hidden=!u;if($('dev-footer'))$('dev-footer').hidden=!u;if(stop)stop();if(stopR)stopR();if(stopA)stopA();if(!u)return;
  me=u.email.split('@')[0];
  if(me==='mpm_admin'){
   const scelto=sessionStorage.getItem('negozio');
