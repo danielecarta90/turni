@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.36">
-<meta name="app-revision-count" content="36">
+<meta name="app-version" content="1.37">
+<meta name="app-revision-count" content="37">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.36 (Revisione #36) – Rilascio: 2026-12-14 19:23
+- Versione corrente: 1.37 (Revisione #37) – Rilascio: 2026-12-14 19:46
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe e MAI nomi o username di persone, utenti o amministratori per privacy).
 - STORICO REVISIONI:
+  * v1.37 (2026-12-14 19:46): Card compatte senza righe vuote in Variazioni, assenze in tutti i giorni, stili data distinti e stampa con avviso e data/ora
   * v1.36 (2026-12-14 19:23): Pulsante mostra/nascondi password uniformato su login, primo accesso e cambio password con compatibilità cross-browser
   * v1.35 (2026-12-14 19:15): Proposte di prestito tra punti vendita con approvazione dell'altro admin
   * v1.34 (2026-12-14 19:12): Ruolo admin dedicato al punto vendita Apuleio con vista dipendente
@@ -85,19 +86,21 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:fi
 .lp-out{background:var(--warn-bg);color:var(--warn)}
 .lp-in{background:color-mix(in srgb,var(--acc) 16%,var(--card));color:var(--acc)}
 .cell.on{border-color:color-mix(in srgb,var(--line) 75%,var(--ink))}
-.n{font-size:1rem;color:var(--mute);display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:4px}
-.on .n{color:var(--red);font-weight:700;font-size:1.3rem}
+.n{font-size:.92rem;font-weight:400;color:var(--mute);display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:4px}
+.cell.on .n{color:var(--red);font-weight:700;font-size:1.25rem}
+.cell.on.sab .n{color:#6b3fb0;font-weight:700;font-size:1.25rem}
+@media(prefers-color-scheme:dark){.cell.on.sab .n{color:#c9b0f5}}
 .cell em,.cell strong{display:block}.cell em{color:var(--red)}
 .shift-blk{padding:4px 0;border-top:1px dashed var(--line)}
 .shift-blk:first-of-type{border-top:0}
 .role-tag{font-weight:600;color:var(--mute)}
-.note{margin-top:auto;padding-top:6px;border-top:1px solid var(--line);color:var(--mute);font-size:.82rem}
-.var-abs{margin-top:4px;padding:4px 6px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:.8rem;font-weight:600}
-.var-none{color:var(--mute);font-style:italic}
-.pen{height:22px;border-bottom:1px solid var(--mute)}
+.note{margin-top:auto;padding-top:5px;border-top:1px solid var(--line);color:var(--mute);font-size:.8rem}
+.var-abs{margin-top:3px;padding:3px 6px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:.78rem;font-weight:600}
+.var-none{color:var(--mute);font-style:italic;font-size:.78rem}
+#print-meta{display:none;margin:0 0 10px;padding:8px 10px;border:1px solid #888;border-radius:6px;background:#fff;color:#000;font-size:.86rem}
 #cal{overflow-x:auto}
 @page{size:A4 landscape;margin:8mm}
-@media print{:root,:root[data-theme="dark"]{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#999;--red:#c00;--warn-bg:#fff}main{max-width:none;padding:0}main>:not(#cal){display:none}#cal{overflow:visible}.month{break-inside:avoid;page-break-inside:avoid}.month:nth-of-type(2n){break-after:page;page-break-after:always}.month:last-child{break-after:auto;page-break-after:auto}.month h3{margin:0 0 4px}.month+.month{margin-top:12px}.month:nth-of-type(2n+1){margin-top:0}.mgrid{grid-template-columns:repeat(7,minmax(0,1fr))}.mgrid>div{font-size:.78rem;line-height:1.3}.note{margin-top:4px}.pen{height:20px}.edit{display:none!important}}
+@media print{:root,:root[data-theme="dark"]{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#999;--red:#c00;--warn-bg:#fff}main{max-width:none;padding:0}main>:not(#cal){display:none}#cal{overflow:visible}#print-meta{display:block}.month{break-inside:avoid;page-break-inside:avoid}.month:nth-of-type(2n){break-after:page;page-break-after:always}.month:last-child{break-after:auto;page-break-after:auto}.month h3{margin:0 0 4px}.month+.month{margin-top:12px}.month:nth-of-type(2n+1){margin-top:0}.mgrid{grid-template-columns:repeat(7,minmax(0,1fr))}.mgrid>div{font-size:.78rem;line-height:1.3}.note{margin-top:4px}.edit{display:none!important}}
 .viewer .adm,.viewer #sum{display:none!important}
 .viewer #print,#print{display:inline-flex!important}.cell em{font-weight:700;font-style:normal}.edit{margin-top:8px;align-self:flex-start}
 dialog{color:var(--ink);max-width:92vw;border:1px solid var(--line);border-radius:12px;background:var(--card)}dialog::backdrop{background:rgba(10,18,24,.48);backdrop-filter:blur(2px)}[hidden]{display:none!important}
@@ -186,13 +189,13 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  .brand-banner{padding:5px 9px;gap:5px}
  .greet-name{font-size:.92rem}
  .month summary{padding:8px;font-size:.92rem}
- .n{font-size:.92rem;gap:4px}
- .on .n{font-size:1.12rem}
+ .n{font-size:.86rem;gap:4px}
+ .cell.on .n,.cell.on.sab .n{font-size:1.12rem}
  .edit{padding:2px 5px!important;font-size:.72rem!important}
 }
 .mgrid>div.sab{background:#f0e8fc;border:2px solid #7c4dbe;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mgrid>.sab .n,.mgrid>.sab em{color:#6b3fb0}
 @media(prefers-color-scheme:dark){.mgrid>div.sab{background:#2a2140;border-color:#a98ae0}.mgrid>.sab .n,.mgrid>.sab em{color:#c9b0f5}}
-.mgrid>div.vuoto{background:#b71c1c;border:2px solid #7f0000;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mgrid>.vuoto *{color:#fff!important;border-color:rgba(255,255,255,.5)}.mgrid>.vuoto .var-abs{background:transparent}.mgrid>.vuoto button,.mgrid>.vuoto .chiuso{background:#fff;color:#b71c1c!important}
+.mgrid>div.vuoto{background:#b71c1c;border:2px solid #7f0000;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mgrid>div.vuoto *{color:#fff!important;border-color:rgba(255,255,255,.5)}.mgrid>div.vuoto .var-abs{background:transparent}.mgrid>div.vuoto button,.mgrid>div.vuoto .chiuso{background:#fff;color:#b71c1c!important}
 .prestito{border:2px solid var(--acc);margin-bottom:10px}.prestito strong{color:#fff;font-size:1.3rem;display:block}
 .mgrid>div.prestito{background:#5b2a9d;border-color:#3d1a6e;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .wr{flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}#wdlg{width:min(460px,94vw);max-height:90vh}
@@ -215,7 +218,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.36 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.37 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -409,7 +412,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p class="pw-wrap"><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"><button type="button" class="pw-eye" data-pw-target="p0" aria-label="Mostra password attuale" aria-pressed="false" title="Mostra/nascondi password"></button></p><p class="pw-wrap"><input type="password" id="p1" placeholder="Nuova (min. 6 car., maiusc., minusc., numero)" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p1" aria-label="Mostra nuova password" aria-pressed="false" title="Mostra/nascondi password"></button></p><ul id="pw-rules" class="pw-rules" aria-live="polite"><li id="pwr-len">○ Almeno 6 caratteri (senza spazi iniziali/finali)</li><li id="pwr-up">○ Almeno una lettera maiuscola (A–Z)</li><li id="pwr-lo">○ Almeno una lettera minuscola (a–z)</li><li id="pwr-num">○ Almeno un numero (0–9)</li></ul><p class="pw-wrap"><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p2" aria-label="Mostra conferma password" aria-pressed="false" title="Mostra/nascondi password"></button></p><p><button id="peye" type="button">Mostra tutte le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.36 (14/12/2026 19:23) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.37 (14/12/2026 19:46) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -590,6 +593,18 @@ function awayListOnDate(d){
   const [r,name]=a.who.split(':');
   return {r,name,roleLabel:{c:'Cassa',b:'Banco',s:'Scaffalista'}[r]||r}
  });
+}
+
+function appendVariationsBlock(container,absList){
+ const note=el('div',null,'note');
+ note.append(el('div','Variazioni:'));
+ if(absList&&absList.length){
+  const absTxt='Assenti: '+absList.map(x=>x.name+' ('+x.roleLabel+')').join(', ');
+  note.append(el('div',absTxt,'var-abs'));
+ }else{
+  note.append(el('div','Nessuna assenza segnalata','var-none'));
+ }
+ container.append(note);
 }
 
 function userRequestCount(userKey){
@@ -1289,6 +1304,12 @@ function output(){
  });
  }catch(e){console.error('Err sum',e);sum.append(el('p','Errore riepilogo: '+(e&&e.message?e.message:e),'miss'))}
 
+ const printMeta=el('div',null,'');
+ printMeta.id='print-meta';
+ printMeta.innerHTML='<strong>Ad uso sperimentale, parlare con un responsabile per la conferma dei turni</strong><br><span id="print-gen-stamp">Generato il: —</span>';
+ cal.append(printMeta);
+ updatePrintStamp();
+
  const byDate={},months={};
  const righe=(d,satOnlyMorning=false)=>{
   if(!showW)return[];
@@ -1311,7 +1332,7 @@ function output(){
   const k=iso(d),wd=d.getDay();
   if(wd<1||wd>5||holiday(d)||['01/01','15/08','25/12'].includes(md(d))||($('f1').value&&k<$('f1').value)||($('f2').value&&k>$('f2').value))continue;
   if(!righe(d).length&&!(S.agg||[]).some(x=>x.date===k)||(only&&myRole()&&!mie(d))||(!admin&&myRole()&&worksOnlySunFest(me,days)))continue;
-  byDate[d.toDateString()]={ord:true,date:new Date(d)};months[d.getFullYear()*12+d.getMonth()]=1
+  byDate[d.toDateString()]={ord:true,date:new Date(d),absNames:awayListOnDate(d)};months[d.getFullYear()*12+d.getMonth()]=1
  }
  const fissi=(c,d,satOnlyMorning=false)=>{
   righe(d,satOnlyMorning).forEach(x=>c.append(el('div',x.da+'–'+x.a+' '+x.n,uname(x.n)===me?'io':'')));
@@ -1337,7 +1358,7 @@ function output(){
   sec.append(sm);
   for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
    const day=byDate[new Date(y,m,n).toDateString()];if(!day)continue;
-   if(day.ord){const t=el('div',null,'cell ord');t.dataset.k=iso(day.date);const hRow=el('div',null,'n');hRow.append(el('span',n+' '+day.date.toLocaleDateString('it-IT',{weekday:'short'})));if(admin){const e=el('button','Modifica','edit');e.style.marginTop='0';e.style.padding='3px 7px';e.style.fontSize='.78rem';e.onclick=()=>openDayEditor(iso(day.date),'Giorno feriale');hRow.append(e)}t.append(hRow);fissi(t,day.date);g.append(t);continue}
+   if(day.ord){const t=el('div',null,'cell ord');t.dataset.k=iso(day.date);const hRow=el('div',null,'n');hRow.append(el('span',n+' '+day.date.toLocaleDateString('it-IT',{weekday:'short'})));if(admin){const e=el('button','Modifica','edit');e.style.marginTop='0';e.style.padding='3px 7px';e.style.fontSize='.78rem';e.onclick=()=>openDayEditor(iso(day.date),'Giorno feriale');hRow.append(e)}t.append(hRow);fissi(t,day.date);appendVariationsBlock(t,day.absNames||awayListOnDate(day.date));g.append(t);continue}
    const c=el('div',null,day.sat?'cell on sab':'cell on');
    const headRow=el('div',null,'n');
    headRow.append(el('span',n+' '+day.date.toLocaleDateString('it-IT',{weekday:'short'})));
@@ -1364,16 +1385,7 @@ function output(){
       blk.append(line)}
      c.append(blk)
     }
-    const note=el('div',null,'note');
-    note.append(el('div','Variazioni:'));
-    if(day.absNames&&day.absNames.length){
-     const absTxt='Assenti: '+day.absNames.map(x=>x.name+' ('+x.roleLabel+')').join(', ');
-     note.append(el('div',absTxt,'var-abs'));
-    }else{
-     note.append(el('div','Nessuna assenza segnalata','var-none'));
-    }
-    note.append(el('div',null,'pen'),el('div',null,'pen'));
-    c.append(note);
+    appendVariationsBlock(c,day.absNames||awayListOnDate(day.date));
    }
    g.append(c)
   }
@@ -1647,7 +1659,17 @@ $('udlg').addEventListener('close',()=>{
  req.filter(q=>(admin?q.state==='accettata':q.state==='attesa'&&q.to===me)).forEach(q=>dismissedUrgent.add(q.id));
 });
 
-const openAll=()=>document.querySelectorAll('#cal details').forEach(d=>d.open=true);
+function formatPrintStamp(){
+ const now=getTrustedNow();
+ const dataStr=now.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'});
+ const oraStr=now.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ return 'Generato il '+dataStr+' alle '+oraStr;
+}
+function updatePrintStamp(){
+ const elStamp=$('print-gen-stamp');
+ if(elStamp)elStamp.textContent=formatPrintStamp();
+}
+const openAll=()=>{updatePrintStamp();document.querySelectorAll('#cal details').forEach(d=>d.open=true)};
 addEventListener('beforeprint',openAll);
 $('print').onclick=()=>{if(!admin&&!confirm('STAMPA TURNI (AD USO SPERIMENTALE): ricorda di parlare con un responsabile per la conferma dei turni. Vuoi procedere con la stampa?'))return;openAll();window.print()};
 $('a1').onchange=()=>{$('a2').value=$('a1').value};
@@ -2264,6 +2286,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.37',date:'2026-12-14 19:46',title:'Card compatte senza righe vuote in Variazioni, assenze in tutti i giorni, stili data distinti e stampa con avviso e data/ora'},
  {ver:'v1.36',date:'2026-12-14 19:23',title:'Pulsante mostra/nascondi password uniformato su login, primo accesso e cambio password con compatibilità cross-browser'},
  {ver:'v1.35',date:'2026-12-14 19:15',title:'Proposte di prestito tra punti vendita con approvazione dell\'altro admin'},
  {ver:'v1.34',date:'2026-12-14 19:12',title:'Ruolo admin dedicato al punto vendita Apuleio con vista dipendente'},
