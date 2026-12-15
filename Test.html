@@ -1,0 +1,2558 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPM • MARKET — Gestione Turni v1.40</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f4f6f1;
+      --bg-card: #ffffff;
+      --border-soft: #dcded6;
+      /* Tema Balduina (Verde Oliva MPM originale) */
+      --brand-primary: #4a5d23;
+      --brand-hover: #647a32;
+      --brand-soft: #eef3e6;
+      --brand-text: #2e3b14;
+      --brand-border: #c5d1b0;
+      --highlight-name: #1d4ed8;
+    }
+
+    body.theme-apuleio {
+      --bg-page: #f0f5fa;
+      --bg-card: #ffffff;
+      --border-soft: #cfdbe8;
+      /* Tema Apuleio (Blu Ardesia MPM) */
+      --brand-primary: #1d4e78;
+      --brand-hover: #2b6ca3;
+      --brand-soft: #e8f1fa;
+      --brand-text: #123352;
+      --brand-border: #b7cde3;
+      --highlight-name: #0f4c81;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: #1f2937;
+      margin: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .brand-bg { background-color: var(--brand-primary); }
+    .brand-bg-hover:hover { background-color: var(--brand-hover); }
+    .brand-soft-bg { background-color: var(--brand-soft); }
+    .brand-text { color: var(--brand-text); }
+    .brand-border { border-color: var(--brand-border); }
+    .highlight-emp-text { color: var(--highlight-name); }
+
+    /* Badge logo MPM originale */
+    .mpm-logo-pill {
+      background-color: #f3efe0;
+      border: 1px solid #d5ceb8;
+      color: #2c3518;
+    }
+    body.theme-apuleio .mpm-logo-pill {
+      background-color: #e6eff8;
+      border: 1px solid #b8cde3;
+      color: #123352;
+    }
+
+    /* Stili card Homepage identici allo screenshot originale */
+    .day-header-weekday {
+      font-weight: 400;
+      font-size: 0.95rem;
+      color: #4a5568;
+    }
+    .day-header-saturday {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #6b46c1;
+    }
+    .day-header-holiday {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #c53030;
+    }
+
+    .card-weekday {
+      background-color: #ffffff;
+      border: 1px solid #d8dcd3;
+    }
+    .card-saturday {
+      background-color: #faf7ff;
+      border: 1.5px solid #b794f4;
+    }
+    .card-holiday {
+      background-color: #fffafa;
+      border: 1.5px solid #feb2b2;
+    }
+
+    /* Area trascinamento calendario senza scroll accidentale su touch */
+    .calendar-drag-area {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Nascondi scrollbar orizzontale su barra tab mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Stampa dedicata */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .day-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        padding: 8px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- =====================================================================
+       SCHERMATA 1: PAGINA DI LOGIN (SENZA NOMI DI UTENTI ESPLICITI)
+  ====================================================================== -->
+  <div id="loginScreen" class="flex-1 flex flex-col justify-center items-center p-4 bg-[#f4f6f1]">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-[#dcded6] overflow-hidden">
+      <div class="p-6 text-center border-b border-[#e5e7df] bg-[#fafbf8]">
+        <div class="inline-block px-4 py-1.5 rounded-xl mpm-logo-pill font-extrabold tracking-wide text-base sm:text-lg mb-2 shadow-2xs">
+          <span class="italic font-serif">MPM</span> • MARKET
+        </div>
+        <h1 class="text-xl font-extrabold text-[#2e3b14]">Portale Turni & Personale</h1>
+        <p class="text-xs text-gray-500 mt-1">Inserisci il tuo nome utente e la password assegnata</p>
+      </div>
+
+      <form id="loginForm" class="p-6 space-y-4">
+        <div>
+          <label for="loginUsername" class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Nome Utente / ID</label>
+          <input id="loginUsername" type="text" autocomplete="username" placeholder="Inserisci nome utente" required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#4a5d23]" />
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Password</label>
+          <div class="relative">
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Inserisci password" required
+              class="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#4a5d23]" />
+            <button type="button" id="toggleLoginPwd" aria-label="Mostra o nascondi password"
+              class="absolute inset-y-0 right-0 px-3.5 flex items-center text-gray-500 hover:text-gray-800 text-base">
+              👁️
+            </button>
+          </div>
+        </div>
+
+        <div id="loginErrorBox" class="hidden rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-semibold text-red-700">
+          Credenziali non riconosciute. Verifica nome utente e password.
+        </div>
+
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-[#4a5d23] hover:bg-[#647a32] text-white font-extrabold text-sm shadow transition">
+          Accedi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SCHERMATA 1B: SCELTA NEGOZIO PER SUPER ADMIN
+  ====================================================================== -->
+  <div id="storeChooserScreen" class="hidden flex-1 flex flex-col justify-center items-center p-4 bg-[#f4f6f1]">
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-lg border border-[#dcded6] p-6 space-y-5">
+      <div class="text-center">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold mb-2">Accesso Direzione Multi-Sede</span>
+        <h2 class="text-xl font-extrabold text-gray-900">Seleziona il Punto Vendita</h2>
+        <p class="text-xs text-gray-500 mt-1">Potrai passare da un punto vendita all'altro in qualsiasi momento dalla barra superiore.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button type="button" data-choose-store="Balduina"
+          class="choose-store-btn p-5 rounded-2xl bg-[#eef3e6] hover:bg-[#e1ebd2] border-2 border-[#4a5d23] text-left transition shadow-2xs">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-[#4a5d23] mb-1">Punto Vendita 01</div>
+          <div class="text-lg font-extrabold text-[#2e3b14]">MPM • MARKET BALDUINA</div>
+          <p class="text-xs text-[#4a5d23] mt-2">Gestione turni, assenze e organico sede Balduina</p>
+        </button>
+
+        <button type="button" data-choose-store="Apuleio"
+          class="choose-store-btn p-5 rounded-2xl bg-[#e8f1fa] hover:bg-[#d7e7f7] border-2 border-[#1d4e78] text-left transition shadow-2xs">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-[#1d4e78] mb-1">Punto Vendita 02</div>
+          <div class="text-lg font-extrabold text-[#123352]">MPM • MARKET APULEIO</div>
+          <p class="text-xs text-[#1d4e78] mt-2">Gestione turni, assenze e organico sede Apuleio</p>
+        </button>
+      </div>
+
+      <div class="text-center pt-2">
+        <button type="button" id="btnBackToLoginFromChooser" class="text-xs font-semibold text-gray-500 hover:text-gray-800 underline">
+          ← Torna al login
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICAZIONE PRINCIPALE (DOPO LOGIN)
+  ====================================================================== -->
+  <div id="mainAppContainer" class="hidden flex-1 flex flex-col">
+
+    <!-- HEADER PRINCIPALE STILE ORIGINALE MPM MARKET -->
+    <header class="bg-white/95 backdrop-blur-xs border-b border-[var(--border-soft)] sticky top-0 z-30 no-print shadow-2xs">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 space-y-2">
+        <!-- Riga 1: Logo Negozio + Switcher SuperAdmin + Box Saluto & Orologio Live -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="px-3 py-1.5 rounded-xl mpm-logo-pill font-extrabold text-sm sm:text-base tracking-tight shadow-2xs">
+              <span class="italic font-serif">MPM</span> • <span id="headerStoreName">MARKET BALDUINA</span>
+            </div>
+
+            <!-- Switcher Negozio VISIBILE SOLO AL SUPER ADMIN -->
+            <div id="superAdminStoreSwitcher" class="hidden inline-flex rounded-xl p-0.5 bg-gray-100 border border-gray-300 text-xs font-extrabold">
+              <button type="button" data-switch-store="Balduina" class="switch-store-pill px-2.5 py-1 rounded-lg transition">Balduina</button>
+              <button type="button" data-switch-store="Apuleio" class="switch-store-pill px-2.5 py-1 rounded-lg transition">Apuleio</button>
+            </div>
+          </div>
+
+          <!-- Box Saluto Utente + Orologio Live -->
+          <div class="bg-white border border-gray-200 rounded-xl px-3 py-1.5 text-right shadow-2xs">
+            <div id="headerUserGreeting" class="text-xs sm:text-sm font-extrabold text-gray-900 leading-tight">Ciao!</div>
+            <div id="headerLiveClock" class="text-xs font-mono font-bold brand-text tracking-wider">08:44:00</div>
+          </div>
+        </div>
+
+        <!-- Riga 2: Sottotitolo operativo -->
+        <div class="text-[11px] sm:text-xs text-gray-600 font-medium text-center sm:text-left">
+          Ad uso sperimentale, parlare con un responsabile per la conferma dei turni
+        </div>
+
+        <!-- Riga 3: Pulsanti Azione Principali (Menu laterale, Vista dipendente, Stampa, Esci) -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btnOpenSideMenu"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-gray-300 brand-text font-extrabold text-xs sm:text-sm shadow-2xs flex items-center gap-1.5">
+            <span>☰</span>
+            <span>Menu</span>
+          </button>
+
+          <button type="button" id="btnToggleEmployeePreview"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-gray-300 brand-text font-bold text-xs sm:text-sm shadow-2xs">
+            Vista dipendente
+          </button>
+
+          <button type="button" id="btnPrintPage"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-gray-300 brand-text font-bold text-xs sm:text-sm shadow-2xs">
+            Stampa
+          </button>
+
+          <button type="button" id="btnLogout"
+            class="ml-auto px-3.5 py-2 rounded-xl bg-white hover:bg-red-50 border border-gray-300 text-red-700 font-bold text-xs sm:text-sm shadow-2xs">
+            Esci
+          </button>
+        </div>
+
+        <!-- Riga 4: BARRA MENU SUPERIORE ADMIN NELL'ORDINE ESATTO RICHIESTO -->
+        <nav id="adminTopNavBar" aria-label="Navigazione amministratore"
+          class="hidden pt-1 border-t border-gray-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-nav-tab="cards"
+            class="admin-top-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold brand-bg text-white shadow-2xs transition">
+            1. Settimana / Turno
+          </button>
+          <button type="button" data-nav-tab="turni"
+            class="admin-top-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 transition">
+            2. Assegna / Cambia Turni
+          </button>
+          <button type="button" data-nav-tab="bancaore"
+            class="admin-top-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 transition">
+            3. Monte Ore
+          </button>
+          <button type="button" data-nav-tab="prestiti"
+            class="admin-top-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 transition">
+            4. Prestiti
+          </button>
+          <button type="button" data-nav-tab="ferie"
+            class="admin-top-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 transition">
+            5. Ferie
+          </button>
+          <button type="button" data-nav-tab="assenze"
+            class="admin-top-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 transition">
+            6. Assenze
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- INTESTAZIONE DEDICATA ALLA STAMPA (Visibile solo su stampa) -->
+    <div class="hidden print-only max-w-7xl mx-auto w-full px-4 pt-3 pb-2 border-b-2 border-black mb-3">
+      <div class="flex justify-between items-baseline">
+        <h1 class="text-lg font-extrabold" id="printHeaderStoreTitle">MPM • MARKET BALDUINA — Turni Mensili</h1>
+        <span class="text-xs font-mono" id="printGeneratedAt">Generato il --/--/---- alle --:--:--</span>
+      </div>
+      <p class="text-xs font-bold mt-1">Ad uso sperimentale, parlare con un responsabile per la conferma dei turni</p>
+    </div>
+
+    <!-- CONTENUTO PRINCIPALE -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+      <!-- =================================================================
+           SEZIONE 1: SETTIMANA / TURNO (HOMEPAGE ORIGINALE + FILTRI)
+      ================================================================== -->
+      <section id="sectionCardsView" class="space-y-3">
+
+        <!-- Controlli Filtro Calendario come in screenshot 1797320649084.jpeg -->
+        <div class="bg-white rounded-2xl border border-[var(--border-soft)] p-3 shadow-2xs space-y-2.5 no-print">
+          <!-- Riga Filtro Dipendente / Vista + Filtro Giorni -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <label for="homeEmployeeFilter" class="text-xs font-bold text-gray-600">Evidenzia / Filtra:</label>
+              <select id="homeEmployeeFilter"
+                class="rounded-xl border border-gray-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-bold text-gray-900 focus:outline-none">
+                <option value="ALL">Tutto il personale</option>
+              </select>
+              <button type="button" id="btnResetHomeEmpFilter"
+                class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 border border-gray-300 brand-text font-bold text-xs">
+                Tutto
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label for="homeDayTypeFilter" class="text-xs font-bold text-gray-600">Mostra:</label>
+              <select id="homeDayTypeFilter"
+                class="rounded-xl border border-gray-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-bold text-gray-900 focus:outline-none">
+                <option value="ALL">Tutto il mese</option>
+                <option value="MON_SAT">Solo Lun–Sab</option>
+                <option value="SUN_HOL">Solo Domeniche e Festivi</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Barra Mese + Badge BANCO CHIUSO POMERIGGIO -->
+          <div class="pt-2 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnPrevMonth" class="w-8 h-8 rounded-xl bg-gray-100 hover:bg-gray-200 font-extrabold text-gray-800">‹</button>
+              <span id="currentMonthTitle" class="text-sm sm:text-base font-extrabold text-gray-900 capitalize px-1.5">▼ Gennaio 2027</span>
+              <button type="button" id="btnNextMonth" class="w-8 h-8 rounded-xl bg-gray-100 hover:bg-gray-200 font-extrabold text-gray-800">›</button>
+            </div>
+
+            <div id="closedAfternoonCounterBadge"
+              class="px-3 py-1 rounded-lg bg-[#c53030] text-white font-extrabold text-xs tracking-wide shadow-2xs">
+              BANCO CHIUSO POMERIGGIO: 4 volte
+            </div>
+          </div>
+        </div>
+
+        <!-- BANNER RICHIESTE DIPENDENTE (Visibile in Vista Dipendente se abilitato dall'Admin) -->
+        <div id="employeeRequestCard" class="hidden no-print bg-white rounded-2xl border-2 brand-border p-4 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold brand-text">📩 Invia Richiesta Ferie o Assenza</h3>
+              <p class="text-xs text-gray-500">La richiesta verrà inviata al responsabile del tuo punto vendita.</p>
+            </div>
+            <span id="empPersonalBalancePill" class="px-3 py-1 rounded-xl brand-soft-bg brand-text font-extrabold text-xs">
+              Ferie: --h • ROL: --h
+            </span>
+          </div>
+
+          <form id="employeeRequestForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+            <div>
+              <label for="empReqType" class="block text-[11px] font-bold uppercase text-gray-500 mb-1">Tipologia</label>
+              <select id="empReqType" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs font-bold">
+                <option value="Ferie">Ferie</option>
+                <option value="Permesso / ROL">Permesso / ROL</option>
+                <option value="Malattia">Malattia</option>
+              </select>
+            </div>
+            <div>
+              <label for="empReqStart" class="block text-[11px] font-bold uppercase text-gray-500 mb-1">Dal giorno</label>
+              <input id="empReqStart" type="date" required class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="empReqEnd" class="block text-[11px] font-bold uppercase text-gray-500 mb-1">Al giorno</label>
+              <input id="empReqEnd" type="date" required class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs font-bold" />
+            </div>
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl brand-bg brand-bg-hover text-white font-extrabold text-xs shadow-2xs">
+              Invia Richiesta
+            </button>
+          </form>
+        </div>
+
+        <!-- BANNER RICHIESTE IN ATTESA PER ADMIN -->
+        <div id="adminPendingRequestsBanner" class="hidden no-print bg-amber-50 border border-amber-300 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-extrabold text-amber-950">🔔 Richieste Ferie / Assenze dei Dipendenti in Attesa</h3>
+            <span id="pendingRequestsBadge" class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 font-extrabold text-xs">0</span>
+          </div>
+          <div id="pendingRequestsList" class="space-y-2"></div>
+        </div>
+
+        <!-- GRIGLIA CARD GIORNALIERE HOMEPAGE -->
+        <div id="monthlyCardsGrid" class="print-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          <!-- Card giornaliere generate dinamicamente -->
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SEZIONE 2: GESTIONE OPERATIVA UNIFICATA A CALENDARIO MENSILE
+           (Assegna/Cambia Turni, Prestiti, Ferie, Assenze)
+      ================================================================== -->
+      <section id="sectionUnifiedManager" class="hidden space-y-4 no-print">
+        <div class="bg-white rounded-2xl border border-[var(--border-soft)] p-4 shadow-2xs space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="mgrIcon" class="text-xl">⏱️</span>
+                <h2 id="mgrTitle" class="text-lg font-extrabold brand-text">Assegna / Cambia Turni</h2>
+              </div>
+              <p id="mgrSubtitle" class="text-xs text-gray-600 mt-0.5">
+                Seleziona il dipendente, tocca i giorni discontinui o trascina il dito sui giorni consecutivi e conferma.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnToggleDragSelect"
+                class="px-3 py-2 rounded-xl text-xs font-extrabold brand-bg text-white shadow-2xs flex items-center gap-1.5">
+                <span>⛶</span>
+                <span id="lblDragSelectMode">Selezione Attiva</span>
+              </button>
+              <button type="button" id="btnClearCalSelection"
+                class="px-3 py-2 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200">
+                Pulisci (<span id="badgeSelectedCount">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <!-- Barra Navigazione Mese dentro la vista operativa -->
+          <div class="flex items-center justify-between bg-gray-50 px-3 py-2 rounded-xl border border-gray-200">
+            <button type="button" id="btnMgrPrevMonth" class="px-3 py-1 rounded-lg bg-white border border-gray-300 font-extrabold text-xs">‹ Mese prec.</button>
+            <span id="mgrMonthLabel" class="text-sm font-extrabold brand-text capitalize">Gennaio 2027</span>
+            <button type="button" id="btnMgrNextMonth" class="px-3 py-1 rounded-lg bg-white border border-gray-300 font-extrabold text-xs">Mese succ. ›</button>
+          </div>
+
+          <!-- Controlli Dinamici Sezione Operativa -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <!-- Selezione Dipendente -->
+            <div class="md:col-span-4">
+              <label for="mgrEmployeeSelect" class="block text-[11px] font-extrabold uppercase tracking-wider text-gray-500 mb-1">
+                Dipendente (<span id="mgrStoreLabel">Balduina</span>)
+              </label>
+              <select id="mgrEmployeeSelect"
+                class="w-full rounded-xl border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]">
+              </select>
+            </div>
+
+            <!-- Controlli ASSENZE -->
+            <div id="mgrCtrlAbsence" class="md:col-span-4 hidden">
+              <label for="mgrAbsenceType" class="block text-[11px] font-extrabold uppercase tracking-wider text-gray-500 mb-1">
+                Causale Assenza
+              </label>
+              <select id="mgrAbsenceType"
+                class="w-full rounded-xl border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm font-bold text-gray-900">
+                <option value="Permesso / ROL">Permesso / ROL (scala Banca Ore → ROL)</option>
+                <option value="Malattia">Malattia (non scala ferie/ROL)</option>
+                <option value="Banca Ore">Recupero Banca Ore</option>
+                <option value="Altro">Altra Assenza Giustificata</option>
+              </select>
+            </div>
+
+            <!-- Controlli ASSEGNA / CAMBIA TURNO (Tendine 05:00-21:00 e 10:00-21:00 ogni 30m) -->
+            <div id="mgrCtrlShift" class="md:col-span-5 hidden space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="mgrShiftStartSelect" class="block text-[11px] font-extrabold uppercase tracking-wider text-gray-500 mb-1">
+                    Ora Inizio (05:00 – 21:00)
+                  </label>
+                  <select id="mgrShiftStartSelect"
+                    class="w-full rounded-xl border border-gray-300 bg-gray-50 px-3 py-2 text-sm font-extrabold text-gray-900">
+                  </select>
+                </div>
+                <div>
+                  <label for="mgrShiftEndSelect" class="block text-[11px] font-extrabold uppercase tracking-wider text-gray-500 mb-1">
+                    Ora Fine (10:00 – 21:00)
+                  </label>
+                  <select id="mgrShiftEndSelect"
+                    class="w-full rounded-xl border border-gray-300 bg-gray-50 px-3 py-2 text-sm font-extrabold text-gray-900">
+                  </select>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 text-xs flex-wrap">
+                <label class="flex items-center gap-1.5 cursor-pointer font-bold text-gray-700">
+                  <input type="radio" name="shiftConflictMode" value="move" checked class="accent-[#4a5d23]" />
+                  <span>Sposta turno (sostituisci)</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer font-bold text-amber-800">
+                  <input type="radio" name="shiftConflictMode" value="double" class="accent-amber-600" />
+                  <span>Doppio turno / spezzato</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Controlli PRESTITI -->
+            <div id="mgrCtrlLoan" class="md:col-span-4 hidden">
+              <div class="rounded-xl brand-soft-bg border brand-border px-3 py-2 text-xs brand-text">
+                <span class="font-extrabold block">Destinazione: <span id="mgrLoanTargetStore">MPM Market Apuleio</span></span>
+                <span>Invio diretto immediato senza attesa conferma, con alert scoperto banco.</span>
+              </div>
+            </div>
+
+            <!-- Pulsante Conferma Azione -->
+            <div class="md:col-span-3">
+              <button type="button" id="btnSubmitMgrAction" disabled
+                class="w-full py-2.5 px-4 rounded-xl brand-bg brand-bg-hover disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-extrabold text-sm shadow-xs transition">
+                <span id="btnSubmitMgrLabel">Conferma</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Barra Contatori Live + Legenda -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100 text-xs">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg bg-gray-100 font-bold text-gray-800">
+                Giorni selezionati: <strong id="mgrLiveDaysCount">0</strong>
+              </span>
+              <span class="px-2.5 py-1 rounded-lg brand-soft-bg border brand-border font-bold brand-text">
+                Ore stimate: <strong id="mgrLiveHoursCount">0h</strong>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2 text-[11px] font-semibold">
+              <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900">m: Mattina</span>
+              <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900">p: Pomeriggio</span>
+              <span class="px-2 py-0.5 rounded bg-red-600 text-white font-bold">A: Assente</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Griglia Calendario Mensile Interattiva -->
+        <div class="bg-white rounded-2xl border border-[var(--border-soft)] p-3 sm:p-4 shadow-2xs">
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-extrabold text-gray-500 uppercase pb-2 border-b border-gray-200">
+            <div>LU</div>
+            <div>MA</div>
+            <div>ME</div>
+            <div>GI</div>
+            <div>VE</div>
+            <div class="text-[#6b46c1]">SA</div>
+            <div class="text-[#c53030]">DO</div>
+          </div>
+
+          <div id="unifiedMonthGrid" class="calendar-drag-area grid grid-cols-7 gap-1 pt-2">
+            <!-- Celle generate dinamicamente -->
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SEZIONE 3: MONTE ORE, FERIE & PERMESSI
+      ================================================================== -->
+      <section id="sectionBalancesView" class="hidden space-y-3 no-print">
+        <div class="bg-white rounded-2xl border border-[var(--border-soft)] p-4 shadow-2xs">
+          <h2 class="text-lg font-extrabold brand-text mb-1">📊 Monte Ore, Ferie & Permessi — <span id="balancesStoreName">Balduina</span></h2>
+          <p class="text-xs text-gray-500 mb-4">I saldi vengono aggiornati automaticamente ad ogni inserimento di ferie, permessi ROL o banca ore.</p>
+          <div id="balancesCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Card saldi generate dinamicamente -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       FOOTER OBBLIGATORIO SEMPRE PRESENTE (LOGIN E POST-LOGIN)
+  ====================================================================== -->
+  <footer class="bg-white/90 border-t border-[var(--border-soft)] py-2.5 px-4 text-center text-xs text-gray-600 no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2">
+      <span class="font-semibold">Sviluppatore: <strong class="text-gray-900">greatdna2</strong> • Tutti i diritti riservati</span>
+      <span>•</span>
+      <button type="button" id="btnFooterOpenChangelog"
+        class="px-2.5 py-0.5 rounded-full brand-soft-bg brand-text border brand-border font-extrabold text-[11px] hover:opacity-85 transition">
+        Revisione v1.40
+      </button>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MENU LATERALE (DRAWER DA TASTO ☰ MENU: MONTE ORE, CAMBIO PSW, RICHIESTE, REVISIONE)
+  ====================================================================== -->
+  <div id="sideMenuDrawer" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-2xs flex justify-start no-print">
+    <div class="bg-white w-80 max-w-[88vw] h-full shadow-2xl border-r border-gray-200 flex flex-col justify-between overflow-y-auto">
+      <div>
+        <div class="px-5 py-4 brand-bg text-white flex items-center justify-between">
+          <div>
+            <div class="font-extrabold text-base">☰ Menu di Servizio</div>
+            <div id="sideMenuRoleSubtitle" class="text-[11px] text-white/80">MPM • Market</div>
+          </div>
+          <button type="button" id="btnCloseSideMenu" class="text-white/80 hover:text-white font-bold text-lg">✕</button>
+        </div>
+
+        <div class="p-4 space-y-2.5">
+          <button type="button" id="sideItemMonteOre"
+            class="w-full p-3.5 rounded-xl border border-gray-200 hover:border-[var(--brand-primary)] hover:bg-gray-50 flex items-center gap-3 text-left transition">
+            <span class="text-xl">📊</span>
+            <div>
+              <div class="font-extrabold text-sm text-gray-900">Monte Ore & Saldi</div>
+              <div class="text-xs text-gray-500">Consulta ferie, ROL e banca ore</div>
+            </div>
+          </button>
+
+          <button type="button" id="sideItemChangePwd"
+            class="w-full p-3.5 rounded-xl border border-gray-200 hover:border-[var(--brand-primary)] hover:bg-gray-50 flex items-center gap-3 text-left transition">
+            <span class="text-xl">🔑</span>
+            <div>
+              <div class="font-extrabold text-sm text-gray-900">Cambio Password</div>
+              <div class="text-xs text-gray-500">Aggiorna la tua password personale</div>
+            </div>
+          </button>
+
+          <!-- Toggle Richieste Dipendenti (Visibile solo agli Admin) -->
+          <div id="sideAdminReqToggleCard" class="hidden p-3.5 rounded-xl border border-gray-200 bg-gray-50 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-sm text-gray-900">Richieste Dipendenti</div>
+                <div class="text-xs text-gray-500">Consenti invio richieste ferie/assenze dallo staff</div>
+              </div>
+              <input type="checkbox" id="chkToggleEmployeeRequests" class="w-5 h-5 accent-[#4a5d23] cursor-pointer" />
+            </div>
+          </div>
+
+          <button type="button" id="sideItemChangelog"
+            class="w-full p-3.5 rounded-xl border border-gray-200 hover:border-[var(--brand-primary)] hover:bg-gray-50 flex items-center gap-3 text-left transition">
+            <span class="text-xl">📋</span>
+            <div>
+              <div class="font-extrabold text-sm text-gray-900">Revisione v1.40</div>
+              <div class="text-xs text-gray-500">Dettaglio aggiornamenti e versioni</div>
+            </div>
+          </button>
+
+          <div id="sideAdminResetWrap" class="hidden pt-3 border-t border-gray-100">
+            <button type="button" id="btnResetDemoData" class="w-full py-2 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs text-center">
+              Ripristina dati iniziali di prova
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-gray-200 text-center text-[11px] text-gray-500">
+        Sviluppatore: <strong>greatdna2</strong><br>Tutti i diritti riservati • v1.40
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE CAMBIO PASSWORD
+  ====================================================================== -->
+  <div id="changePwdModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-2xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-sm rounded-2xl border border-gray-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 brand-bg text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-base">🔑 Cambio Password</h3>
+        <button type="button" id="btnCloseChangePwd" class="text-white/80 hover:text-white font-bold">✕</button>
+      </div>
+      <form id="changePwdForm" class="p-5 space-y-3">
+        <div>
+          <label for="newPwdInput" class="block text-xs font-bold uppercase text-gray-600 mb-1">Nuova Password</label>
+          <div class="relative">
+            <input id="newPwdInput" type="password" minlength="4" required placeholder="Minimo 4 caratteri"
+              class="w-full px-3.5 py-2 pr-10 rounded-xl border border-gray-300 text-sm font-semibold" />
+            <button type="button" id="toggleNewPwdEye" class="absolute inset-y-0 right-0 px-3 text-gray-500">👁️</button>
+          </div>
+        </div>
+        <div>
+          <label for="confirmNewPwdInput" class="block text-xs font-bold uppercase text-gray-600 mb-1">Conferma Nuova Password</label>
+          <input id="confirmNewPwdInput" type="password" minlength="4" required placeholder="Ripeti password"
+            class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm font-semibold" />
+        </div>
+        <div id="changePwdFeedback" class="hidden text-xs font-bold"></div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="btnCancelChangePwd" class="px-4 py-2 rounded-xl bg-gray-100 text-xs font-bold text-gray-700">Annulla</button>
+          <button type="submit" class="px-4 py-2 rounded-xl brand-bg text-white text-xs font-extrabold">Salva Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE DETTAGLIO REVISIONI (SENZA MAI NOMI ESPLICITI DI UTENTI)
+  ====================================================================== -->
+  <div id="changelogModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-2xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-lg rounded-2xl border border-gray-200 shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
+      <div class="px-5 py-3.5 brand-bg text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-base">📋 Registro Revisioni — MPM • MARKET</h3>
+        <button type="button" id="btnCloseChangelog" class="text-white/80 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-gray-700 leading-relaxed">
+        <div class="p-3.5 rounded-xl brand-soft-bg border brand-border space-y-1">
+          <div class="font-extrabold text-sm brand-text">Revisione v1.40 (Attuale)</div>
+          <ul class="list-disc pl-4 space-y-1">
+            <li>Ripristinata homepage a card giornaliere con barra navigazione superiore amministratore nell'ordine operativo dedicato (Settimana/Turno, Assegna/Cambia Turni, Monte Ore, Prestiti, Ferie, Assenze).</li>
+            <li>Menu laterale di servizio dedicato a Monte Ore, Cambio Password, attivazione/disattivazione Richieste Dipendenti e Registro Revisioni.</li>
+            <li>Filtri calendario per intero mese, solo giorni feriali Lun–Sab oppure solo domeniche e festivi, disponibili sia per amministratori che per la vista personale dipendente.</li>
+            <li>Selettori orari a tendina a intervalli di 30 minuti (05:00–21:00 inizio, 10:00–21:00 fine) con preselezione contrattuale e gestione sposta turno o doppio turno.</li>
+            <li>Prestiti diretti tra punti vendita con controllo automatico di eventuale scoperto al banco.</li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-1">
+          <div class="font-extrabold text-sm text-gray-900">Revisione v1.39</div>
+          <ul class="list-disc pl-4 space-y-1">
+            <li>Introduzione calendario mensile unificato con selezione multipla discontinua e continua a trascinamento.</li>
+            <li>Isolamento dei punti vendita per ruolo amministratore e selettore sede per direzione multi-sede.</li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-1">
+          <div class="font-extrabold text-sm text-gray-900">Revisione v1.37</div>
+          <ul class="list-disc pl-4 space-y-1">
+            <li>Ottimizzazione compatta del riquadro Variazioni su tutti i giorni della settimana senza righe vuote aggiuntive.</li>
+            <li>Intestazione dedicata alla stampa con avviso sperimentale e data/ora esatta di generazione.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between text-[11px] text-gray-500">
+        <span>Sviluppatore: <strong>greatdna2</strong> • Tutti i diritti riservati</span>
+        <button type="button" id="btnCloseChangelogFooter" class="px-4 py-1.5 rounded-xl brand-bg text-white font-extrabold text-xs">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE MODIFICA RAPIDA SINGOLO GIORNO (TASTO "MODIFICA" SU CARD)
+  ====================================================================== -->
+  <div id="dayEditModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-2xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-gray-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 brand-bg text-white flex items-center justify-between">
+        <h3 id="dayEditModalTitle" class="font-extrabold text-base">Modifica Giorno</h3>
+        <button type="button" id="btnCloseDayEditModal" class="text-white/80 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-sm">
+        <label class="flex items-center justify-between p-3 rounded-xl bg-red-50 border border-red-200 cursor-pointer">
+          <span class="font-extrabold text-red-800 text-xs">Attiva badge "BANCO CHIUSO POMERIGGIO"</span>
+          <input type="checkbox" id="chkDayClosedAfternoon" class="w-4 h-4 accent-red-600" />
+        </label>
+
+        <div>
+          <span class="block text-xs font-extrabold uppercase text-gray-500 mb-1">Turni attivi nel giorno</span>
+          <div id="dayEditShiftsList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+        </div>
+
+        <div class="pt-2 border-t border-gray-100">
+          <span class="block text-xs font-extrabold uppercase text-gray-500 mb-1">Aggiungi turno veloce</span>
+          <div class="grid grid-cols-12 gap-1.5">
+            <select id="quickAddEmpSelect" class="col-span-5 rounded-xl border border-gray-300 px-2 py-2 text-xs font-bold"></select>
+            <select id="quickAddStartSelect" class="col-span-3 rounded-xl border border-gray-300 px-1.5 py-2 text-xs font-bold"></select>
+            <select id="quickAddEndSelect" class="col-span-3 rounded-xl border border-gray-300 px-1.5 py-2 text-xs font-bold"></select>
+            <button type="button" id="btnQuickAddShift" class="col-span-1 rounded-xl brand-bg text-white font-extrabold text-sm">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-end">
+        <button type="button" id="btnDoneDayEdit" class="px-4 py-2 rounded-xl brand-bg text-white font-extrabold text-xs">Fatto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE GENERICO DI CONFERMA / AVVISO (MAI ALERT NATIVO)
+  ====================================================================== -->
+  <div id="confirmDialogBackdrop" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-2xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-gray-200 shadow-2xl overflow-hidden">
+      <div id="confirmDialogHeader" class="px-5 py-3.5 brand-bg text-white flex items-center justify-between">
+        <h3 id="confirmDialogTitle" class="font-extrabold text-base">Conferma</h3>
+        <button type="button" id="confirmDialogCloseX" class="text-white/80 hover:text-white font-bold">✕</button>
+      </div>
+      <div id="confirmDialogBody" class="p-5 text-sm text-gray-700 space-y-2 leading-relaxed"></div>
+      <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-200 flex justify-end gap-2">
+        <button type="button" id="confirmDialogCancel" class="px-4 py-2 rounded-xl bg-white border border-gray-300 text-gray-700 font-bold text-xs">Annulla</button>
+        <button type="button" id="confirmDialogOk" class="px-4 py-2 rounded-xl brand-bg text-white font-extrabold text-xs shadow-2xs">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST UNDO RAPIDO
+  ====================================================================== -->
+  <div id="undoToastBar" class="hidden fixed bottom-12 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 max-w-[94vw] no-print">
+    <span id="undoToastText" class="text-xs font-semibold">Operazione completata.</span>
+    <button type="button" id="btnTriggerUndo" class="px-3 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-gray-950 font-extrabold text-xs whitespace-nowrap">
+      ↩ Annulla
+    </button>
+    <button type="button" id="btnDismissToast" class="text-gray-400 hover:text-white text-xs font-bold">✕</button>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. ANAGRAFICHE UTENTI, PUNTI VENDITA E CONTRATTI
+     *************************************************************************/
+    const STORAGE_KEY = 'mpm_market_v140_state';
+
+    const DEFAULT_USERS = [
+      // Super Admin Multi-Sede
+      { username: 'MPM_Admin', password: '123', role: 'superadmin', store: 'Balduina', displayName: 'MPM_Admin' },
+      // Admin Balduina
+      { username: 'Ilaria', password: '123', role: 'admin', store: 'Balduina', empId: 'b_ilaria', displayName: 'Admin Ilaria' },
+      // Admin Apuleio
+      { username: 'Orietta', password: '123', role: 'admin', store: 'Apuleio', empId: 'a_orietta', displayName: 'Admin Orietta' },
+      // Dipendenti Balduina
+      { username: 'Alessia', password: '123', role: 'staff', store: 'Balduina', empId: 'b_alessia', displayName: 'Alessia' },
+      { username: 'Stefano', password: '123', role: 'staff', store: 'Balduina', empId: 'b_stefano', displayName: 'Stefano' },
+      { username: 'Ruben', password: '123', role: 'staff', store: 'Balduina', empId: 'b_ruben', displayName: 'Ruben' },
+      { username: 'Marco', password: '123', role: 'staff', store: 'Balduina', empId: 'b_marco', displayName: 'Marco' },
+      { username: 'Brigida', password: '123', role: 'staff', store: 'Balduina', empId: 'b_brigida', displayName: 'Brigida' },
+      { username: 'Carlos', password: '123', role: 'staff', store: 'Balduina', empId: 'b_carlos', displayName: 'Carlos' },
+      { username: 'Michele', password: '123', role: 'staff', store: 'Balduina', empId: 'b_michele', displayName: 'Michele' },
+      // Dipendenti Apuleio
+      { username: 'Fabiola', password: '123', role: 'staff', store: 'Apuleio', empId: 'a_fabiola', displayName: 'Fabiola' },
+      { username: 'Giulia', password: '123', role: 'staff', store: 'Apuleio', empId: 'a_giulia', displayName: 'Giulia' },
+      { username: 'Davide', password: '123', role: 'staff', store: 'Apuleio', empId: 'a_davide', displayName: 'Davide' },
+      { username: 'Sara', password: '123', role: 'staff', store: 'Apuleio', empId: 'a_sara', displayName: 'Sara' }
+    ];
+
+    const INITIAL_EMPLOYEES = [
+      // --- BALDUINA ---
+      {
+        id: 'b_ilaria', name: 'Ilaria', store: 'Balduina', roleTag: 'B',
+        contractStart: '08:30', contractEnd: '14:30', weeklyHours: 36,
+        restDays: [0],
+        dayShifts: { 1: '08:30-14:30', 2: '08:30-14:30', 3: '08:30-14:30', 4: '08:30-14:30', 5: '08:30-14:30', 6: '14:30-21:00' },
+        balances: { bancaOre: 8, rol: 20, ferie: 104 }
+      },
+      {
+        id: 'b_alessia', name: 'Alessia', store: 'Balduina', roleTag: 'B',
+        contractStart: '07:00', contractEnd: '14:30', weeklyHours: 45,
+        restDays: [0],
+        dayShifts: { 1: '07:00-14:30', 2: '07:00-14:30', 3: '07:00-14:30', 4: '07:00-14:30', 5: '07:00-14:30', 6: '07:00-14:30' },
+        balances: { bancaOre: 6, rol: 16, ferie: 88 }
+      },
+      {
+        id: 'b_stefano', name: 'Stefano', store: 'Balduina', roleTag: 'B',
+        contractStart: '06:30', contractEnd: '14:30', weeklyHours: 38,
+        restDays: [0],
+        dayShifts: { 1: '06:30-13:30', 2: '14:30-21:00', 3: '14:30-21:00', 4: '06:30-14:30', 5: '06:30-14:30', 6: '06:30-14:30' },
+        balances: { bancaOre: 5, rol: 18, ferie: 92 }
+      },
+      {
+        id: 'b_ruben', name: 'Ruben', store: 'Balduina', roleTag: 'B',
+        contractStart: '14:30', contractEnd: '21:00', weeklyHours: 39,
+        restDays: [0, 2],
+        dayShifts: { 1: '14:30-21:00', 3: '14:30-21:00', 4: '14:30-21:00', 5: '14:30-21:00', 6: '14:30-21:00' },
+        balances: { bancaOre: 4, rol: 12, ferie: 76 }
+      },
+      {
+        id: 'b_marco', name: 'Marco', store: 'Balduina', roleTag: 'B',
+        contractStart: '14:30', contractEnd: '21:00', weeklyHours: 39,
+        restDays: [0],
+        dayShifts: { 1: '14:30-21:00', 2: '14:30-21:00', 3: '14:30-21:00', 4: '14:30-21:00', 5: '14:30-21:00' },
+        balances: { bancaOre: 3, rol: 14, ferie: 80 }
+      },
+      {
+        id: 'b_brigida', name: 'Brigida', store: 'Balduina', roleTag: 'C',
+        contractStart: '09:00', contractEnd: '13:30', weeklyHours: 16,
+        restDays: [1, 2, 3, 4, 5, 6],
+        dayShifts: { 0: '09:00-13:30' },
+        balances: { bancaOre: 2, rol: 8, ferie: 40 }
+      },
+      {
+        id: 'b_carlos', name: 'Carlos (scaff.)', store: 'Balduina', roleTag: 'C',
+        contractStart: '09:00', contractEnd: '13:30', weeklyHours: 24,
+        restDays: [1, 3, 5],
+        dayShifts: { 2: '09:00-13:30', 4: '09:00-13:30', 6: '09:00-13:30' },
+        balances: { bancaOre: 1, rol: 10, ferie: 48 }
+      },
+      {
+        id: 'b_michele', name: 'Michele (scaff.)', store: 'Balduina', roleTag: 'B',
+        contractStart: '16:00', contractEnd: '20:00', weeklyHours: 16,
+        restDays: [1, 2, 3, 4, 5, 6],
+        dayShifts: { 0: '16:00-20:00' },
+        balances: { bancaOre: 0, rol: 6, ferie: 32 }
+      },
+
+      // --- APULEIO ---
+      {
+        id: 'a_orietta', name: 'Orietta', store: 'Apuleio', roleTag: 'B',
+        contractStart: '08:30', contractEnd: '14:30', weeklyHours: 36,
+        restDays: [0],
+        dayShifts: { 1: '08:30-14:30', 2: '08:30-14:30', 3: '08:30-14:30', 4: '08:30-14:30', 5: '08:30-14:30', 6: '08:30-14:30' },
+        balances: { bancaOre: 10, rol: 24, ferie: 112 }
+      },
+      {
+        id: 'a_fabiola', name: 'Fabiola', store: 'Apuleio', roleTag: 'B',
+        contractStart: '07:30', contractEnd: '14:00', weeklyHours: 39,
+        restDays: [0],
+        dayShifts: { 1: '07:30-14:00', 2: '07:30-14:00', 3: '07:30-14:00', 4: '07:30-14:00', 5: '07:30-14:00', 6: '07:30-14:00' },
+        balances: { bancaOre: 5, rol: 16, ferie: 84 }
+      },
+      {
+        id: 'a_giulia', name: 'Giulia', store: 'Apuleio', roleTag: 'B',
+        contractStart: '14:30', contractEnd: '21:00', weeklyHours: 39,
+        restDays: [0],
+        dayShifts: { 1: '14:30-21:00', 2: '14:30-21:00', 3: '14:30-21:00', 4: '14:30-21:00', 5: '14:30-21:00', 6: '14:30-21:00' },
+        balances: { bancaOre: 3, rol: 14, ferie: 72 }
+      },
+      {
+        id: 'a_davide', name: 'Davide', store: 'Apuleio', roleTag: 'B',
+        contractStart: '14:30', contractEnd: '21:00', weeklyHours: 36,
+        restDays: [0, 3],
+        dayShifts: { 1: '14:30-21:00', 2: '14:30-21:00', 4: '14:30-21:00', 5: '14:30-21:00', 6: '14:30-21:00' },
+        balances: { bancaOre: 4, rol: 12, ferie: 68 }
+      },
+      {
+        id: 'a_sara', name: 'Sara', store: 'Apuleio', roleTag: 'C',
+        contractStart: '09:00', contractEnd: '13:30', weeklyHours: 16,
+        restDays: [1, 2, 3, 4, 5, 6],
+        dayShifts: { 0: '09:00-13:30' },
+        balances: { bancaOre: 2, rol: 8, ferie: 44 }
+      }
+    ];
+
+    const ITALIAN_HOLIDAYS = {
+      '01-01': 'Capodanno',
+      '01-06': 'Epifania',
+      '04-25': 'Festa della Liberazione',
+      '05-01': 'Festa dei Lavoratori',
+      '06-02': 'Festa della Repubblica',
+      '08-15': 'Ferragosto',
+      '11-01': 'Ognissanti',
+      '12-08': 'Immacolata Concezione',
+      '12-25': 'Natale',
+      '12-26': 'Santo Stefano'
+    };
+
+    let state = {
+      users: JSON.parse(JSON.stringify(DEFAULT_USERS)),
+      currentUser: null,
+      activeStore: 'Balduina',
+      employeeViewPreview: false,
+      employeeRequestsEnabled: true,
+      viewYear: 2027,
+      viewMonth: 0, // Gennaio 2027
+      activeScreen: 'cards', // 'cards' | 'turni' | 'bancaore' | 'prestiti' | 'ferie' | 'assenze'
+      homeEmpFilter: 'ALL',
+      homeDayTypeFilter: 'ALL', // 'ALL' | 'MON_SAT' | 'SUN_HOL'
+      selectedMgrEmpId: 'b_ilaria',
+      employees: JSON.parse(JSON.stringify(INITIAL_EMPLOYEES)),
+      scheduleOverrides: {},
+      absences: {},
+      closedAfternoons: {},
+      pendingRequests: []
+    };
+
+    function seedInitialSpecialDays() {
+      // 4 domeniche con banco chiuso pomeriggio a Gennaio 2027 (come nello screenshot)
+      ['2027-01-03_Balduina', '2027-01-10_Balduina', '2027-01-17_Balduina', '2027-01-24_Balduina'].forEach(k => {
+        state.closedAfternoons[k] = true;
+      });
+      state.scheduleOverrides['2027-01-03'] = [
+        { empId: 'b_brigida', shift: '09:00-13:30', store: 'Balduina', isLoan: false, roleTag: 'C' },
+        { empId: 'b_ilaria', shift: '09:00-13:30', store: 'Balduina', isLoan: false, roleTag: 'B' },
+        { empId: 'b_brigida', shift: '16:00-20:00', store: 'Balduina', isLoan: false, roleTag: 'C' },
+        { empId: 'b_michele', shift: '16:00-20:00', store: 'Balduina', isLoan: false, roleTag: 'B' }
+      ];
+      state.scheduleOverrides['2027-01-06'] = [
+        { empId: 'b_carlos', shift: '09:00-13:30', store: 'Balduina', isLoan: false, roleTag: 'C' },
+        { empId: 'b_alessia', shift: '09:00-13:30', store: 'Balduina', isLoan: false, roleTag: 'B' }
+      ];
+    }
+
+    let undoHistory = [];
+    let calSelectedDates = new Set();
+    let calSelectionEnabled = true;
+    let isDraggingCalendar = false;
+    let dragSelectValue = true;
+    let editingSingleDateISO = null;
+
+    /*************************************************************************
+     * 2. PERSISTENZA & UTILITÀ
+     *************************************************************************/
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Errore salvataggio locale:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          if (!state.users || state.users.length === 0) {
+            state.users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+          }
+        } else {
+          seedInitialSpecialDays();
+        }
+      } catch (e) {
+        seedInitialSpecialDays();
+      }
+    }
+
+    function pushUndo(label) {
+      undoHistory.push({
+        label,
+        data: JSON.stringify({
+          employees: state.employees,
+          scheduleOverrides: state.scheduleOverrides,
+          absences: state.absences,
+          closedAfternoons: state.closedAfternoons,
+          pendingRequests: state.pendingRequests
+        })
+      });
+      if (undoHistory.length > 15) undoHistory.shift();
+    }
+
+    function executeUndo() {
+      if (undoHistory.length === 0) return;
+      const last = undoHistory.pop();
+      const restored = JSON.parse(last.data);
+      state.employees = restored.employees;
+      state.scheduleOverrides = restored.scheduleOverrides;
+      state.absences = restored.absences;
+      state.closedAfternoons = restored.closedAfternoons;
+      state.pendingRequests = restored.pendingRequests || [];
+      saveState();
+      renderApp();
+      document.getElementById('undoToastBar').classList.add('hidden');
+    }
+
+    function showToast(msg, allowUndo = true) {
+      document.getElementById('undoToastText').textContent = msg;
+      document.getElementById('btnTriggerUndo').classList.toggle('hidden', !allowUndo);
+      const bar = document.getElementById('undoToastBar');
+      bar.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => bar.classList.add('hidden'), 8500);
+    }
+
+    function toISODate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function parseISO(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatItaDate(iso) {
+      return parseISO(iso).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function getHolidayName(iso) {
+      return ITALIAN_HOLIDAYS[iso.slice(5)] || null;
+    }
+
+    function calcShiftHours(shiftStr) {
+      if (!shiftStr) return 6;
+      const clean = shiftStr.replace(/\./g, ':');
+      const [s, e] = clean.split('-');
+      if (!s || !e) return 6;
+      const [h1, m1] = s.trim().split(':').map(Number);
+      const [h2, m2] = e.trim().split(':').map(Number);
+      const mins = (h2 * 60 + (m2 || 0)) - (h1 * 60 + (m1 || 0));
+      return mins > 0 ? Number((mins / 60).toFixed(2)) : 6;
+    }
+
+    function getShiftPeriod(shiftStr) {
+      const clean = (shiftStr || '').replace(/\./g, ':');
+      const h = parseInt(clean.split(':')[0], 10);
+      return (!isNaN(h) && h < 13) ? 'm' : 'p';
+    }
+
+    function summarizeDateList(sortedISOs) {
+      if (sortedISOs.length === 0) return '';
+      if (sortedISOs.length === 1) return `il giorno <strong>${formatItaDate(sortedISOs[0])}</strong>`;
+      let isConsecutive = true;
+      for (let i = 1; i < sortedISOs.length; i++) {
+        const diff = Math.round((parseISO(sortedISOs[i]) - parseISO(sortedISOs[i - 1])) / 86400000);
+        if (diff !== 1) { isConsecutive = false; break; }
+      }
+      if (isConsecutive) {
+        return `dal <strong>${formatItaDate(sortedISOs[0])}</strong> al <strong>${formatItaDate(sortedISOs[sortedISOs.length - 1])}</strong> (${sortedISOs.length} giorni consecutivi)`;
+      }
+      return `nei giorni (${sortedISOs.length}): <strong>${sortedISOs.map(formatItaDate).join(', ')}</strong>`;
+    }
+
+    /*************************************************************************
+     * 3. SELETTORI ORARI A TENDINA (05:00-21:00 e 10:00-21:00 OGNI 30 MIN)
+     *************************************************************************/
+    function generateTimeOptions(startHour, endHour) {
+      const opts = [];
+      for (let h = startHour; h <= endHour; h++) {
+        opts.push(`${String(h).padStart(2, '0')}:00`);
+        if (h < endHour) {
+          opts.push(`${String(h).padStart(2, '0')}:30`);
+        }
+      }
+      return opts;
+    }
+
+    const START_TIME_SLOTS = generateTimeOptions(5, 21); // 05:00 -> 21:00
+    const END_TIME_SLOTS = generateTimeOptions(10, 21);  // 10:00 -> 21:00
+
+    function populateTimeSelects(emp) {
+      const startSel = document.getElementById('mgrShiftStartSelect');
+      const endSel = document.getElementById('mgrShiftEndSelect');
+      const defaultStart = emp ? emp.contractStart : '08:30';
+      const defaultEnd = emp ? emp.contractEnd : '14:30';
+
+      startSel.innerHTML = START_TIME_SLOTS.map(t =>
+        `<option value="${t}" ${t === defaultStart ? 'selected' : ''}>${t}${t === defaultStart ? ' (contr.)' : ''}</option>`
+      ).join('');
+
+      endSel.innerHTML = END_TIME_SLOTS.map(t =>
+        `<option value="${t}" ${t === defaultEnd ? 'selected' : ''}>${t}${t === defaultEnd ? ' (contr.)' : ''}</option>`
+      ).join('');
+    }
+
+    /*************************************************************************
+     * 4. MOTORE TURNI, ASSENZE E SALDI
+     *************************************************************************/
+    function getEmployee(id) {
+      return state.employees.find(e => e.id === id) || state.employees[0];
+    }
+
+    function getStoreEmployees(storeName) {
+      return state.employees.filter(e => e.store === storeName);
+    }
+
+    function getContractDayInfo(emp, dateISO) {
+      const dow = parseISO(dateISO).getDay();
+      if (emp.dayShifts && emp.dayShifts[dow]) {
+        return { status: 'TURNO', shift: emp.dayShifts[dow] };
+      }
+      if (emp.restDays && emp.restDays.includes(dow)) {
+        return { status: 'RIPOSO', shift: null };
+      }
+      return { status: 'NON_ASSEGNATO', shift: null };
+    }
+
+    function getDayData(dateISO, targetStore = state.activeStore) {
+      const dayAbsences = (state.absences[dateISO] || []).map(a => ({
+        ...a,
+        empName: getEmployee(a.empId).name,
+        empStore: getEmployee(a.empId).store
+      }));
+      const absentIds = new Set(dayAbsences.map(a => a.empId));
+      const overrides = state.scheduleOverrides[dateISO] || [];
+      const activeShifts = [];
+
+      state.employees.forEach(emp => {
+        if (absentIds.has(emp.id)) return;
+
+        const empOv = overrides.filter(o => o.empId === emp.id);
+        if (empOv.length > 0) {
+          empOv.forEach(o => {
+            activeShifts.push({
+              empId: emp.id,
+              empName: emp.name,
+              shift: o.shift,
+              store: o.store || emp.store,
+              isLoan: Boolean(o.isLoan),
+              roleTag: o.roleTag || emp.roleTag || 'B',
+              period: getShiftPeriod(o.shift)
+            });
+          });
+        } else {
+          const holiday = getHolidayName(dateISO);
+          if (!holiday) {
+            const cInfo = getContractDayInfo(emp, dateISO);
+            if (cInfo.status === 'TURNO' && cInfo.shift) {
+              activeShifts.push({
+                empId: emp.id,
+                empName: emp.name,
+                shift: cInfo.shift,
+                store: emp.store,
+                isLoan: false,
+                roleTag: emp.roleTag || 'B',
+                period: getShiftPeriod(cInfo.shift)
+              });
+            }
+          }
+        }
+      });
+
+      const storeShifts = activeShifts.filter(s => s.store === targetStore);
+      storeShifts.sort((a, b) => a.shift.localeCompare(b.shift));
+
+      const storeAbsences = dayAbsences.filter(a => a.empStore === targetStore);
+      const loanedOut = activeShifts.filter(s => s.isLoan && getEmployee(s.empId).store === targetStore);
+
+      const morningNames = storeShifts.filter(s => s.period === 'm').map(s => s.empName.split(' ')[0]);
+      const afternoonNames = storeShifts.filter(s => s.period === 'p').map(s => s.empName.split(' ')[0]);
+
+      return {
+        shifts: storeShifts,
+        absences: storeAbsences,
+        loanedOut,
+        morningNames,
+        afternoonNames
+      };
+    }
+
+    function applyAbsenceHours(emp, type, hours) {
+      if (type === 'Malattia') return;
+      if (type === 'Ferie') {
+        emp.balances.ferie = Math.max(0, Number((emp.balances.ferie - hours).toFixed(2)));
+        return;
+      }
+      let rem = hours;
+      const fromBanca = Math.min(emp.balances.bancaOre, rem);
+      emp.balances.bancaOre = Number((emp.balances.bancaOre - fromBanca).toFixed(2));
+      rem -= fromBanca;
+      if (rem > 0) {
+        const fromRol = Math.min(emp.balances.rol, rem);
+        emp.balances.rol = Number((emp.balances.rol - fromRol).toFixed(2));
+        rem -= fromRol;
+      }
+      if (rem > 0) {
+        emp.balances.ferie = Math.max(0, Number((emp.balances.ferie - rem).toFixed(2)));
+      }
+    }
+
+    /*************************************************************************
+     * 5. MODALE CONFERMA PERSONALIZZATO
+     *************************************************************************/
+    function askConfirmation({ title, html, okText = 'Conferma', cancelText = 'Annulla', danger = false }) {
+      return new Promise(resolve => {
+        const backdrop = document.getElementById('confirmDialogBackdrop');
+        const header = document.getElementById('confirmDialogHeader');
+        const titleEl = document.getElementById('confirmDialogTitle');
+        const bodyEl = document.getElementById('confirmDialogBody');
+        const okBtn = document.getElementById('confirmDialogOk');
+        const cancelBtn = document.getElementById('confirmDialogCancel');
+        const closeX = document.getElementById('confirmDialogCloseX');
+
+        titleEl.textContent = title;
+        bodyEl.innerHTML = html;
+        okBtn.textContent = okText;
+        cancelBtn.textContent = cancelText;
+
+        if (danger) {
+          header.className = 'px-5 py-3.5 bg-red-700 text-white flex items-center justify-between';
+          okBtn.className = 'px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs shadow-2xs';
+        } else {
+          header.className = 'px-5 py-3.5 brand-bg text-white flex items-center justify-between';
+          okBtn.className = 'px-4 py-2 rounded-xl brand-bg brand-bg-hover text-white font-extrabold text-xs shadow-2xs';
+        }
+
+        backdrop.classList.remove('hidden');
+
+        const done = (val) => {
+          backdrop.classList.add('hidden');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          closeX.removeEventListener('click', onCancel);
+          resolve(val);
+        };
+        const onOk = () => done(true);
+        const onCancel = () => done(false);
+
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+        closeX.addEventListener('click', onCancel);
+      });
+    }
+
+    /*************************************************************************
+     * 6. LOGIN, PERMESSI E TEMA
+     *************************************************************************/
+    function handleLoginAttempt(usernameInput, passwordInput) {
+      const found = state.users.find(u =>
+        u.username.toLowerCase() === usernameInput.trim().toLowerCase() &&
+        u.password === passwordInput.trim()
+      );
+      if (!found) {
+        document.getElementById('loginErrorBox').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('loginErrorBox').classList.add('hidden');
+      state.currentUser = found;
+      state.employeeViewPreview = false;
+      state.activeScreen = 'cards';
+      state.homeDayTypeFilter = 'ALL';
+
+      if (found.role === 'superadmin') {
+        state.homeEmpFilter = 'ALL';
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('storeChooserScreen').classList.remove('hidden');
+        document.getElementById('mainAppContainer').classList.add('hidden');
+      } else {
+        state.activeStore = found.store;
+        // Se dipendente puro, mostra solo il proprio calendario personale
+        state.homeEmpFilter = found.role === 'staff' ? found.empId : 'ALL';
+        enterMainApp();
+      }
+      saveState();
+    }
+
+    function enterMainApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('storeChooserScreen').classList.add('hidden');
+      document.getElementById('mainAppContainer').classList.remove('hidden');
+      applyStoreTheme();
+      renderApp();
+    }
+
+    function applyStoreTheme() {
+      const isApuleio = state.activeStore === 'Apuleio';
+      document.body.classList.toggle('theme-apuleio', isApuleio);
+      document.getElementById('headerStoreName').textContent = isApuleio ? 'MARKET APULEIO' : 'MARKET BALDUINA';
+      document.getElementById('printHeaderStoreTitle').textContent = isApuleio
+        ? 'MPM • MARKET APULEIO — Turni Mensili'
+        : 'MPM • MARKET BALDUINA — Turni Mensili';
+    }
+
+    function isAdminModeActive() {
+      if (!state.currentUser) return false;
+      const canAdmin = state.currentUser.role === 'superadmin' || state.currentUser.role === 'admin';
+      return canAdmin && !state.employeeViewPreview;
+    }
+
+    /*************************************************************************
+     * 7. RENDERING HEADER & BARRA MENU SUPERIORE
+     *************************************************************************/
+    function renderHeaderAndNavigation() {
+      const user = state.currentUser;
+      if (!user) return;
+
+      document.getElementById('headerUserGreeting').textContent = `Ciao, ${user.displayName}!`;
+      document.getElementById('sideMenuRoleSubtitle').textContent = `MPM • Market ${state.activeStore}`;
+
+      // Switcher sede visibile solo a Super Admin
+      const switcher = document.getElementById('superAdminStoreSwitcher');
+      if (user.role === 'superadmin') {
+        switcher.classList.remove('hidden');
+        document.querySelectorAll('.switch-store-pill').forEach(btn => {
+          const isCurrent = btn.dataset.switchStore === state.activeStore;
+          btn.className = isCurrent
+            ? 'switch-store-pill px-2.5 py-1 rounded-lg brand-bg text-white shadow-2xs'
+            : 'switch-store-pill px-2.5 py-1 rounded-lg text-gray-600 hover:text-gray-900';
+        });
+      } else {
+        switcher.classList.add('hidden');
+      }
+
+      const canAdmin = user.role === 'superadmin' || user.role === 'admin';
+      const adminActive = isAdminModeActive();
+
+      // Toggle "Vista dipendente" per gli admin (inclusa Ilaria e Orietta)
+      const togglePreviewBtn = document.getElementById('btnToggleEmployeePreview');
+      togglePreviewBtn.classList.toggle('hidden', !canAdmin);
+      togglePreviewBtn.textContent = state.employeeViewPreview ? 'Torna a Vista Admin' : 'Vista dipendente';
+
+      // Barra superiore con ordine esatto: 1. Settimana/Turno, 2. Assegna/Cambia Turni, 3. Monte Ore, 4. Prestiti, 5. Ferie, 6. Assenze
+      const adminNav = document.getElementById('adminTopNavBar');
+      adminNav.classList.toggle('hidden', !adminActive);
+
+      if (!adminActive && ['turni', 'prestiti', 'ferie', 'assenze'].includes(state.activeScreen)) {
+        state.activeScreen = 'cards';
+      }
+
+      document.querySelectorAll('.admin-top-tab').forEach(tab => {
+        const isCurrent = tab.dataset.navTab === state.activeScreen;
+        tab.className = isCurrent
+          ? 'admin-top-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold brand-bg text-white shadow-2xs transition'
+          : 'admin-top-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 transition';
+      });
+
+      // Controlli nel menu laterale riservati ad admin
+      document.getElementById('sideAdminReqToggleCard').classList.toggle('hidden', !canAdmin);
+      document.getElementById('sideAdminResetWrap').classList.toggle('hidden', !canAdmin);
+      document.getElementById('chkToggleEmployeeRequests').checked = Boolean(state.employeeRequestsEnabled);
+
+      // Visibilità delle 3 macro-sezioni
+      const isCards = state.activeScreen === 'cards';
+      const isBancaOre = state.activeScreen === 'bancaore';
+      const isMgr = ['turni', 'prestiti', 'ferie', 'assenze'].includes(state.activeScreen);
+
+      document.getElementById('sectionCardsView').classList.toggle('hidden', !isCards);
+      document.getElementById('sectionBalancesView').classList.toggle('hidden', !isBancaOre);
+      document.getElementById('sectionUnifiedManager').classList.toggle('hidden', !isMgr);
+    }
+
+    /*************************************************************************
+     * 8. RENDERING HOMEPAGE ORIGINALE (SETTIMANA / TURNO)
+     *************************************************************************/
+    function renderHomeFiltersAndBanners() {
+      const user = state.currentUser;
+      const storeEmps = getStoreEmployees(state.activeStore);
+      const empFilterSel = document.getElementById('homeEmployeeFilter');
+      const resetFilterBtn = document.getElementById('btnResetHomeEmpFilter');
+
+      // Se dipendente puro, blocca il filtro sul proprio ID in modo che veda solo il proprio calendario
+      if (user.role === 'staff') {
+        const me = getEmployee(user.empId);
+        empFilterSel.innerHTML = `<option value="${me.id}">${me.name} (Il mio calendario)</option>`;
+        empFilterSel.disabled = true;
+        resetFilterBtn.classList.add('hidden');
+        state.homeEmpFilter = me.id;
+      } else {
+        empFilterSel.disabled = false;
+        resetFilterBtn.classList.remove('hidden');
+        empFilterSel.innerHTML = `<option value="ALL">Tutto il personale</option>` +
+          storeEmps.map(e => `<option value="${e.id}" ${e.id === state.homeEmpFilter ? 'selected' : ''}>${e.name}</option>`).join('');
+      }
+
+      document.getElementById('homeDayTypeFilter').value = state.homeDayTypeFilter;
+
+      // Banner Richiesta Ferie/Assenze per Dipendente (o Admin in Vista Dipendente)
+      const isEmployeeView = user.role === 'staff' || state.employeeViewPreview;
+      const reqCard = document.getElementById('employeeRequestCard');
+      const targetEmpId = user.empId || (storeEmps[0] ? storeEmps[0].id : null);
+
+      if (isEmployeeView && state.employeeRequestsEnabled && targetEmpId) {
+        reqCard.classList.remove('hidden');
+        const empObj = getEmployee(targetEmpId);
+        document.getElementById('empPersonalBalancePill').textContent =
+          `Ferie: ${empObj.balances.ferie}h • ROL: ${empObj.balances.rol}h • Banca Ore: ${empObj.balances.bancaOre}h`;
+      } else {
+        reqCard.classList.add('hidden');
+      }
+
+      // Banner Richieste pendenti per Admin
+      const pendingBanner = document.getElementById('adminPendingRequestsBanner');
+      const storePending = state.pendingRequests.filter(r => r.store === state.activeStore);
+      if (isAdminModeActive() && storePending.length > 0) {
+        pendingBanner.classList.remove('hidden');
+        document.getElementById('pendingRequestsBadge').textContent = storePending.length;
+        document.getElementById('pendingRequestsList').innerHTML = storePending.map(req => `
+          <div class="bg-white rounded-xl border border-amber-200 p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <strong class="text-gray-900">${req.empName}</strong> richiede <strong>${req.type}</strong>
+              dal <strong>${formatItaDate(req.startISO)}</strong> al <strong>${formatItaDate(req.endISO)}</strong>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-approve-req="${req.id}" class="approve-req-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold">Approva</button>
+              <button type="button" data-reject-req="${req.id}" class="reject-req-btn px-2.5 py-1 rounded-lg bg-red-600 text-white font-extrabold">Rifiuta</button>
+            </div>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('.approve-req-btn').forEach(btn => {
+          btn.addEventListener('click', () => handleRequestDecision(btn.dataset.approveReq, true));
+        });
+        document.querySelectorAll('.reject-req-btn').forEach(btn => {
+          btn.addEventListener('click', () => handleRequestDecision(btn.dataset.rejectReq, false));
+        });
+      } else {
+        pendingBanner.classList.add('hidden');
+      }
+    }
+
+    function renderMonthlyCards() {
+      renderHomeFiltersAndBanners();
+
+      const year = state.viewYear;
+      const month = state.viewMonth;
+      const firstDay = new Date(year, month, 1);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const monthLabel = firstDay.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+      document.getElementById('currentMonthTitle').textContent = `▼ ${monthLabel}`;
+
+      const grid = document.getElementById('monthlyCardsGrid');
+      const showEditBtn = isAdminModeActive();
+      const user = state.currentUser;
+      const filterEmpId = user.role === 'staff' ? user.empId : state.homeEmpFilter;
+      const highlightEmpId = filterEmpId !== 'ALL' ? filterEmpId : (user.empId || null);
+
+      let closedAfternoonCount = 0;
+      let html = '';
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(year, month, d);
+        const dateISO = toISODate(dateObj);
+        const dow = dateObj.getDay();
+        const weekdayShort = dateObj.toLocaleDateString('it-IT', { weekday: 'short' }).replace('.', '');
+        const holidayName = getHolidayName(dateISO);
+        const isSundayOrHoliday = dow === 0 || Boolean(holidayName);
+        const isSaturday = dow === 6 && !holidayName;
+
+        const isClosedAfternoon = Boolean(state.closedAfternoons[`${dateISO}_${state.activeStore}`]);
+        if (isClosedAfternoon) closedAfternoonCount++;
+
+        // Applica filtro Lun-Sab oppure Domeniche e Festivi
+        if (state.homeDayTypeFilter === 'MON_SAT' && isSundayOrHoliday) continue;
+        if (state.homeDayTypeFilter === 'SUN_HOL' && !isSundayOrHoliday) continue;
+
+        const dayData = getDayData(dateISO, state.activeStore);
+
+        // Se è attivo il filtro su un singolo dipendente (o utente dipendente), filtra i turni/variazioni su di lui
+        const visibleShifts = filterEmpId !== 'ALL'
+          ? dayData.shifts.filter(s => s.empId === filterEmpId)
+          : dayData.shifts;
+        const visibleAbsences = filterEmpId !== 'ALL'
+          ? dayData.absences.filter(a => a.empId === filterEmpId)
+          : dayData.absences;
+        const visibleLoans = filterEmpId !== 'ALL'
+          ? dayData.loanedOut.filter(l => l.empId === filterEmpId)
+          : dayData.loanedOut;
+
+        let cardClass = 'card-weekday';
+        let headerClass = 'day-header-weekday';
+        let subLabel = '';
+
+        if (isSundayOrHoliday) {
+          cardClass = 'card-holiday';
+          headerClass = 'day-header-holiday';
+          subLabel = holidayName ? `<div class="text-xs font-bold text-[#c53030] mt-0.5">${holidayName}</div>` : '';
+        } else if (isSaturday) {
+          cardClass = 'card-saturday';
+          headerClass = 'day-header-saturday';
+          subLabel = `<div class="text-xs font-bold text-[#6b46c1] mt-0.5">Sabato</div>`;
+        }
+
+        // Contenuto turni
+        let shiftsHtml = '';
+        if (isSundayOrHoliday) {
+          const morningShifts = visibleShifts.filter(s => s.period === 'm');
+          const afternoonShifts = visibleShifts.filter(s => s.period === 'p');
+
+          shiftsHtml += `
+            <div class="mt-2 space-y-2 text-xs">
+              <div>
+                <div class="font-extrabold text-gray-900">9–13.30</div>
+                ${morningShifts.length === 0
+                  ? `<div class="text-gray-500">Turno non previsto</div>`
+                  : morningShifts.map(s => {
+                      const isHl = s.empId === highlightEmpId;
+                      return `<div class="${isHl ? 'font-extrabold text-sm highlight-emp-text uppercase' : 'text-gray-700'}">
+                        ${s.roleTag}: ${isHl ? s.empName.toUpperCase() : s.empName}${s.isLoan ? ' (prestito)' : ''}
+                      </div>`;
+                    }).join('')
+                }
+              </div>
+              <div class="pt-1 border-t border-gray-100">
+                <div class="font-extrabold text-gray-900">16–20</div>
+                ${afternoonShifts.length === 0
+                  ? `<div class="text-gray-500">Turno non previsto</div>`
+                  : afternoonShifts.map(s => {
+                      const isHl = s.empId === highlightEmpId;
+                      return `<div class="${isHl ? 'font-extrabold text-sm highlight-emp-text uppercase' : 'text-gray-700'}">
+                        ${s.roleTag}: ${isHl ? s.empName.toUpperCase() : s.empName}${s.isLoan ? ' (prestito)' : ''}
+                      </div>`;
+                    }).join('')
+                }
+              </div>
+            </div>
+          `;
+        } else if (isSaturday) {
+          // Sabato: separa mattina e pomeriggio con etichetta B: come nello screenshot
+          const morningShifts = visibleShifts.filter(s => s.period === 'm');
+          const afternoonShifts = visibleShifts.filter(s => s.period === 'p');
+
+          shiftsHtml += `<div class="mt-2 space-y-1.5 text-xs">`;
+          if (morningShifts.length === 0 && afternoonShifts.length === 0) {
+            shiftsHtml += `<div class="text-gray-500 italic">Nessun turno previsto</div>`;
+          } else {
+            morningShifts.forEach(s => {
+              const isHl = s.empId === highlightEmpId;
+              shiftsHtml += `<div class="${isHl ? 'font-extrabold text-sm highlight-emp-text uppercase' : 'text-gray-800'}">
+                ${s.shift} ${isHl ? s.empName.toUpperCase() : s.empName}
+              </div>`;
+            });
+            if (afternoonShifts.length > 0) {
+              shiftsHtml += `<div class="pt-1 border-t border-purple-100 space-y-0.5">`;
+              afternoonShifts.forEach(s => {
+                const isHl = s.empId === highlightEmpId;
+                shiftsHtml += `
+                  <div class="font-extrabold text-gray-900">${s.shift}</div>
+                  <div class="${isHl ? 'font-extrabold text-sm highlight-emp-text uppercase' : 'text-gray-800'}">
+                    ${s.roleTag}: ${isHl ? s.empName.toUpperCase() : s.empName}
+                  </div>
+                `;
+              });
+              shiftsHtml += `</div>`;
+            }
+          }
+          shiftsHtml += `</div>`;
+        } else {
+          // Giorni feriali Lun-Ven
+          shiftsHtml += `<div class="mt-2 space-y-1 text-xs">`;
+          if (visibleShifts.length === 0) {
+            shiftsHtml += `<div class="text-gray-500 italic">Nessun turno previsto</div>`;
+          } else {
+            visibleShifts.forEach(s => {
+              const isHl = s.empId === highlightEmpId;
+              shiftsHtml += `
+                <div class="${isHl ? 'font-extrabold text-sm highlight-emp-text' : 'text-gray-800 font-medium'}">
+                  ${s.shift} ${isHl ? s.empName.toUpperCase() : s.empName}${s.isLoan ? ' 🔄' : ''}
+                </div>
+              `;
+            });
+          }
+          shiftsHtml += `</div>`;
+        }
+
+        // Variazioni compatte su TUTTI i giorni senza righe vuote sotto
+        const variationsList = [];
+        visibleAbsences.forEach(a => {
+          variationsList.push(`<span class="text-red-700 font-bold">${a.empName} (${a.type})</span>`);
+        });
+        visibleLoans.forEach(l => {
+          variationsList.push(`<span class="text-indigo-700 font-bold">${l.empName} in prestito → ${l.store}</span>`);
+        });
+
+        const variationsHtml = `
+          <div class="mt-2.5 pt-2 border-t border-gray-200/80 text-xs">
+            <div class="text-gray-600 font-medium">Variazioni:</div>
+            ${variationsList.length === 0
+              ? `<div class="italic text-gray-500">Nessuna assenza segnalata</div>`
+              : `<div class="space-y-0.5 mt-0.5">${variationsList.map(v => `<div>${v}</div>`).join('')}</div>`
+            }
+          </div>
+        `;
+
+        html += `
+          <div class="day-card rounded-2xl ${cardClass} p-3 shadow-2xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-1.5">
+                <div>
+                  <div class="${headerClass} leading-none">${d} ${weekdayShort}</div>
+                  ${subLabel}
+                </div>
+                ${showEditBtn ? `
+                  <button type="button" data-edit-date="${dateISO}"
+                    class="edit-day-btn no-print px-2.5 py-1 rounded-xl bg-white hover:bg-gray-50 border border-gray-300 brand-text font-bold text-xs shadow-2xs">
+                    Modifica
+                  </button>
+                ` : ''}
+              </div>
+
+              ${isClosedAfternoon ? `
+                <div class="mt-2 py-1 px-2 rounded-lg bg-[#c53030] text-white font-extrabold text-[10px] sm:text-[11px] text-center uppercase tracking-wide">
+                  BANCO CHIUSO POMERIGGIO
+                </div>
+              ` : ''}
+
+              ${shiftsHtml}
+            </div>
+
+            ${variationsHtml}
+          </div>
+        `;
+      }
+
+      document.getElementById('closedAfternoonCounterBadge').textContent =
+        `BANCO CHIUSO POMERIGGIO: ${closedAfternoonCount} ${closedAfternoonCount === 1 ? 'volta' : 'volte'}`;
+
+      grid.innerHTML = html;
+
+      document.querySelectorAll('.edit-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => openDayEditModal(btn.dataset.editDate));
+      });
+    }
+
+    /*************************************************************************
+     * 9. GESTIONE UNIFICATA A CALENDARIO MENSILE (TURNI, PRESTITI, FERIE, ASSENZE)
+     *************************************************************************/
+    function openUnifiedManager(mode) {
+      state.activeScreen = mode;
+      calSelectedDates.clear();
+
+      const storeEmps = getStoreEmployees(state.activeStore);
+      if (!storeEmps.some(e => e.id === state.selectedMgrEmpId) && storeEmps.length > 0) {
+        state.selectedMgrEmpId = storeEmps[0].id;
+      }
+
+      renderHeaderAndNavigation();
+      configureUnifiedManagerUI();
+      renderUnifiedMonthGrid();
+      saveState();
+    }
+
+    function configureUnifiedManagerUI() {
+      const mode = state.activeScreen;
+      const storeName = state.activeStore;
+      const targetStore = storeName === 'Balduina' ? 'Apuleio' : 'Balduina';
+
+      document.getElementById('mgrStoreLabel').textContent = storeName;
+      document.getElementById('mgrCtrlAbsence').classList.add('hidden');
+      document.getElementById('mgrCtrlShift').classList.add('hidden');
+      document.getElementById('mgrCtrlLoan').classList.add('hidden');
+
+      const empSelect = document.getElementById('mgrEmployeeSelect');
+      const storeEmps = getStoreEmployees(storeName);
+      empSelect.innerHTML = storeEmps.map(e =>
+        `<option value="${e.id}" ${e.id === state.selectedMgrEmpId ? 'selected' : ''}>${e.name} (contr. ${e.contractStart}-${e.contractEnd})</option>`
+      ).join('');
+
+      const selectedEmp = getEmployee(state.selectedMgrEmpId);
+
+      if (mode === 'turni') {
+        document.getElementById('mgrIcon').textContent = '⏱️';
+        document.getElementById('mgrTitle').textContent = `Assegna / Cambia Turni — ${storeName}`;
+        document.getElementById('mgrSubtitle').textContent = 'Orari preimpostati da contratto, modificabili con tendine a salti di 30 minuti.';
+        document.getElementById('btnSubmitMgrLabel').textContent = 'Assegna Turno';
+        document.getElementById('mgrCtrlShift').classList.remove('hidden');
+        populateTimeSelects(selectedEmp);
+      } else if (mode === 'prestiti') {
+        document.getElementById('mgrIcon').textContent = '🔄';
+        document.getElementById('mgrTitle').textContent = `Prestiti Personale (${storeName} → ${targetStore})`;
+        document.getElementById('mgrSubtitle').textContent = `Invio diretto verso MPM Market ${targetStore} senza attesa conferma, con alert scoperto banco.`;
+        document.getElementById('mgrLoanTargetStore').textContent = `MPM Market ${targetStore}`;
+        document.getElementById('btnSubmitMgrLabel').textContent = `Invia in Prestito a ${targetStore}`;
+        document.getElementById('mgrCtrlLoan').classList.remove('hidden');
+      } else if (mode === 'ferie') {
+        document.getElementById('mgrIcon').textContent = '🌴';
+        document.getElementById('mgrTitle').textContent = `Gestione Ferie — ${storeName}`;
+        document.getElementById('mgrSubtitle').textContent = 'Seleziona il dipendente, evidenzia uno o più giorni (consecutivi trascinando o discontinui toccando) e premi "Inserisci Ferie".';
+        document.getElementById('btnSubmitMgrLabel').textContent = 'Inserisci Ferie';
+      } else if (mode === 'assenze') {
+        document.getElementById('mgrIcon').textContent = '🩺';
+        document.getElementById('mgrTitle').textContent = `Assenze & Permessi — ${storeName}`;
+        document.getElementById('mgrSubtitle').textContent = 'Scegli causale e giorni: le ore verranno scalate automaticamente da Banca Ore, ROL o Ferie.';
+        document.getElementById('btnSubmitMgrLabel').textContent = 'Inserisci Assenza';
+        document.getElementById('mgrCtrlAbsence').classList.remove('hidden');
+      }
+    }
+
+    function updateManagerLiveSummary() {
+      const count = calSelectedDates.size;
+      document.getElementById('badgeSelectedCount').textContent = count;
+      document.getElementById('mgrLiveDaysCount').textContent = count;
+
+      const emp = getEmployee(state.selectedMgrEmpId);
+      let dailyHours = calcShiftHours(`${emp.contractStart}-${emp.contractEnd}`);
+      if (state.activeScreen === 'turni') {
+        const s = document.getElementById('mgrShiftStartSelect').value;
+        const e = document.getElementById('mgrShiftEndSelect').value;
+        dailyHours = calcShiftHours(`${s}-${e}`);
+      }
+
+      document.getElementById('mgrLiveHoursCount').textContent = `${Number((count * dailyHours).toFixed(2))}h`;
+      document.getElementById('btnSubmitMgrAction').disabled = count === 0;
+    }
+
+    function renderUnifiedMonthGrid() {
+      const year = state.viewYear;
+      const month = state.viewMonth;
+      const firstDay = new Date(year, month, 1);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const startOffset = (firstDay.getDay() + 6) % 7;
+
+      document.getElementById('mgrMonthLabel').textContent = firstDay.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+
+      const selectedEmp = getEmployee(state.selectedMgrEmpId);
+      const grid = document.getElementById('unifiedMonthGrid');
+
+      let html = '';
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="min-h-[96px] sm:min-h-[112px] rounded-xl bg-gray-50/70 border border-gray-100"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(year, month, d);
+        const dateISO = toISODate(dateObj);
+        const dow = dateObj.getDay();
+        const holiday = getHolidayName(dateISO);
+        const isHolidayOrSun = dow === 0 || Boolean(holiday);
+        const isSelected = calSelectedDates.has(dateISO);
+
+        const contractInfo = getContractDayInfo(selectedEmp, dateISO);
+        const dayData = getDayData(dateISO, state.activeStore);
+
+        let cellStyle = 'rounded-xl border p-1.5 flex flex-col justify-between min-h-[98px] sm:min-h-[114px] cursor-pointer transition ';
+        if (isSelected) {
+          cellStyle += 'brand-soft-bg border-[var(--brand-primary)] ring-2 ring-[var(--brand-primary)] ';
+        } else if (isHolidayOrSun) {
+          cellStyle += 'bg-red-50/40 border-red-200/80 hover:border-red-300 ';
+        } else {
+          cellStyle += 'bg-white border-gray-200 hover:border-gray-400 ';
+        }
+
+        let statusBadge = '';
+        if (contractInfo.status === 'RIPOSO') {
+          statusBadge = `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-800">Riposo</span>`;
+        } else if (contractInfo.status === 'NON_ASSEGNATO') {
+          statusBadge = `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-500">Non assegnato</span>`;
+        }
+
+        const mText = dayData.morningNames.length > 0
+          ? `<div class="text-[10px] leading-tight bg-sky-100/85 text-sky-950 rounded px-1 py-0.5 truncate"><strong>m:</strong> ${dayData.morningNames.join(', ')}</div>`
+          : `<div class="text-[10px] leading-tight bg-amber-100/80 text-amber-900 rounded px-1 py-0.5 truncate"><strong>m:</strong> scoperto</div>`;
+
+        const pText = dayData.afternoonNames.length > 0
+          ? `<div class="text-[10px] leading-tight bg-indigo-100/85 text-indigo-950 rounded px-1 py-0.5 truncate"><strong>p:</strong> ${dayData.afternoonNames.join(', ')}</div>`
+          : `<div class="text-[10px] leading-tight bg-amber-100/80 text-amber-900 rounded px-1 py-0.5 truncate"><strong>p:</strong> scoperto</div>`;
+
+        const aText = dayData.absences.length > 0
+          ? `<div class="text-[10px] leading-tight bg-red-600 text-white font-extrabold rounded px-1 py-0.5 truncate">A: ${dayData.absences.map(a => a.empName.split(' ')[0]).join(', ')}</div>`
+          : '';
+
+        html += `
+          <div data-cal-date="${dateISO}" class="${cellStyle}">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-xs font-extrabold ${isHolidayOrSun ? 'text-red-700' : 'text-gray-900'}">${d}</span>
+              ${statusBadge}
+            </div>
+            <div class="space-y-0.5 mt-auto">
+              ${mText}
+              ${pText}
+              ${aText}
+            </div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+      updateManagerLiveSummary();
+    }
+
+    function bindUnifiedCalendarDragEvents() {
+      const grid = document.getElementById('unifiedMonthGrid');
+
+      grid.addEventListener('pointerdown', (e) => {
+        if (!calSelectionEnabled) return;
+        const cell = e.target.closest('[data-cal-date]');
+        if (!cell) return;
+        isDraggingCalendar = true;
+        const iso = cell.dataset.calDate;
+        dragSelectValue = !calSelectedDates.has(iso);
+        if (dragSelectValue) calSelectedDates.add(iso);
+        else calSelectedDates.delete(iso);
+        renderUnifiedMonthGrid();
+      });
+
+      grid.addEventListener('pointermove', (e) => {
+        if (!isDraggingCalendar || !calSelectionEnabled) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const cell = el ? el.closest('[data-cal-date]') : null;
+        if (!cell) return;
+        const iso = cell.dataset.calDate;
+        if (dragSelectValue && !calSelectedDates.has(iso)) {
+          calSelectedDates.add(iso);
+          renderUnifiedMonthGrid();
+        } else if (!dragSelectValue && calSelectedDates.has(iso)) {
+          calSelectedDates.delete(iso);
+          renderUnifiedMonthGrid();
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        isDraggingCalendar = false;
+      });
+    }
+
+    /*************************************************************************
+     * 10. ESECUZIONE AZIONI UNIFICATE CON POP-UP CONFERMA E CONTROLLI
+     *************************************************************************/
+    async function executeUnifiedManagerAction() {
+      const sortedDates = Array.from(calSelectedDates).sort();
+      if (sortedDates.length === 0) return;
+
+      const mode = state.activeScreen;
+      const emp = getEmployee(state.selectedMgrEmpId);
+      const rangeText = summarizeDateList(sortedDates);
+
+      // --- FERIE & ASSENZE ---
+      if (mode === 'ferie' || mode === 'assenze') {
+        const absenceType = mode === 'ferie' ? 'Ferie' : document.getElementById('mgrAbsenceType').value;
+
+        const existingConflicts = [];
+        sortedDates.forEach(iso => {
+          const dayAbs = (state.absences[iso] || []).filter(a => a.empId !== emp.id && getEmployee(a.empId).store === state.activeStore);
+          if (dayAbs.length > 0) {
+            const names = dayAbs.map(a => getEmployee(a.empId).name).join(', ');
+            existingConflicts.push(`• <strong>${formatItaDate(iso)}</strong>: già manca <strong>${names}</strong>`);
+          }
+        });
+
+        if (existingConflicts.length > 0) {
+          const proceed = await askConfirmation({
+            title: '⚠️ Attenzione: Collega già assente',
+            danger: true,
+            okText: 'Continua comunque',
+            cancelText: 'Annulla',
+            html: `
+              <p>Nei giorni selezionati risulta già assente un altro collega:</p>
+              <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 space-y-1">
+                ${existingConflicts.join('<br>')}
+              </div>
+              <p class="font-semibold">Vuoi continuare comunque all'inserimento per <strong>${emp.name}</strong>?</p>
+            `
+          });
+          if (!proceed) return;
+        }
+
+        let totalHours = 0;
+        const hoursPerDay = {};
+        sortedDates.forEach(iso => {
+          const c = getContractDayInfo(emp, iso);
+          const hrs = c.shift ? calcShiftHours(c.shift) : calcShiftHours(`${emp.contractStart}-${emp.contractEnd}`);
+          hoursPerDay[iso] = hrs;
+          totalHours += hrs;
+        });
+
+        const ok = await askConfirmation({
+          title: mode === 'ferie' ? 'Conferma Inserimento Ferie' : 'Conferma Inserimento Assenza',
+          okText: 'Conferma',
+          html: `
+            <p>Confermi <strong>${absenceType}</strong> per <strong>${emp.name}</strong> ${rangeText}?</p>
+            <div class="p-3 rounded-xl bg-gray-100 text-xs space-y-1">
+              <div>• Tipologia: <strong>${absenceType}</strong></div>
+              <div>• Ore totali scalate: <strong>${totalHours}h</strong></div>
+            </div>
+          `
+        });
+        if (!ok) return;
+
+        pushUndo(`${absenceType} ${emp.name}`);
+
+        sortedDates.forEach(iso => {
+          if (!state.absences[iso]) state.absences[iso] = [];
+          state.absences[iso] = state.absences[iso].filter(a => a.empId !== emp.id);
+          state.absences[iso].push({
+            empId: emp.id,
+            type: absenceType,
+            hours: hoursPerDay[iso]
+          });
+          applyAbsenceHours(emp, absenceType, hoursPerDay[iso]);
+        });
+
+        calSelectedDates.clear();
+        saveState();
+        renderApp();
+        showToast(`Registrato "${absenceType}" per ${emp.name} (${sortedDates.length} gg).`);
+        return;
+      }
+
+      // --- ASSEGNA / CAMBIA TURNI ---
+      if (mode === 'turni') {
+        const startT = document.getElementById('mgrShiftStartSelect').value;
+        const endT = document.getElementById('mgrShiftEndSelect').value;
+        if (startT >= endT) {
+          await askConfirmation({
+            title: 'Orario non valido',
+            danger: true,
+            okText: 'Ho capito',
+            cancelText: 'Chiudi',
+            html: `<p>L'ora di fine (<strong>${endT}</strong>) deve essere successiva all'ora di inizio (<strong>${startT}</strong>).</p>`
+          });
+          return;
+        }
+
+        const newShiftStr = `${startT}-${endT}`;
+        const conflictMode = document.querySelector('input[name="shiftConflictMode"]:checked').value;
+
+        const alreadyInShift = [];
+        sortedDates.forEach(iso => {
+          const dayD = getDayData(iso, state.activeStore);
+          const empShifts = dayD.shifts.filter(s => s.empId === emp.id);
+          if (empShifts.length > 0) {
+            alreadyInShift.push(`${formatItaDate(iso)} (${empShifts.map(s => s.shift).join(' + ')})`);
+          }
+        });
+
+        let conflictBanner = '';
+        if (alreadyInShift.length > 0) {
+          conflictBanner = `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1">
+              <div class="font-extrabold">⚠️ ${emp.name} è già in turno nei seguenti giorni:</div>
+              <div>${alreadyInShift.join(', ')}</div>
+              <div class="font-bold pt-1">Modalità scelta: ${conflictMode === 'double' ? 'DOPPIO TURNO / spezzato' : 'SPOSTA TURNO (sostituisce il precedente)'}</div>
+            </div>
+          `;
+        }
+
+        const ok = await askConfirmation({
+          title: 'Conferma Assegnazione Turno',
+          okText: 'Conferma Turno',
+          html: `
+            <p>Confermi il turno <strong>${newShiftStr}</strong> per <strong>${emp.name}</strong> ${rangeText}?</p>
+            ${conflictBanner}
+          `
+        });
+        if (!ok) return;
+
+        pushUndo(`Turno ${newShiftStr} ${emp.name}`);
+
+        sortedDates.forEach(iso => {
+          if (!state.scheduleOverrides[iso]) state.scheduleOverrides[iso] = [];
+          if (state.absences[iso]) {
+            state.absences[iso] = state.absences[iso].filter(a => a.empId !== emp.id);
+          }
+
+          if (conflictMode === 'double') {
+            const hasOv = state.scheduleOverrides[iso].some(o => o.empId === emp.id);
+            if (!hasOv) {
+              const c = getContractDayInfo(emp, iso);
+              if (c.status === 'TURNO' && c.shift) {
+                state.scheduleOverrides[iso].push({
+                  empId: emp.id,
+                  shift: c.shift,
+                  store: state.activeStore,
+                  isLoan: false,
+                  roleTag: emp.roleTag || 'B'
+                });
+              }
+            }
+            state.scheduleOverrides[iso].push({
+              empId: emp.id,
+              shift: newShiftStr,
+              store: state.activeStore,
+              isLoan: false,
+              roleTag: emp.roleTag || 'B'
+            });
+          } else {
+            state.scheduleOverrides[iso] = state.scheduleOverrides[iso].filter(o => o.empId !== emp.id);
+            state.scheduleOverrides[iso].push({
+              empId: emp.id,
+              shift: newShiftStr,
+              store: state.activeStore,
+              isLoan: false,
+              roleTag: emp.roleTag || 'B'
+            });
+          }
+        });
+
+        calSelectedDates.clear();
+        saveState();
+        renderApp();
+        showToast(`Turno ${newShiftStr} assegnato a ${emp.name}.`);
+        return;
+      }
+
+      // --- PRESTITI TRA PUNTI VENDITA ---
+      if (mode === 'prestiti') {
+        const fromStore = state.activeStore;
+        const toStore = fromStore === 'Balduina' ? 'Apuleio' : 'Balduina';
+
+        const uncoveredDetails = [];
+        sortedDates.forEach(iso => {
+          const dayD = getDayData(iso, fromStore);
+          const remMorning = dayD.shifts.filter(s => s.empId !== emp.id && s.period === 'm');
+          const remAfternoon = dayD.shifts.filter(s => s.empId !== emp.id && s.period === 'p');
+
+          if (remMorning.length === 0) {
+            uncoveredDetails.push(`• <strong>${formatItaDate(iso)}</strong>: banco <strong>MATTINA</strong> scoperto a ${fromStore}!`);
+          }
+          if (remAfternoon.length === 0) {
+            uncoveredDetails.push(`• <strong>${formatItaDate(iso)}</strong>: banco <strong>POMERIGGIO</strong> scoperto a ${fromStore}!`);
+          }
+        });
+
+        if (uncoveredDetails.length > 0) {
+          const okUncovered = await askConfirmation({
+            title: `🚨 ALERT SCOPERTO BANCO (${fromStore.toUpperCase()})`,
+            danger: true,
+            okText: 'Invia comunque in prestito',
+            cancelText: 'Annulla',
+            html: `
+              <p>Inviando <strong>${emp.name}</strong> in prestito a <strong>${toStore}</strong>, il banco di <strong>${fromStore}</strong> resterà scoperto:</p>
+              <div class="p-3 rounded-xl bg-red-50 border border-red-300 text-xs text-red-900 space-y-1">
+                ${uncoveredDetails.join('<br>')}
+              </div>
+              <p class="font-semibold">Confermi comunque il prestito diretto?</p>
+            `
+          });
+          if (!okUncovered) return;
+        } else {
+          const ok = await askConfirmation({
+            title: `Conferma Prestito a ${toStore}`,
+            okText: 'Invia in Prestito',
+            html: `
+              <p>Confermi l'invio diretto in prestito di <strong>${emp.name}</strong> presso <strong>MPM Market ${toStore}</strong> ${rangeText}?</p>
+              <p class="text-xs text-emerald-700 font-semibold">✓ Nessun turno scoperto rilevato su ${fromStore}. Inserimento diretto senza attesa conferma.</p>
+            `
+          });
+          if (!ok) return;
+        }
+
+        pushUndo(`Prestito ${emp.name} -> ${toStore}`);
+
+        sortedDates.forEach(iso => {
+          if (!state.scheduleOverrides[iso]) state.scheduleOverrides[iso] = [];
+          const c = getContractDayInfo(emp, iso);
+          const shiftToUse = c.shift || `${emp.contractStart}-${emp.contractEnd}`;
+
+          state.scheduleOverrides[iso] = state.scheduleOverrides[iso].filter(o => o.empId !== emp.id);
+          state.scheduleOverrides[iso].push({
+            empId: emp.id,
+            shift: shiftToUse,
+            store: toStore,
+            isLoan: true,
+            roleTag: emp.roleTag || 'B'
+          });
+        });
+
+        calSelectedDates.clear();
+        saveState();
+        renderApp();
+        showToast(`${emp.name} inviato in prestito a ${toStore} (${sortedDates.length} gg).`);
+      }
+    }
+
+    /*************************************************************************
+     * 11. GESTIONE RICHIESTE DIPENDENTI (INVIO E APPROVAZIONE)
+     *************************************************************************/
+    function handleRequestDecision(reqId, approved) {
+      const idx = state.pendingRequests.findIndex(r => r.id === reqId);
+      if (idx === -1) return;
+      const req = state.pendingRequests[idx];
+      pushUndo(`Richiesta ${req.empName}`);
+      state.pendingRequests.splice(idx, 1);
+
+      if (approved) {
+        const emp = getEmployee(req.empId);
+        let cur = parseISO(req.startISO);
+        const end = parseISO(req.endISO);
+        while (cur <= end) {
+          const iso = toISODate(cur);
+          if (!state.absences[iso]) state.absences[iso] = [];
+          const c = getContractDayInfo(emp, iso);
+          const hrs = c.shift ? calcShiftHours(c.shift) : calcShiftHours(`${emp.contractStart}-${emp.contractEnd}`);
+          state.absences[iso] = state.absences[iso].filter(a => a.empId !== emp.id);
+          state.absences[iso].push({ empId: emp.id, type: req.type, hours: hrs });
+          applyAbsenceHours(emp, req.type, hrs);
+          cur.setDate(cur.getDate() + 1);
+        }
+        showToast(`Richiesta di ${req.empName} approvata e inserita.`);
+      } else {
+        showToast(`Richiesta di ${req.empName} rifiutata.`);
+      }
+      saveState();
+      renderApp();
+    }
+
+    /*************************************************************************
+     * 12. MODALE MODIFICA RAPIDA SINGOLO GIORNO (TASTO "MODIFICA")
+     *************************************************************************/
+    function openDayEditModal(dateISO) {
+      editingSingleDateISO = dateISO;
+      document.getElementById('dayEditModalTitle').textContent = `Modifica ${formatItaDate(dateISO)} (${state.activeStore})`;
+
+      const closedKey = `${dateISO}_${state.activeStore}`;
+      document.getElementById('chkDayClosedAfternoon').checked = Boolean(state.closedAfternoons[closedKey]);
+
+      const storeEmps = getStoreEmployees(state.activeStore);
+      document.getElementById('quickAddEmpSelect').innerHTML = storeEmps.map(e =>
+        `<option value="${e.id}">${e.name}</option>`
+      ).join('');
+      document.getElementById('quickAddStartSelect').innerHTML = START_TIME_SLOTS.map(t =>
+        `<option value="${t}" ${t === '08:30' ? 'selected' : ''}>${t}</option>`
+      ).join('');
+      document.getElementById('quickAddEndSelect').innerHTML = END_TIME_SLOTS.map(t =>
+        `<option value="${t}" ${t === '14:30' ? 'selected' : ''}>${t}</option>`
+      ).join('');
+
+      renderDayEditShiftsList();
+      document.getElementById('dayEditModal').classList.remove('hidden');
+    }
+
+    function renderDayEditShiftsList() {
+      const iso = editingSingleDateISO;
+      const dayData = getDayData(iso, state.activeStore);
+      const listEl = document.getElementById('dayEditShiftsList');
+
+      if (dayData.shifts.length === 0) {
+        listEl.innerHTML = `<div class="text-xs text-gray-500 italic">Nessun turno attivo in questo giorno.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = dayData.shifts.map(s => `
+        <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-xs">
+          <span><strong>${s.empName}</strong> — ${s.shift}</span>
+          <button type="button" data-remove-emp="${s.empId}" data-remove-shift="${s.shift}"
+            class="remove-day-shift-btn text-red-600 hover:text-red-800 font-extrabold px-2">Rimuovi</button>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.remove-day-shift-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const empId = btn.dataset.removeEmp;
+          const shiftStr = btn.dataset.removeShift;
+          pushUndo('Rimozione turno singolo');
+
+          if (!state.scheduleOverrides[iso]) {
+            state.scheduleOverrides[iso] = dayData.shifts.map(x => ({
+              empId: x.empId, shift: x.shift, store: x.store, isLoan: x.isLoan, roleTag: x.roleTag
+            }));
+          }
+          state.scheduleOverrides[iso] = state.scheduleOverrides[iso].filter(o => !(o.empId === empId && o.shift === shiftStr));
+          saveState();
+          renderDayEditShiftsList();
+          renderMonthlyCards();
+        });
+      });
+    }
+
+    /*************************************************************************
+     * 13. RENDERING MONTE ORE & SALDI
+     *************************************************************************/
+    function renderBalancesSection() {
+      document.getElementById('balancesStoreName').textContent = state.activeStore;
+      const user = state.currentUser;
+      let emps = getStoreEmployees(state.activeStore);
+      if (user.role === 'staff' && user.empId) {
+        emps = emps.filter(e => e.id === user.empId);
+      }
+
+      document.getElementById('balancesCardsContainer').innerHTML = emps.map(e => `
+        <div class="rounded-2xl border border-[var(--border-soft)] bg-white p-4 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-extrabold text-gray-900 text-base">${e.name}</div>
+              <div class="text-xs text-gray-500">Contratto: ${e.weeklyHours}h/sett • ${e.contractStart}–${e.contractEnd}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl brand-soft-bg brand-text font-extrabold text-xs">${e.store}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-sky-50 border border-sky-100">
+              <div class="text-[10px] font-bold uppercase text-sky-700">Banca Ore</div>
+              <div class="text-sm font-extrabold text-sky-950">${e.balances.bancaOre}h</div>
+            </div>
+            <div class="p-2 rounded-xl bg-indigo-50 border border-indigo-100">
+              <div class="text-[10px] font-bold uppercase text-indigo-700">ROL / Perm.</div>
+              <div class="text-sm font-extrabold text-indigo-950">${e.balances.rol}h</div>
+            </div>
+            <div class="p-2 rounded-xl brand-soft-bg border brand-border">
+              <div class="text-[10px] font-bold uppercase brand-text">Ferie</div>
+              <div class="text-sm font-extrabold brand-text">${e.balances.ferie}h</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /*************************************************************************
+     * 14. RENDER GENERALE & BINDING EVENTI DOM
+     *************************************************************************/
+    function renderApp() {
+      if (!state.currentUser) return;
+      applyStoreTheme();
+      renderHeaderAndNavigation();
+      renderMonthlyCards();
+      renderBalancesSection();
+      if (['turni', 'prestiti', 'ferie', 'assenze'].includes(state.activeScreen)) {
+        configureUnifiedManagerUI();
+        renderUnifiedMonthGrid();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindUnifiedCalendarDragEvents();
+
+      // Orologio digitale live
+      setInterval(() => {
+        document.getElementById('headerLiveClock').textContent = new Date().toLocaleTimeString('it-IT');
+      }, 1000);
+
+      // Login
+      document.getElementById('toggleLoginPwd').addEventListener('click', () => {
+        const inp = document.getElementById('loginPassword');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleLoginAttempt(
+          document.getElementById('loginUsername').value,
+          document.getElementById('loginPassword').value
+        );
+      });
+
+      // Scelta negozio Super Admin
+      document.querySelectorAll('.choose-store-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeStore = btn.dataset.chooseStore;
+          saveState();
+          enterMainApp();
+        });
+      });
+
+      document.getElementById('btnBackToLoginFromChooser').addEventListener('click', () => {
+        state.currentUser = null;
+        document.getElementById('storeChooserScreen').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+      });
+
+      // Switcher rapido negozio in header
+      document.querySelectorAll('.switch-store-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeStore = btn.dataset.switchStore;
+          state.homeEmpFilter = 'ALL';
+          calSelectedDates.clear();
+          const storeEmps = getStoreEmployees(state.activeStore);
+          if (storeEmps.length > 0) state.selectedMgrEmpId = storeEmps[0].id;
+          saveState();
+          renderApp();
+        });
+      });
+
+      // Barra menu superiore admin (1. Settimana/Turno, 2. Assegna/Cambia Turni, 3. Monte Ore, 4. Prestiti, 5. Ferie, 6. Assenze)
+      document.querySelectorAll('.admin-top-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.navTab;
+          if (target === 'cards' || target === 'bancaore') {
+            state.activeScreen = target;
+            renderApp();
+          } else {
+            openUnifiedManager(target);
+          }
+        });
+      });
+
+      // Toggle Vista dipendente
+      document.getElementById('btnToggleEmployeePreview').addEventListener('click', () => {
+        state.employeeViewPreview = !state.employeeViewPreview;
+        renderApp();
+      });
+
+      // Stampa con disclaimer e data/ora di generazione
+      document.getElementById('btnPrintPage').addEventListener('click', () => {
+        const now = new Date();
+        document.getElementById('printGeneratedAt').textContent =
+          `Generato il ${now.toLocaleDateString('it-IT')} alle ${now.toLocaleTimeString('it-IT')}`;
+        window.print();
+      });
+
+      // Logout
+      document.getElementById('btnLogout').addEventListener('click', () => {
+        state.currentUser = null;
+        calSelectedDates.clear();
+        saveState();
+        document.getElementById('mainAppContainer').classList.add('hidden');
+        document.getElementById('storeChooserScreen').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+      });
+
+      // Filtri Homepage
+      document.getElementById('homeEmployeeFilter').addEventListener('change', (e) => {
+        state.homeEmpFilter = e.target.value;
+        renderMonthlyCards();
+      });
+      document.getElementById('btnResetHomeEmpFilter').addEventListener('click', () => {
+        state.homeEmpFilter = 'ALL';
+        renderMonthlyCards();
+      });
+      document.getElementById('homeDayTypeFilter').addEventListener('change', (e) => {
+        state.homeDayTypeFilter = e.target.value;
+        renderMonthlyCards();
+      });
+
+      // Navigazione Mesi (Homepage e Gestione Operativa)
+      const prevMonthFn = () => {
+        if (state.viewMonth === 0) { state.viewMonth = 11; state.viewYear--; }
+        else state.viewMonth--;
+        renderApp();
+      };
+      const nextMonthFn = () => {
+        if (state.viewMonth === 11) { state.viewMonth = 0; state.viewYear++; }
+        else state.viewMonth++;
+        renderApp();
+      };
+      document.getElementById('btnPrevMonth').addEventListener('click', prevMonthFn);
+      document.getElementById('btnNextMonth').addEventListener('click', nextMonthFn);
+      document.getElementById('btnMgrPrevMonth').addEventListener('click', prevMonthFn);
+      document.getElementById('btnMgrNextMonth').addEventListener('click', nextMonthFn);
+
+      // Menu Laterale (Monte Ore, Cambio Password, Richieste Dipendenti, Revisione)
+      document.getElementById('btnOpenSideMenu').addEventListener('click', () => {
+        document.getElementById('sideMenuDrawer').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseSideMenu').addEventListener('click', () => {
+        document.getElementById('sideMenuDrawer').classList.add('hidden');
+      });
+      document.getElementById('sideMenuDrawer').addEventListener('click', (e) => {
+        if (e.target.id === 'sideMenuDrawer') document.getElementById('sideMenuDrawer').classList.add('hidden');
+      });
+
+      document.getElementById('sideItemMonteOre').addEventListener('click', () => {
+        document.getElementById('sideMenuDrawer').classList.add('hidden');
+        state.activeScreen = 'bancaore';
+        renderApp();
+      });
+
+      document.getElementById('sideItemChangePwd').addEventListener('click', () => {
+        document.getElementById('sideMenuDrawer').classList.add('hidden');
+        document.getElementById('changePwdFeedback').classList.add('hidden');
+        document.getElementById('changePwdForm').reset();
+        document.getElementById('changePwdModal').classList.remove('hidden');
+      });
+
+      document.getElementById('chkToggleEmployeeRequests').addEventListener('change', (e) => {
+        state.employeeRequestsEnabled = e.target.checked;
+        saveState();
+        renderApp();
+        showToast(state.employeeRequestsEnabled ? 'Richieste dipendenti attivate.' : 'Richieste dipendenti disattivate.', false);
+      });
+
+      const openChangelog = () => {
+        document.getElementById('sideMenuDrawer').classList.add('hidden');
+        document.getElementById('changelogModal').classList.remove('hidden');
+      };
+      document.getElementById('sideItemChangelog').addEventListener('click', openChangelog);
+      document.getElementById('btnFooterOpenChangelog').addEventListener('click', openChangelog);
+      document.getElementById('btnCloseChangelog').addEventListener('click', () => document.getElementById('changelogModal').classList.add('hidden'));
+      document.getElementById('btnCloseChangelogFooter').addEventListener('click', () => document.getElementById('changelogModal').classList.add('hidden'));
+
+      // Cambio Password Form
+      document.getElementById('toggleNewPwdEye').addEventListener('click', () => {
+        const inp = document.getElementById('newPwdInput');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+      document.getElementById('btnCloseChangePwd').addEventListener('click', () => document.getElementById('changePwdModal').classList.add('hidden'));
+      document.getElementById('btnCancelChangePwd').addEventListener('click', () => document.getElementById('changePwdModal').classList.add('hidden'));
+
+      document.getElementById('changePwdForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const p1 = document.getElementById('newPwdInput').value.trim();
+        const p2 = document.getElementById('confirmNewPwdInput').value.trim();
+        const fb = document.getElementById('changePwdFeedback');
+        if (p1 !== p2) {
+          fb.textContent = 'Le due password non coincidono.';
+          fb.className = 'text-xs font-bold text-red-600';
+          fb.classList.remove('hidden');
+          return;
+        }
+        const userRec = state.users.find(u => u.username === state.currentUser.username);
+        if (userRec) {
+          userRec.password = p1;
+          state.currentUser.password = p1;
+          saveState();
+        }
+        document.getElementById('changePwdModal').classList.add('hidden');
+        showToast('Password aggiornata con successo.', false);
+      });
+
+      // Invio Richiesta Ferie/Assenza da Dipendente
+      document.getElementById('employeeRequestForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const user = state.currentUser;
+        const storeEmps = getStoreEmployees(state.activeStore);
+        const empId = user.empId || (storeEmps[0] ? storeEmps[0].id : null);
+        if (!empId) return;
+        const emp = getEmployee(empId);
+        const type = document.getElementById('empReqType').value;
+        const startISO = document.getElementById('empReqStart').value;
+        const endISO = document.getElementById('empReqEnd').value;
+        if (!startISO || !endISO || startISO > endISO) {
+          showToast('Controlla che la data di fine sia uguale o successiva a quella di inizio.', false);
+          return;
+        }
+        state.pendingRequests.push({
+          id: 'req_' + Date.now(),
+          empId: emp.id,
+          empName: emp.name,
+          store: state.activeStore,
+          type,
+          startISO,
+          endISO
+        });
+        saveState();
+        e.target.reset();
+        renderApp();
+        showToast('Richiesta inviata al responsabile!', false);
+      });
+
+      // Gestione Unificata Controlli
+      document.getElementById('mgrEmployeeSelect').addEventListener('change', (e) => {
+        state.selectedMgrEmpId = e.target.value;
+        const emp = getEmployee(state.selectedMgrEmpId);
+        if (state.activeScreen === 'turni') populateTimeSelects(emp);
+        renderUnifiedMonthGrid();
+      });
+
+      document.getElementById('mgrShiftStartSelect').addEventListener('change', updateManagerLiveSummary);
+      document.getElementById('mgrShiftEndSelect').addEventListener('change', updateManagerLiveSummary);
+
+      document.getElementById('btnToggleDragSelect').addEventListener('click', () => {
+        calSelectionEnabled = !calSelectionEnabled;
+        document.getElementById('lblDragSelectMode').textContent = calSelectionEnabled ? 'Selezione Attiva' : 'Selezione Sospesa';
+      });
+
+      document.getElementById('btnClearCalSelection').addEventListener('click', () => {
+        calSelectedDates.clear();
+        renderUnifiedMonthGrid();
+      });
+
+      document.getElementById('btnSubmitMgrAction').addEventListener('click', executeUnifiedManagerAction);
+
+      // Modale Modifica Giorno Singolo
+      document.getElementById('chkDayClosedAfternoon').addEventListener('change', (e) => {
+        const key = `${editingSingleDateISO}_${state.activeStore}`;
+        if (e.target.checked) state.closedAfternoons[key] = true;
+        else delete state.closedAfternoons[key];
+        saveState();
+        renderMonthlyCards();
+      });
+
+      document.getElementById('btnQuickAddShift').addEventListener('click', () => {
+        const iso = editingSingleDateISO;
+        const empId = document.getElementById('quickAddEmpSelect').value;
+        const s = document.getElementById('quickAddStartSelect').value;
+        const e = document.getElementById('quickAddEndSelect').value;
+        const emp = getEmployee(empId);
+
+        pushUndo('Aggiunta turno singolo');
+        if (!state.scheduleOverrides[iso]) {
+          const currentD = getDayData(iso, state.activeStore);
+          state.scheduleOverrides[iso] = currentD.shifts.map(x => ({
+            empId: x.empId, shift: x.shift, store: x.store, isLoan: x.isLoan, roleTag: x.roleTag
+          }));
+        }
+        state.scheduleOverrides[iso].push({
+          empId,
+          shift: `${s}-${e}`,
+          store: state.activeStore,
+          isLoan: false,
+          roleTag: emp.roleTag || 'B'
+        });
+        saveState();
+        renderDayEditShiftsList();
+        renderMonthlyCards();
+      });
+
+      document.getElementById('btnCloseDayEditModal').addEventListener('click', () => document.getElementById('dayEditModal').classList.add('hidden'));
+      document.getElementById('btnDoneDayEdit').addEventListener('click', () => document.getElementById('dayEditModal').classList.add('hidden'));
+
+      // Undo & Reset Dati Demo
+      document.getElementById('btnTriggerUndo').addEventListener('click', executeUndo);
+      document.getElementById('btnDismissToast').addEventListener('click', () => document.getElementById('undoToastBar').classList.add('hidden'));
+
+      document.getElementById('btnResetDemoData').addEventListener('click', async () => {
+        document.getElementById('sideMenuDrawer').classList.add('hidden');
+        const ok = await askConfirmation({
+          title: 'Ripristina dati iniziali',
+          danger: true,
+          okText: 'Ripristina',
+          html: '<p>Vuoi azzerare le modifiche effettuate e ripristinare i turni e i saldi iniziali di prova?</p>'
+        });
+        if (!ok) return;
+        localStorage.removeItem(STORAGE_KEY);
+        state.employees = JSON.parse(JSON.stringify(INITIAL_EMPLOYEES));
+        state.users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+        state.scheduleOverrides = {};
+        state.absences = {};
+        state.closedAfternoons = {};
+        state.pendingRequests = [];
+        seedInitialSpecialDays();
+        saveState();
+        renderApp();
+        showToast('Dati iniziali ripristinati.', false);
+      });
+
+      if (state.currentUser) {
+        enterMainApp();
+      }
+    });
+  </script>
+</body>
+</html>
