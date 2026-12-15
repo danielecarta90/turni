@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.39">
-<meta name="app-revision-count" content="39">
+<meta name="app-version" content="1.40">
+<meta name="app-revision-count" content="40">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.39 (Revisione #39) – Rilascio: 2026-12-15 14:47
+- Versione corrente: 1.40 (Revisione #40) – Rilascio: 2026-12-15 14:58
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe e MAI nomi o username di persone, utenti o amministratori per privacy).
 - STORICO REVISIONI:
+  * v1.40 (2026-12-15 14:58): Barra schede rapida, navigazione mese con frecce, filtro personale e barra inferiore mobile
   * v1.39 (2026-12-15 14:47): Orari a scatti di 30 minuti e spunta admin per nascondere il monte ore ai dipendenti
   * v1.38 (2026-12-15 10:55): Grafica del test: temi verde/blu per punto vendita, card e mesi a fisarmonica, intestazione e pulsanti
   * v1.37 (2026-12-14 19:46): Card compatte senza righe vuote in Variazioni, assenze in tutti i giorni, stili data distinti e stampa con avviso e data/ora
@@ -236,6 +237,32 @@ details.month>.mgrid{padding:10px}
 .mgrid>div.on:not(.sab):not(.vuoto):not(.prestito){background:#fffafa;border:1.5px solid #feb2b2}
 .mgrid>div.on:not(.sab):not(.vuoto) .n{color:#c53030}
 @media(prefers-color-scheme:dark){.mgrid>div.ord{background:var(--card);border-color:var(--line)}.mgrid>div.ord .n{color:var(--mute)}.mgrid>div.sab{background:#2a2140}.mgrid>div.on:not(.sab):not(.vuoto):not(.prestito){background:#2b1d1f;border-color:#7a3b3b}}
+
+/* ===== v1.40: barra schede, navigazione mese e bottom bar ===== */
+.quick-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin-bottom:8px;scrollbar-width:none}
+.quick-tabs::-webkit-scrollbar{display:none}
+.quick-tabs button{flex-shrink:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 14px;font-size:.82rem;font-weight:800;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.quick-tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+
+.cal-ctrl-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.cal-ctrl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.cal-ctrl-row:last-child{margin-bottom:0}
+.cal-ctrl-lbl{font-size:.82rem;font-weight:700;color:var(--mute);min-width:110px}
+.month-nav-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.month-nav-btn{width:34px;height:34px;border-radius:10px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-weight:800;background:var(--bg);border:1px solid var(--line)}
+.month-nav-title{font-weight:800;font-size:1rem;color:var(--ink);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+
+.mgrid>div.cell{border-radius:14px;padding:9px 10px}
+.mgrid>div.cell .n{font-size:.95rem;font-weight:700;align-items:center}
+.mgrid>div.cell .edit{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:.74rem;font-weight:700;color:var(--ink)}
+
+/* Barra fissa inferiore mobile */
+.bottom-dock{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(in srgb,var(--card) 96%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-around;gap:12px}
+.dock-btn{position:relative;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-width:44px;height:38px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:.9rem}
+.dock-btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.dock-badge{background:#dc2626;color:#fff;border-radius:999px;padding:1px 6px;font-size:.72rem;font-weight:800}
+main{padding-bottom:74px}
+@media print{.quick-tabs,.cal-ctrl-box,.bottom-dock{display:none!important}}
 </style>
 </head>
 <body>
@@ -272,8 +299,13 @@ details.month>.mgrid{padding:10px}
  </nav>
 </header>
 
-<h1>Turni di sabati, domeniche e festivi</h1>
-<details class="adm box"><summary>Riepilogo</summary><div class="scroll" id="sum"></div><div id="ore"></div></details>
+<div class="quick-tabs bar" id="quick-tabs" role="tablist" aria-label="Sezioni rapide">
+ <button type="button" class="on" data-tab="cal">1. Settimana / Turno</button>
+ <button type="button" data-tab="assign">2. Assegna / Cambia Turni</button>
+ <button type="button" data-tab="hours">3. Monte ore e Riepilogo</button>
+</div>
+
+<details id="sum-wrap" class="adm box"><summary>Riepilogo e Monte ore</summary><div class="scroll" id="sum"></div><div id="ore"></div></details>
 
 <section id="ask" class="box" hidden>
  <h3>Richiedi un cambio turno</h3>
@@ -287,17 +319,41 @@ details.month>.mgrid{padding:10px}
 </section>
 
 <section id="emp-home-summary" class="box" hidden style="margin-bottom:14px"></section>
-<h2>Calendario</h2>
-<div id="filt" class="filt-bar bar">
- <label>Mese <input type="month" id="fm"></label>
- <label>Dal <input type="date" id="f1"></label>
- <label>Al <input type="date" id="f2"></label>
- <button id="all" type="button">Tutto</button>
+
+<div id="filt" class="cal-ctrl-box bar">
+ <div class="cal-ctrl-row">
+  <span class="cal-ctrl-lbl">Evidenzia / Filtra</span>
+  <select id="fperson" style="flex:1;min-width:140px"><option value="">Tutto il personale</option></select>
+  <button id="all" type="button">Tutto</button>
+ </div>
+ <div class="cal-ctrl-row">
+  <span class="cal-ctrl-lbl">Mostra</span>
+  <select id="vm" style="flex:1;min-width:140px">
+   <option value="all">Tutto il mese (lun–dom)</option>
+   <option value="sett">Solo lun–sab</option>
+   <option value="fest">Solo domeniche e festivi</option>
+  </select>
+ </div>
+ <div class="cal-ctrl-row" style="font-size:.82rem">
+  <label style="flex:1">Mese <input type="month" id="fm" style="width:100%"></label>
+  <label style="flex:1">Dal <input type="date" id="f1" style="width:100%"></label>
+  <label style="flex:1">Al <input type="date" id="f2" style="width:100%"></label>
+ </div>
+ <div class="month-nav-bar">
+  <button type="button" id="m-prev" class="month-nav-btn" aria-label="Mese precedente">‹</button>
+  <span id="m-curr-lbl" class="month-nav-title">▼ Gennaio 2027</span>
+  <button type="button" id="m-next" class="month-nav-btn" aria-label="Mese successivo">›</button>
+ </div>
 </div>
-<label class="row">Mostra <select id="vm"><option value="all">Settimana intera</option><option value="sett">Solo lun–sab</option><option value="fest">Solo domeniche e festivi</option></select></label>
 
 <div id="extra"></div>
 <div id="cal"></div>
+
+<nav class="bottom-dock bar" aria-label="Navigazione rapida">
+ <button type="button" id="dock-home" class="dock-btn" title="Torna in alto">⌂</button>
+ <button type="button" id="dock-add" class="dock-btn primary" title="Aggiungi orario / turno">+</button>
+ <button type="button" id="dock-notif" class="dock-btn" title="Notifiche e richieste">🔔 <span id="dock-nbadge" class="dock-badge" hidden>0</span></button>
+</nav>
 </div>
 
 <dialog id="dlg" class="box"><strong id="dt"></strong><div id="dm"><h3>Mattina</h3><label class="row"><span>Elimina turno</span><input type="checkbox" id="moff"></label><p>Cassa</p><div id="mc"></div><p>Banco</p><div id="mb"></div></div><h3>Pomeriggio</h3><label class="row"><span>Elimina turno</span><input type="checkbox" id="poff"></label><div id="dpc"><p>Cassa</p><div id="pc"></div></div><p>Banco</p><div id="pb"></div><small>Il nome esterno non entra nella rotazione automatica.</small><p class="row"><button id="ok" type="button">Salva</button><button id="auto" type="button">Automatico</button><button id="no" type="button">Annulla</button></p></dialog>
@@ -444,7 +500,7 @@ details.month>.mgrid{padding:10px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p class="pw-wrap"><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"><button type="button" class="pw-eye" data-pw-target="p0" aria-label="Mostra password attuale" aria-pressed="false" title="Mostra/nascondi password"></button></p><p class="pw-wrap"><input type="password" id="p1" placeholder="Nuova (min. 6 car., maiusc., minusc., numero)" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p1" aria-label="Mostra nuova password" aria-pressed="false" title="Mostra/nascondi password"></button></p><ul id="pw-rules" class="pw-rules" aria-live="polite"><li id="pwr-len">○ Almeno 6 caratteri (senza spazi iniziali/finali)</li><li id="pwr-up">○ Almeno una lettera maiuscola (A–Z)</li><li id="pwr-lo">○ Almeno una lettera minuscola (a–z)</li><li id="pwr-num">○ Almeno un numero (0–9)</li></ul><p class="pw-wrap"><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p2" aria-label="Mostra conferma password" aria-pressed="false" title="Mostra/nascondi password"></button></p><p><button id="peye" type="button">Mostra tutte le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.39 (15/12/2026 14:47) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.40 (15/12/2026 14:58) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -1458,6 +1514,22 @@ function output(){
   }
   cal.append(emptyBox);
  }
+ if($('fperson')){
+  const curP=$('fperson').value;
+  opt($('fperson'),[['','Tutto il personale'],...[...new Set([...S.c,...S.b,...S.s])].sort().map(n=>[n,n])]);
+  $('fperson').value=curP;
+  if(curP)applyPersonHighlight(curP);
+ }
+ if($('m-curr-lbl')){
+  const baseYm=$('fm').value||vista()[0].slice(0,7)||'2027-01';
+  const [yy,mm]=baseYm.split('-').map(Number);
+  const lbl=new Date(yy,mm-1,1,12).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+  $('m-curr-lbl').textContent='▼ '+lbl[0].toUpperCase()+lbl.slice(1);
+ }
+ if($('dock-nbadge')&&$('top-nbadge')){
+  $('dock-nbadge').textContent=$('top-nbadge').textContent;
+  $('dock-nbadge').hidden=$('top-nbadge').hidden;
+ }
 }
 
 document.querySelectorAll('[data-add]').forEach(btn=>{
@@ -2344,6 +2416,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.40',date:'2026-12-15 14:58',title:'Barra schede rapida, navigazione mese con frecce, filtro personale e barra inferiore mobile'},
  {ver:'v1.39',date:'2026-12-15 14:47',title:'Orari a scatti di 30 minuti e spunta admin per nascondere il monte ore ai dipendenti'},
  {ver:'v1.38',date:'2026-12-15 10:55',title:'Grafica del test: temi verde/blu per punto vendita, card e mesi a fisarmonica, intestazione e pulsanti'},
  {ver:'v1.37',date:'2026-12-14 19:46',title:'Card compatte senza righe vuote in Variazioni, assenze in tutti i giorni, stili data distinti e stampa con avviso e data/ora'},
@@ -2824,6 +2897,62 @@ onAuthStateChanged(auth,async u=>{
   render()
  },()=>alert('Impossibile leggere i turni.'))
 });
+
+function applyPersonHighlight(rawName){
+ const target=uname(rawName);
+ document.querySelectorAll('#cal .cell').forEach(cell=>{
+  if(!target){cell.style.opacity='';cell.style.outline='';return;}
+  const hit=uname(cell.textContent||'').includes(target);
+  cell.style.opacity=hit?'1':'0.35';
+  cell.style.outline=hit?'2px solid var(--acc)':'';
+ });
+}
+(function initV140Controls(){
+ const tabs=$('quick-tabs');
+ if(tabs){
+  tabs.querySelectorAll('button[data-tab]').forEach(btn=>{
+   btn.onclick=()=>{
+    tabs.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    const t=btn.dataset.tab;
+    if(t==='cal'){
+     if($('sum-wrap'))$('sum-wrap').open=false;
+     $('cal')?.scrollIntoView({behavior:'smooth',block:'start'});
+    }else if(t==='assign'){
+     if(admin){openMenu(false);const w=$('weekbox');if(w){w.open=true;w.scrollIntoView({behavior:'smooth',block:'start'})}}
+     else{$('ask')?.scrollIntoView({behavior:'smooth',block:'start'})}
+    }else if(t==='hours'){
+     if($('sum-wrap')){$('sum-wrap').open=true;$('sum-wrap').scrollIntoView({behavior:'smooth',block:'start'})}
+     else{$('emp-home-summary')?.scrollIntoView({behavior:'smooth',block:'start'})}
+    }
+   };
+  });
+ }
+ const shiftMonth=delta=>{
+  const base=$('fm').value||vista()[0].slice(0,7)||'2027-01';
+  const [y,m]=base.split('-').map(Number);
+  const d=new Date(y,m-1+delta,1,12);
+  const ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  $('fm').value=ym;
+  $('fm').dispatchEvent(new Event('change'));
+ };
+ if($('m-prev'))$('m-prev').onclick=()=>shiftMonth(-1);
+ if($('m-next'))$('m-next').onclick=()=>shiftMonth(1);
+ if($('m-curr-lbl'))$('m-curr-lbl').onclick=()=>{
+  const firstDet=$('cal')?.querySelector('details.month');
+  if(firstDet)firstDet.open=!firstDet.open;
+ };
+ if($('fperson'))$('fperson').onchange=()=>applyPersonHighlight($('fperson').value);
+ const oldAll=$('all')?.onclick;
+ if($('all'))$('all').onclick=()=>{if($('fperson'))$('fperson').value='';applyPersonHighlight('');if(oldAll)oldAll()};
+ if($('dock-home'))$('dock-home').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+ if($('dock-add'))$('dock-add').onclick=()=>{
+  if(admin&&$('open-agg-btn'))$('open-agg-btn').click();
+  else if($('ask')&&!$('ask').hidden)$('ask').scrollIntoView({behavior:'smooth'});
+  else $('burger')?.click();
+ };
+ if($('dock-notif'))$('dock-notif').onclick=()=>$('open-notifs')?.click();
+})();
 </script>
 </body>
 </html>
