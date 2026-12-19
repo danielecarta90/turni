@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.37">
-<meta name="app-revision-count" content="37">
+<meta name="app-version" content="1.38">
+<meta name="app-revision-count" content="38">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.37 (Revisione #37) – Rilascio: 2026-12-14 19:46
+- Versione corrente: 1.38 (Revisione #38) – Rilascio: 2026-12-19 19:47
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe e MAI nomi o username di persone, utenti o amministratori per privacy).
 - STORICO REVISIONI:
+  * v1.38 (2026-12-19 19:47): Admin senza evidenziazione del proprio nome, stampa neutra per tutti, nuova vista Sab–Dom e festivi
   * v1.37 (2026-12-14 19:46): Card compatte senza righe vuote in Variazioni, assenze in tutti i giorni, stili data distinti e stampa con avviso e data/ora
   * v1.36 (2026-12-14 19:23): Pulsante mostra/nascondi password uniformato su login, primo accesso e cambio password con compatibilità cross-browser
   * v1.35 (2026-12-14 19:15): Proposte di prestito tra punti vendita con approvazione dell'altro admin
@@ -133,7 +134,7 @@ dialog{color:var(--ink);max-width:92vw;border:1px solid var(--line);border-radiu
 .acc-body{margin-top:10px}
 
 .io{color:#1565c0!important;font-size:1.25em;font-weight:700;text-transform:uppercase}
-@media(prefers-color-scheme:dark){.io{color:#82b7ff!important}}@media print{.io{color:#1565c0!important}}
+@media(prefers-color-scheme:dark){.io{color:#82b7ff!important}}@media print{.io{color:inherit!important;font-size:inherit!important;font-weight:inherit!important;text-transform:none!important}}
 .viewer #app{display:flex;flex-direction:column}.viewer #filt{display:none}
 .month summary,#amonths summary{cursor:pointer;font-weight:700;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:6px;margin:4px 0}
 .person{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-bottom:6px;padding:9px 10px}
@@ -218,7 +219,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.37 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.38 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -262,7 +263,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  <label>Al <input type="date" id="f2"></label>
  <button id="all" type="button">Tutto</button>
 </div>
-<label class="row">Mostra <select id="vm"><option value="all">Settimana intera</option><option value="sett">Solo lun–sab</option><option value="fest">Solo domeniche e festivi</option></select></label>
+<label class="row">Mostra <select id="vm"><option value="all">Settimana intera</option><option value="sett">Solo lun–sab</option><option value="fest">Solo domeniche e festivi</option><option value="wkend">Sabato, domenica e festivi</option></select></label>
 
 <div id="extra"></div>
 <div id="cal"></div>
@@ -1218,7 +1219,7 @@ function output(){
  {const k=Object.keys(S.lock||{}).sort().pop();$('lockinfo').textContent=(k?'Turni bloccati fino al '+nice(k)+'.':'Nessun turno bloccato.')+(__errs.length?' [Diagnostica: '+__errs.join(' | ')+']':'')}
  if($('menu').open){const r=myRole();if(r&&me!=='mpm_admin')$('pname').textContent=who(r,me);renderPersonalStats()}
  if(!planStats.length&&admin){sum.append(el('p','Aggiungi i nomi dal menu laterale: i turni si compilano da soli.','mute'))}
- const[vDa,vA]=vista(),showW=admin||!!S.showWeek||hasFullViewAccess(me),vm=showW?$('vm').value:'all',vedi=sab=>vm==='all'||(vm==='sett')===!!sab,extra=admin?[]:extraDi(me).filter(e=>e.k>=vDa&&e.k<=vA&&vedi(new Date(e.k+'T12:00').getDay()!==0&&!holiday(new Date(e.k+'T12:00'))));
+ const[vDa,vA]=vista(),showW=admin||!!S.showWeek||hasFullViewAccess(me),vm=showW?$('vm').value:'all',vedi=sab=>vm==='all'||vm==='wkend'||(vm==='sett')===!!sab,fineSett=d=>vm!=='wkend'||d.getDay()===6||!d.getDay()||!!holiday(d),extra=admin?[]:extraDi(me).filter(e=>e.k>=vDa&&e.k<=vA&&vedi(new Date(e.k+'T12:00').getDay()!==0&&!holiday(new Date(e.k+'T12:00')))&&fineSett(new Date(e.k+'T12:00')));
  const listaPeriodo=[];
  for(let d=new Date(vDa+'T12:00'),g=0;iso(d)<=vA&&g<800;d.setDate(d.getDate()+1),g++)listaPeriodo.push(new Date(d));
  try{
@@ -1328,14 +1329,14 @@ function output(){
  const inKeepRange=k=>k>=keepPastStart&&k<=keepPastEnd;
  const isMyDay=x=>hasFullViewAccess(me)||mie(x.date)||['m','p'].some(k=>['c','b'].some(r=>x[k][r].names.some(n=>uname(n)===me)));
  days.filter(x=>vedi(x.sat)&&inKeepRange(iso(x.date))&&(!only||!myRole()||isMyDay(x))&&(!$('f1').value||iso(x.date)>=$('f1').value)&&(!$('f2').value||iso(x.date)<=$('f2').value)).forEach(x=>{byDate[x.date.toDateString()]=x;months[x.date.getFullYear()*12+x.date.getMonth()]=1});
- if(vm!=='fest')for(let d=new Date(keepPastStart+'T12:00'),g=0;iso(d)<=keepPastEnd&&g<1200;d.setDate(d.getDate()+1),g++){
+ if(vm!=='fest'&&vm!=='wkend')for(let d=new Date(keepPastStart+'T12:00'),g=0;iso(d)<=keepPastEnd&&g<1200;d.setDate(d.getDate()+1),g++){
   const k=iso(d),wd=d.getDay();
   if(wd<1||wd>5||holiday(d)||['01/01','15/08','25/12'].includes(md(d))||($('f1').value&&k<$('f1').value)||($('f2').value&&k>$('f2').value))continue;
   if(!righe(d).length&&!(S.agg||[]).some(x=>x.date===k)||(only&&myRole()&&!mie(d))||(!admin&&myRole()&&worksOnlySunFest(me,days)))continue;
   byDate[d.toDateString()]={ord:true,date:new Date(d),absNames:awayListOnDate(d)};months[d.getFullYear()*12+d.getMonth()]=1
  }
  const fissi=(c,d,satOnlyMorning=false)=>{
-  righe(d,satOnlyMorning).forEach(x=>c.append(el('div',x.da+'–'+x.a+' '+x.n,uname(x.n)===me?'io':'')));
+  righe(d,satOnlyMorning).forEach(x=>c.append(el('div',x.da+'–'+x.a+' '+x.n,(!admin&&uname(x.n)===me)?'io':'')));
   const k=iso(d);
   (S.agg||[]).filter(x=>x.date===k).forEach(x=>{
    c.append(el('div','+'+x.da+'–'+x.a+' '+x.n+(x.nota?' ('+x.nota+')':''),'agg-pill'+(uname(x.n)===me?' io':'')));
@@ -1379,7 +1380,7 @@ function output(){
       const line=el('div');
       line.append(el('span',role+': ','role-tag'));
       if(!rest.length&&!sw.length&&!a.miss)line.append('—');
-      rest.forEach((n,i)=>{if(i)line.append(', ');line.append(el('span',n,uname(n)===me?'io':''));if(S.s.includes(n))line.append(' (scaff.)')});
+      rest.forEach((n,i)=>{if(i)line.append(', ');line.append(el('span',n,(!admin&&uname(n)===me)?'io':''));if(S.s.includes(n))line.append(' (scaff.)')});
       sw.forEach(([o,n,cls])=>{if(a.names.includes(n))line.append(el('s',o,'old '+cls),el('div',n.toUpperCase(),'new '+cls+(uname(n)===me?' io':'')))});
       if(a.miss)line.append(el('span',' '+a.miss+' da coprire','miss'));
       blk.append(line)}
@@ -2286,6 +2287,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.38',date:'2026-12-19 19:47',title:'Admin senza evidenziazione del proprio nome, stampa neutra per tutti, nuova vista Sab–Dom e festivi'},
  {ver:'v1.37',date:'2026-12-14 19:46',title:'Card compatte senza righe vuote in Variazioni, assenze in tutti i giorni, stili data distinti e stampa con avviso e data/ora'},
  {ver:'v1.36',date:'2026-12-14 19:23',title:'Pulsante mostra/nascondi password uniformato su login, primo accesso e cambio password con compatibilità cross-browser'},
  {ver:'v1.35',date:'2026-12-14 19:15',title:'Proposte di prestito tra punti vendita con approvazione dell\'altro admin'},
@@ -2586,7 +2588,7 @@ function weekly(){
  const L=$('week'),w=settimana(),tot={};L.replaceChildren();
  GG.forEach((nome,i)=>{
   const box=el('div',null,'box');box.append(el('strong',nome));
-  (w[i+1]||[]).forEach(x=>{tot[x.n]=(tot[x.n]||0)+durata(x);box.append(el('div',x.da+'–'+x.a+' '+x.n,uname(x.n)===me?'io':''))});
+  (w[i+1]||[]).forEach(x=>{tot[x.n]=(tot[x.n]||0)+durata(x);box.append(el('div',x.da+'–'+x.a+' '+x.n,(!admin&&uname(x.n)===me)?'io':''))});
   if(i===5)box.append(el('div','14:30–21:00 a rotazione (vedi calendario)','mute'));
   if(admin){const b=el('button','Modifica');b.onclick=()=>editWeek(i+1);box.append(b)}
   L.append(box)
