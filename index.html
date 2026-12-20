@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.38">
-<meta name="app-revision-count" content="38">
+<meta name="app-version" content="1.39">
+<meta name="app-revision-count" content="39">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.38 (Revisione #38) – Rilascio: 2026-12-19 19:47
+- Versione corrente: 1.39 (Revisione #39) – Rilascio: 2026-12-19 21:01
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe e MAI nomi o username di persone, utenti o amministratori per privacy).
 - STORICO REVISIONI:
+  * v1.39 (2026-12-19 21:01): Pulsante «+ Aggiungi turno» al posto di «+ Aggiungi fascia / spezzato» e etichetta versione aggiornata
   * v1.38 (2026-12-19 19:47): Admin senza evidenziazione del proprio nome, stampa neutra per tutti, nuova vista Sab–Dom e festivi
   * v1.37 (2026-12-14 19:46): Card compatte senza righe vuote in Variazioni, assenze in tutti i giorni, stili data distinti e stampa con avviso e data/ora
   * v1.36 (2026-12-14 19:23): Pulsante mostra/nascondi password uniformato su login, primo accesso e cambio password con compatibilità cross-browser
@@ -219,7 +220,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.38 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.39 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -413,7 +414,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p class="pw-wrap"><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"><button type="button" class="pw-eye" data-pw-target="p0" aria-label="Mostra password attuale" aria-pressed="false" title="Mostra/nascondi password"></button></p><p class="pw-wrap"><input type="password" id="p1" placeholder="Nuova (min. 6 car., maiusc., minusc., numero)" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p1" aria-label="Mostra nuova password" aria-pressed="false" title="Mostra/nascondi password"></button></p><ul id="pw-rules" class="pw-rules" aria-live="polite"><li id="pwr-len">○ Almeno 6 caratteri (senza spazi iniziali/finali)</li><li id="pwr-up">○ Almeno una lettera maiuscola (A–Z)</li><li id="pwr-lo">○ Almeno una lettera minuscola (a–z)</li><li id="pwr-num">○ Almeno un numero (0–9)</li></ul><p class="pw-wrap"><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p2" aria-label="Mostra conferma password" aria-pressed="false" title="Mostra/nascondi password"></button></p><p><button id="peye" type="button">Mostra tutte le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.37 (14/12/2026 19:46) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.39 (19/12/2026 21:01) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -461,7 +462,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  </div>
  <div id="dbody"></div>
  <p class="row" style="margin-top:12px;margin-bottom:0">
-  <button id="dadd-slot" type="button">+ Aggiungi fascia / spezzato</button>
+  <button id="dadd-slot" type="button">+ Aggiungi turno</button>
   <button id="dsave" type="button">Salva giornata</button>
   <button id="dreset" type="button">Ripristina standard</button>
  </p>
@@ -2287,6 +2288,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.39',date:'2026-12-19 21:01',title:'Pulsante «+ Aggiungi turno» al posto di «+ Aggiungi fascia / spezzato» e etichetta versione aggiornata'},
  {ver:'v1.38',date:'2026-12-19 19:47',title:'Admin senza evidenziazione del proprio nome, stampa neutra per tutti, nuova vista Sab–Dom e festivi'},
  {ver:'v1.37',date:'2026-12-14 19:46',title:'Card compatte senza righe vuote in Variazioni, assenze in tutti i giorni, stili data distinti e stampa con avviso e data/ora'},
  {ver:'v1.36',date:'2026-12-14 19:23',title:'Pulsante mostra/nascondi password uniformato su login, primo accesso e cambio password con compatibilità cross-browser'},
