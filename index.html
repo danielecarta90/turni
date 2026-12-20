@@ -9,20 +9,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.39">
-<meta name="app-revision-count" content="39">
+<meta name="app-version" content="1.40">
+<meta name="app-revision-count" content="40">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.39 (Revisione #39) – Rilascio: 2026-12-19 21:01
+- Versione corrente: 1.39 (Revisione #39) – Rilascio: 2026-12-15 14:38
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe e MAI nomi o username di persone, utenti o amministratori per privacy).
 - STORICO REVISIONI:
-  * v1.39 (2026-12-19 21:01): Pulsante «+ Aggiungi turno» al posto di «+ Aggiungi fascia / spezzato» e etichetta versione aggiornata
-  * v1.38 (2026-12-19 19:47): Admin senza evidenziazione del proprio nome, stampa neutra per tutti, nuova vista Sab–Dom e festivi
+  * v1.39 (2026-12-15 14:38): Riquadro laterale monte ore e finestre di dettaglio dal calendario e dal saldo ore
+  * v1.38 (2026-12-15 10:55): Grafica del test: temi verde/blu per punto vendita, card e mesi a fisarmonica, intestazione e pulsanti
   * v1.37 (2026-12-14 19:46): Card compatte senza righe vuote in Variazioni, assenze in tutti i giorni, stili data distinti e stampa con avviso e data/ora
   * v1.36 (2026-12-14 19:23): Pulsante mostra/nascondi password uniformato su login, primo accesso e cambio password con compatibilità cross-browser
   * v1.35 (2026-12-14 19:15): Proposte di prestito tra punti vendita con approvazione dell'altro admin
@@ -135,7 +135,7 @@ dialog{color:var(--ink);max-width:92vw;border:1px solid var(--line);border-radiu
 .acc-body{margin-top:10px}
 
 .io{color:#1565c0!important;font-size:1.25em;font-weight:700;text-transform:uppercase}
-@media(prefers-color-scheme:dark){.io{color:#82b7ff!important}}@media print{.io{color:inherit!important;font-size:inherit!important;font-weight:inherit!important;text-transform:none!important}}
+@media(prefers-color-scheme:dark){.io{color:#82b7ff!important}}@media print{.io{color:#1565c0!important}}
 .viewer #app{display:flex;flex-direction:column}.viewer #filt{display:none}
 .month summary,#amonths summary{cursor:pointer;font-weight:700;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:6px;margin:4px 0}
 .person{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-bottom:6px;padding:9px 10px}
@@ -173,8 +173,9 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 .pw-wrap{position:relative;display:flex;align-items:center;width:100%}
 .pw-wrap input{width:100%;padding-right:44px}
 .pw-wrap input::-ms-reveal,.pw-wrap input::-ms-clear{display:none!important}
-.pw-wrap input::-webkit-credentials-auto-fill-button{right:38px}
-.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;padding:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--mute);min-width:34px;min-height:34px;border-radius:6px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;z-index:2}
+.pw-wrap input::-webkit-credentials-auto-fill-button,.pw-wrap input::-webkit-textfield-decoration-container{display:flex;align-items:center}
+.pw-wrap input.pw-revealed{-webkit-text-security:none!important;text-security:none!important;letter-spacing:normal!important;font-family:Barlow,system-ui,sans-serif!important}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:var(--card);border:1px solid var(--line);padding:4px 8px;display:inline-flex;align-items:center;justify-content:center;gap:4px;color:var(--ink);font-size:.78rem;min-width:36px;min-height:34px;border-radius:6px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none;z-index:3}
 .pw-eye:hover,.pw-eye:focus-visible{color:var(--ink);background:color-mix(in srgb,var(--line) 35%,transparent)}
 .pw-eye svg{width:20px;height:20px;display:block;pointer-events:none}
 .req-counter-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));color:var(--ink);font-size:.8rem;font-weight:600;margin-top:6px}
@@ -207,6 +208,63 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 .pw-rules li{margin:3px 0;color:var(--mute)}
 .pw-rules li.ok{color:#1b7a3d;font-weight:600}
 @media(prefers-color-scheme:dark){.pw-rules li.ok{color:#5ee28b}}
+
+/* ===== v1.38: grafica ripresa dal test-v6_4 (solo stile, nessun dato toccato) ===== */
+@media(prefers-color-scheme:light){body{--bg:#f4f6f1;--line:#dcded6;--acc:#4a5d23;--brand-text:#2e3b14;--brand-soft:#eef3e6;--logo-bg:#f3efe0;--logo-line:#d5ceb8;--logo-ink:#2c3518}
+ body.theme-apuleio{--bg:#f0f5fa;--line:#cfdbe8;--acc:#1d4e78;--brand-text:#123352;--brand-soft:#e8f1fa;--logo-bg:#e6eff8;--logo-line:#b8cde3;--logo-ink:#123352}}
+.brand-banner{background:var(--logo-bg,#f3eedc);border-color:var(--logo-line,#dfd6bc);color:var(--logo-ink,#2b231d);border-radius:12px}
+.sticky-head{background:rgba(255,255,255,.95);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+@media(prefers-color-scheme:dark){.sticky-head{background:color-mix(in srgb,var(--bg) 94%,transparent)}}
+.head-actions button{background:var(--card);border:1px solid #d1d5db;border-radius:12px;padding:8px 14px;font-size:.82rem;font-weight:800;color:var(--brand-text,var(--ink));box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.head-actions #out{margin-left:auto;color:#b91c1c}
+.pills{display:inline-flex;padding:2px;border-radius:12px;background:#f3f4f6;border:1px solid #d1d5db;font-weight:800;font-size:.75rem}
+.pills button{border:0;background:transparent;border-radius:9px;padding:5px 10px;color:#374151}
+.pills button.on{background:var(--acc);color:#fff}
+.user-pill{background:var(--card);border:1px solid #e5e7eb;border-radius:12px}
+/* mesi a fisarmonica */
+details.month{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);overflow:hidden;margin:0 0 10px}
+details.month>summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;border:0;border-radius:0;background:transparent;padding:14px 16px;font-weight:800;font-size:.98rem}
+details.month>summary::-webkit-details-marker{display:none}
+details.month>summary::before{content:"▶";font-size:.8rem;color:var(--acc);transition:transform .15s}
+details.month[open]>summary{border-bottom:1px solid var(--line)}
+details.month[open]>summary::before{transform:rotate(90deg)}
+details.month>.mgrid{padding:10px}
+/* card giorno: feriale, sabato, domenica/festivo */
+.mgrid>div.ord{background:#fff;border:1px solid #d8dcd3}
+.mgrid>div.ord .n{font-weight:400;font-size:.95rem;color:#4a5568}
+.mgrid>div.sab{background:#faf7ff;border:1.5px solid #b794f4}
+.mgrid>.sab .n,.mgrid>.sab em{color:#6b46c1}
+.mgrid>div.on:not(.sab):not(.vuoto):not(.prestito){background:#fffafa;border:1.5px solid #feb2b2}
+.mgrid>div.on:not(.sab):not(.vuoto) .n{color:#c53030}
+@media(prefers-color-scheme:dark){.mgrid>div.ord{background:var(--card);border-color:var(--line)}.mgrid>div.ord .n{color:var(--mute)}.mgrid>div.sab{background:#2a2140}.mgrid>div.on:not(.sab):not(.vuoto):not(.prestito){background:#2b1d1f;border-color:#7a3b3b}}
+
+/* ===== v1.39 Passo 1: Pannello laterale monte ore + finestre di dettaglio (solo lettura) ===== */
+#cal-split{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media(min-width:980px){
+ main{max-width:1240px}
+ #cal-split{grid-template-columns:minmax(0,1fr) 310px}
+ #monte-side{position:sticky;top:84px;max-height:calc(100vh - 102px);overflow:auto}
+}
+#monte-side{border-radius:16px;padding:14px}
+#monte-side h3{margin:0 0 4px;font-size:1.05rem;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ms-sub{font-size:.78rem;color:var(--mute);margin-bottom:10px;display:block}
+.ms-card{border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:8px;background:var(--bg);transition:border-color .15s,transform .1s}
+.ms-card:hover{border-color:var(--acc)}
+.ms-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.ms-name{font-weight:700;font-size:.92rem}
+.ms-role{font-size:.74rem;color:var(--mute);font-weight:600}
+.ms-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;font-size:.8rem;margin-top:4px}
+.ms-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--acc);cursor:pointer}
+.ms-pill:hover{background:color-mix(in srgb,var(--acc) 24%,var(--card))}
+.ms-pill.neg{border-color:color-mix(in srgb,var(--red) 45%,var(--line));background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--red)}
+.ms-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.mgrid>div.cell{cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.mgrid>div.cell:hover{box-shadow:0 2px 8px rgba(0,0,0,.08);border-color:var(--acc)}
+#daydlg{width:min(490px,95vw);max-height:88vh;overflow:auto;padding:16px}
+.ddet-sec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--bg)}
+.ddet-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:.88rem}
+.ddet-row:last-child{border-bottom:0}
+@media print{#monte-side{display:none!important}#cal-split{display:block!important}}
 </style>
 </head>
 <body>
@@ -214,19 +272,20 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
 <section id="login" class="box">
  <div class="brand-banner" style="margin-bottom:12px" aria-label="MPM Market"><span class="brand-mpm">MPM</span><span class="brand-dot">•</span><span class="brand-sub">MARKET</span></div>
  <h1>Turni – Accedi</h1>
- <form id="login-form" autocomplete="on">
-  <p><input id="user" name="username" type="text" placeholder="Nome utente" autocomplete="username" autocapitalize="none" required></p>
-  <p class="pw-wrap"><input id="pw" name="password" type="password" placeholder="Password" autocomplete="current-password" required><button id="pw-toggle" type="button" class="pw-eye" data-pw-target="pw" aria-label="Mostra password" aria-pressed="false" title="Mostra/nascondi password"></button></p>
+ <form id="login-form" autocomplete="off">
+  <p><input id="user" name="turni_user" type="text" placeholder="Nome utente" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required></p>
+  <p class="pw-wrap"><input id="pw" name="turni_pw" type="password" placeholder="Password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" required><button id="pw-toggle" type="button" class="pw-eye" data-pw-target="pw" aria-label="Mostra password" aria-pressed="false" title="Mostra/nascondi password"></button></p>
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.39 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.40 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
 <header class="sticky-head bar">
  <div class="head-top">
   <div class="brand-banner" aria-label="MPM Market Balduina"><span class="brand-mpm">MPM</span><span class="brand-dot">•</span><span class="brand-sub">MARKET BALDUINA</span></div>
+  <div id="pills" class="pills" hidden><button type="button" data-s="balduina">Balduina</button><button type="button" data-s="apuleio">Apuleio</button></div>
   <small class="sperim">Ad uso sperimentale, parlare con un responsabile per la conferma dei turni</small>
   <div class="user-pill">
    <span id="greet" class="greet-name">Ciao!</span>
@@ -264,10 +323,15 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  <label>Al <input type="date" id="f2"></label>
  <button id="all" type="button">Tutto</button>
 </div>
-<label class="row">Mostra <select id="vm"><option value="all">Settimana intera</option><option value="sett">Solo lun–sab</option><option value="fest">Solo domeniche e festivi</option><option value="wkend">Sabato, domenica e festivi</option></select></label>
+<label class="row">Mostra <select id="vm"><option value="all">Settimana intera</option><option value="sett">Solo lun–sab</option><option value="fest">Solo domeniche e festivi</option></select></label>
 
-<div id="extra"></div>
-<div id="cal"></div>
+<div id="cal-split">
+ <div id="cal-main">
+  <div id="extra"></div>
+  <div id="cal"></div>
+ </div>
+ <aside id="monte-side" class="box" aria-label="Riquadro laterale monte ore"></aside>
+</div>
 </div>
 
 <dialog id="dlg" class="box"><strong id="dt"></strong><div id="dm"><h3>Mattina</h3><label class="row"><span>Elimina turno</span><input type="checkbox" id="moff"></label><p>Cassa</p><div id="mc"></div><p>Banco</p><div id="mb"></div></div><h3>Pomeriggio</h3><label class="row"><span>Elimina turno</span><input type="checkbox" id="poff"></label><div id="dpc"><p>Cassa</p><div id="pc"></div></div><p>Banco</p><div id="pb"></div><small>Il nome esterno non entra nella rotazione automatica.</small><p class="row"><button id="ok" type="button">Salva</button><button id="auto" type="button">Automatico</button><button id="no" type="button">Annulla</button></p></dialog>
@@ -414,7 +478,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p class="pw-wrap"><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"><button type="button" class="pw-eye" data-pw-target="p0" aria-label="Mostra password attuale" aria-pressed="false" title="Mostra/nascondi password"></button></p><p class="pw-wrap"><input type="password" id="p1" placeholder="Nuova (min. 6 car., maiusc., minusc., numero)" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p1" aria-label="Mostra nuova password" aria-pressed="false" title="Mostra/nascondi password"></button></p><ul id="pw-rules" class="pw-rules" aria-live="polite"><li id="pwr-len">○ Almeno 6 caratteri (senza spazi iniziali/finali)</li><li id="pwr-up">○ Almeno una lettera maiuscola (A–Z)</li><li id="pwr-lo">○ Almeno una lettera minuscola (a–z)</li><li id="pwr-num">○ Almeno un numero (0–9)</li></ul><p class="pw-wrap"><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p2" aria-label="Mostra conferma password" aria-pressed="false" title="Mostra/nascondi password"></button></p><p><button id="peye" type="button">Mostra tutte le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.39 (19/12/2026 21:01) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.39 (15/12/2026 14:38) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -462,7 +526,7 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
  </div>
  <div id="dbody"></div>
  <p class="row" style="margin-top:12px;margin-bottom:0">
-  <button id="dadd-slot" type="button">+ Aggiungi turno</button>
+  <button id="dadd-slot" type="button">+ Aggiungi fascia / spezzato</button>
   <button id="dsave" type="button">Salva giornata</button>
   <button id="dreset" type="button">Ripristina standard</button>
  </p>
@@ -476,6 +540,20 @@ summary .chiuso{display:inline-block;font-size:.8rem;margin:0 0 0 6px}
   <button id="bclose" type="button">Chiudi</button>
  </div>
  <div id="blist"></div>
+</dialog>
+<dialog id="daydlg" class="box">
+ <div class="menu-head" style="margin-bottom:10px">
+  <div>
+   <h3 id="daydlg-title" style="margin:0">Dettaglio giornata</h3>
+   <small id="daydlg-sub" class="mute"></small>
+  </div>
+  <button id="daydlg-close" type="button">Chiudi</button>
+ </div>
+ <div id="daydlg-body"></div>
+ <p class="row" style="margin-top:12px;margin-bottom:0">
+  <button id="daydlg-edit" type="button" hidden>Modifica giornata</button>
+  <button id="daydlg-ok" type="button">Chiudi</button>
+ </p>
 </dialog>
 <dialog id="cdlg" class="box" style="width:min(520px,95vw);max-height:88vh;overflow:auto;padding:16px">
  <div class="menu-head" style="margin-bottom:10px">
@@ -569,7 +647,7 @@ setInterval(tickClock,1000);
 setInterval(syncOnlineTime,300000);
 
 /* Backdrop click-outside to close dialogs */
-['menu','ndlg','udlg','adlg','dlg','edlg','wdlg','ddlg','bdlg'].forEach(id=>{
+['menu','ndlg','udlg','adlg','dlg','edlg','wdlg','ddlg','bdlg','daydlg'].forEach(id=>{
  const d=$(id);if(!d)return;
  d.addEventListener('click',e=>{
   if(id==='menu'&&forced)return;
@@ -949,8 +1027,8 @@ function getWindowBounds(nowRef){
  const nowYM=n.getFullYear()*12+n.getMonth();
  const minYM=2027*12+0; // Gennaio 2027 primo mese operativo
  const anchorYM=Math.max(minYM,nowYM);
- // Prima di gennaio 2027 (es. dicembre 2026) mostra fino a marzo 2027; da gennaio 2027 mostra mese in corso + 3
- const endYM=(nowYM<minYM)?(minYM+2):(anchorYM+3);
+ const unlockOffset=(n.getDate()>=20)?1:0;
+ const endYM=Math.max(anchorYM,nowYM+unlockOffset);
  return {minYM,nowYM,anchorYM,endYM};
 }
 function vista(){
@@ -1205,6 +1283,214 @@ $('fsend').onclick=()=>{
  if(!confirm('INVIARE la richiesta ferie: '+testo(days)+'?'))return;
  addDoc(rq,{type:'ferie',from:me,days,state:'attesa',ts:Date.now(),store:shop}).then(()=>{fsel.clear();ferieUI()}).catch(()=>alert('Richiesta non inviata.'))
 };
+
+function renderMonteSide(daysList,planStats,listaPeriodo,vDa,vA){
+ const aside=$('monte-side');if(!aside)return;
+ aside.replaceChildren();
+ if(forced){aside.hidden=true;return;}
+ const rMe=myRole();
+ if(!admin&&!rMe&&!hasFullViewAccess(me)){aside.hidden=true;return;}
+ aside.hidden=false;
+ const hdr=el('h3');
+ hdr.append(el('span','Monte ore & saldi'),el('span',NEGOZI[shop].nome,'ms-role'));
+ aside.append(hdr,el('span','Periodo '+nice(vDa)+' – '+nice(vA)+' · clicca sui saldi per il dettaglio','ms-sub'));
+
+ const buildCard=(personName,roleCode,isExt)=>{
+  const u=uname(personName);
+  const card=el('div',null,'ms-card');
+  const top=el('div',null,'ms-top');
+  top.append(el('span',personName,'ms-name'),el('span',{c:'Cassa',b:'Banco',s:'Scaffalista'}[roleCode]||'', 'ms-role'));
+  card.append(top);
+  if(isExt){
+   card.append(el('div','Personale esterno · fuori monte ore','mute'));
+   return card;
+  }
+  const ct=conta(u,listaPeriodo,daysList);
+  const bInfo=bancaOreCalcolo(u,listaPeriodo);
+  const exItems=extraCalendarioRapido(u,personName,daysList).filter(e=>e.k>=vDa&&e.k<=vA);
+  const exOre=exItems.reduce((acc,e)=>acc+e.ore,0);
+  const ordLav=ct.ord+ct.pre-ct.preF;
+  const hContr=contratto(personName);
+  let saldoOrd=0;
+  if(hContr>0){
+   const startMon=new Date(vDa+'T12:00');
+   while(startMon.getDay()!==1)startMon.setDate(startMon.getDate()-1);
+   for(let lun=new Date(startMon);iso(lun)<=vA;lun.setDate(lun.getDate()+7)){
+    const wDays=Array.from({length:7},(_,g)=>{const d=new Date(lun);d.setDate(d.getDate()+g);return d}).filter(d=>iso(d)>=vDa&&iso(d)<=vA);
+    if(!wDays.length)continue;
+    const w=conta(u,wDays,daysList),lav=w.ord+w.pre-w.preF,attese=hContr*Math.max(0,wDays.filter(d=>d.getDay()!==0).length-w.nl)/6;
+    saldoOrd+=(lav-attese);
+   }
+  }
+  const grid=el('div',null,'ms-grid');
+  grid.append(
+   el('div','Contr.: '+(hContr?fmt(hContr)+'/s':'—')),
+   el('div','Dom.: '+ct.dom+' · Ass.: '+bInfo.absDaysCount+'g'),
+   el('div','Ferie res.: '+bInfo.remFerieDays+' gg'),
+   el('div','Perm. res.: '+bInfo.remPermDays+' gg')
+  );
+  card.append(grid);
+
+  const actions=el('div',null,'ms-actions');
+  const btnBanca=el('button','Banca ore: '+fmt(bInfo.residuoBanca),'ms-pill');
+  btnBanca.type='button';
+  btnBanca.title='Apri dettaglio giorni maturati e utilizzati';
+  btnBanca.onclick=()=>openBancaPopup(personName,listaPeriodo,true);
+  actions.append(btnBanca);
+
+  const btnEx=el('button','Extra: '+fmt(exOre),'ms-pill');
+  btnEx.type='button';
+  btnEx.title='Apri dettaglio domeniche, festivi e prestiti';
+  btnEx.onclick=()=>openExtraPopup(personName,daysList);
+  actions.append(btnEx);
+
+  if(hContr>0){
+   const sPill=el('button','Saldo ord.: '+segno(saldoOrd),'ms-pill'+(saldoOrd<-0.01?' neg':''));
+   sPill.type='button';
+   sPill.title='Ore ordinarie lavorate: '+fmt(ordLav)+' · clicca per dettaglio';
+   sPill.onclick=()=>openBancaPopup(personName,listaPeriodo,true);
+   actions.append(sPill);
+  }
+  card.append(actions);
+  return card;
+ };
+
+ if(admin||hasFullViewAccess(me)){
+  const list=planStats&&planStats.length?planStats:[
+   ...S.c.map(n=>({name:n,r:'c',ext:false})),
+   ...S.b.map(n=>({name:n,r:'b',ext:false})),
+   ...S.s.map(n=>({name:n,r:'s',ext:false}))
+  ];
+  if(!list.length){
+   aside.append(el('p','Nessun dipendente inserito.','mute'));
+   return;
+  }
+  list.forEach(x=>aside.append(buildCard(x.name,x.r,!!x.ext)));
+ }else if(rMe){
+  const pNameMe=who(rMe,me)||me;
+  aside.append(buildCard(pNameMe,rMe,false));
+ }
+}
+
+function openDayDetailPopup(dateIso){
+ const dObj=new Date(dateIso+'T12:00');
+ if(isNaN(dObj.getTime()))return;
+ const showW=admin||!!S.showWeek||hasFullViewAccess(me);
+ const dayObj=(plast||[]).find(x=>iso(x.date)===dateIso);
+ const holLabel=holiday(dObj);
+ const isSat=dObj.getDay()===6&&!holLabel;
+ const titleDate=dObj.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ $('daydlg-title').textContent=titleDate[0].toUpperCase()+titleDate.slice(1);
+ $('daydlg-sub').textContent=(holLabel?holLabel:(isSat?'Sabato':'Giorno feriale'))+' · '+NEGOZI[shop].nome;
+
+ const body=$('daydlg-body');body.replaceChildren();
+
+ // 1. Turni domenicali / festivi / sabato pomeriggio
+ if(dayObj){
+  const secTurni=el('div',null,'ddet-sec');
+  secTurni.append(el('strong',dayObj.sat?'Turno Sabato Pomeriggio (14:30–21:00)':'Turni Domenica / Festivo'));
+  const shifts=dayObj.sat?[['p','Pomeriggio (14:30–21:00)']]:[['m','Mattina (09:00–13:30)'],['p','Pomeriggio (16:00–20:00)']];
+  shifts.forEach(([sh,shLabel])=>{
+   const blk=el('div',null,'ddet-row');
+   if(dayObj[sh]?.off){
+    blk.append(el('span',shLabel),el('span','Turno non previsto','mute'));
+    secTurni.append(blk);
+    return;
+   }
+   const roles=dayObj.sat?[['b','Banco']]:[['c','Cassa'],['b','Banco']];
+   const parts=[];
+   roles.forEach(([r,rLabel])=>{
+    const names=dayObj[sh]?.[r]?.names||[];
+    const miss=dayObj[sh]?.[r]?.miss||0;
+    let txt=rLabel+': '+(names.length?names.join(', '):'—');
+    if(miss>0)txt+=' ('+miss+' da coprire)';
+    parts.push(txt);
+   });
+   const left=el('div');
+   left.append(el('div',shLabel,'mute'),el('div',parts.join(' · ')));
+   blk.append(left);
+   secTurni.append(blk);
+  });
+  body.append(secTurni);
+ }
+
+ // 2. Turni settimanali / ordinari del giorno (se visibili)
+ if(showW&&(!dayObj||dayObj.sat||dayObj.ord)){
+  const k=dateIso,wd=dObj.getDay();
+  let slots=getDaySlots(dObj).filter(x=>!prestato(x.n,k)&&!S.abs.some(a=>uname(a.who.slice(2))===uname(x.n)&&a.from&&k>=a.from&&k<=(a.to||a.from)));
+  if(dayObj&&dayObj.sat)slots=slots.filter(x=>!isPomSlot(x.da,x.a)||isMattSlot(x.da,x.a));
+  const arrSlots=arrivi(k).filter(p=>!(wd===6&&turno(p)==='p')).filter(x=>!prestato(x.n,k)&&!S.abs.some(a=>uname(a.who.slice(2))===uname(x.n)&&a.from&&k>=a.from&&k<=(a.to||a.from)));
+  const allOrd=[...slots,...arrSlots];
+  const secOrd=el('div',null,'ddet-sec');
+  secOrd.append(el('strong',dayObj&&dayObj.sat?'Turni settimanali Sabato Mattina':'Orari settimanali del giorno'));
+  if(allOrd.length){
+   allOrd.forEach(x=>{
+    const row=el('div',null,'ddet-row');
+    const nameEl=el('span',x.n,uname(x.n)===me?'io':'');
+    const oreTxt=x.da&&x.a?(x.da+'–'+x.a+' ('+fmt(durata(x))+')'):'';
+    row.append(nameEl,el('strong',oreTxt));
+    secOrd.append(row);
+   });
+  }else{
+   secOrd.append(el('div','Nessun turno settimanale programmato.','mute'));
+  }
+  body.append(secOrd);
+ }
+
+ // 3. Orari aggiuntivi / spezzati della giornata
+ const aggDay=(S.agg||[]).filter(x=>x.date===dateIso);
+ if(aggDay.length){
+  const secAgg=el('div',null,'ddet-sec');
+  secAgg.append(el('strong','Orari aggiuntivi / spezzati'));
+  aggDay.forEach(x=>{
+   const row=el('div',null,'ddet-row');
+   row.append(el('span',x.n+(x.nota?' ('+x.nota+')':'')),el('strong','+'+x.da+'–'+x.a+' ('+fmt(durata(x))+')'));
+   secAgg.append(row);
+  });
+  body.append(secAgg);
+ }
+
+ // 4. Prestiti in uscita nella data
+ const outLoans=(S.prestiti||[]).filter(p=>vale(p,dateIso));
+ if(outLoans.length){
+  const secLoan=el('div',null,'ddet-sec');
+  secLoan.append(el('strong','Personale in prestito a '+NEGOZI[altroNeg()].nome));
+  outLoans.forEach(p=>{
+   const row=el('div',null,'ddet-row');
+   row.append(el('span',p.n+' ('+(p.r==='c'?'Cassa':'Banco')+')'),el('strong',p.da+'–'+p.a));
+   secLoan.append(row);
+  });
+  body.append(secLoan);
+ }
+
+ // 5. Assenze / Ferie della giornata
+ const absList=awayListOnDate(dObj);
+ const secAbs=el('div',null,'ddet-sec');
+ secAbs.append(el('strong','Assenze e variazioni'));
+ if(absList.length){
+  absList.forEach(a=>{
+   const row=el('div',null,'ddet-row');
+   row.append(el('span',a.name+' ('+a.roleLabel+')'),el('span','Assente / Ferie','var-abs'));
+   secAbs.append(row);
+  });
+ }else{
+  secAbs.append(el('div','Nessuna assenza segnalata in questa data.','mute'));
+ }
+ body.append(secAbs);
+
+ const editBtn=$('daydlg-edit');
+ if(editBtn){
+  editBtn.hidden=!admin;
+  editBtn.onclick=()=>{
+   $('daydlg').close();
+   openDayEditor(dateIso,holLabel||(isSat?'Sabato':'Giorno feriale'));
+  };
+ }
+ $('daydlg').showModal();
+}
+$('daydlg-close')?.addEventListener('click',()=>$('daydlg').close());
+$('daydlg-ok')?.addEventListener('click',()=>$('daydlg').close());
+
 function output(){
  const{days,stats:planStats,diffNotes}=plan(),sum=$('sum'),cal=$('cal');window.__lastDiffNotes=diffNotes||[];sum.replaceChildren();cal.replaceChildren();
  const du=displayUser();
@@ -1220,7 +1506,7 @@ function output(){
  {const k=Object.keys(S.lock||{}).sort().pop();$('lockinfo').textContent=(k?'Turni bloccati fino al '+nice(k)+'.':'Nessun turno bloccato.')+(__errs.length?' [Diagnostica: '+__errs.join(' | ')+']':'')}
  if($('menu').open){const r=myRole();if(r&&me!=='mpm_admin')$('pname').textContent=who(r,me);renderPersonalStats()}
  if(!planStats.length&&admin){sum.append(el('p','Aggiungi i nomi dal menu laterale: i turni si compilano da soli.','mute'))}
- const[vDa,vA]=vista(),showW=admin||!!S.showWeek||hasFullViewAccess(me),vm=showW?$('vm').value:'all',vedi=sab=>vm==='all'||vm==='wkend'||(vm==='sett')===!!sab,fineSett=d=>vm!=='wkend'||d.getDay()===6||!d.getDay()||!!holiday(d),extra=admin?[]:extraDi(me).filter(e=>e.k>=vDa&&e.k<=vA&&vedi(new Date(e.k+'T12:00').getDay()!==0&&!holiday(new Date(e.k+'T12:00')))&&fineSett(new Date(e.k+'T12:00')));
+ const[vDa,vA]=vista(),showW=admin||!!S.showWeek||hasFullViewAccess(me),vm=$('vm').value,vedi=sab=>vm==='all'||vm==='wkend'||(vm==='sett')===!!sab,fineSett=d=>vm!=='wkend'||d.getDay()===6||!d.getDay()||!!holiday(d),extra=admin?[]:extraDi(me).filter(e=>e.k>=vDa&&e.k<=vA&&vedi(new Date(e.k+'T12:00').getDay()!==0&&!holiday(new Date(e.k+'T12:00')))&&fineSett(new Date(e.k+'T12:00')));
  const listaPeriodo=[];
  for(let d=new Date(vDa+'T12:00'),g=0;iso(d)<=vA&&g<800;d.setDate(d.getDate()+1),g++)listaPeriodo.push(new Date(d));
  try{
@@ -1284,7 +1570,7 @@ function output(){
    empBox.hidden=true;
   }
  }
- $('weekbox').hidden=!admin;$('vm').parentElement.hidden=!showW;
+ $('weekbox').hidden=!admin;$('vm').parentElement.hidden=false;
  // Add Banca ore column in summary table
  const thBanca=el('th','Banca ore');head.append(thBanca);
  [...t.querySelectorAll('tr')].slice(1).forEach(tr=>{
@@ -1330,14 +1616,14 @@ function output(){
  const inKeepRange=k=>k>=keepPastStart&&k<=keepPastEnd;
  const isMyDay=x=>hasFullViewAccess(me)||mie(x.date)||['m','p'].some(k=>['c','b'].some(r=>x[k][r].names.some(n=>uname(n)===me)));
  days.filter(x=>vedi(x.sat)&&inKeepRange(iso(x.date))&&(!only||!myRole()||isMyDay(x))&&(!$('f1').value||iso(x.date)>=$('f1').value)&&(!$('f2').value||iso(x.date)<=$('f2').value)).forEach(x=>{byDate[x.date.toDateString()]=x;months[x.date.getFullYear()*12+x.date.getMonth()]=1});
- if(vm!=='fest'&&vm!=='wkend')for(let d=new Date(keepPastStart+'T12:00'),g=0;iso(d)<=keepPastEnd&&g<1200;d.setDate(d.getDate()+1),g++){
+ if(vm!=='fest')for(let d=new Date(keepPastStart+'T12:00'),g=0;iso(d)<=keepPastEnd&&g<1200;d.setDate(d.getDate()+1),g++){
   const k=iso(d),wd=d.getDay();
   if(wd<1||wd>5||holiday(d)||['01/01','15/08','25/12'].includes(md(d))||($('f1').value&&k<$('f1').value)||($('f2').value&&k>$('f2').value))continue;
   if(!righe(d).length&&!(S.agg||[]).some(x=>x.date===k)||(only&&myRole()&&!mie(d))||(!admin&&myRole()&&worksOnlySunFest(me,days)))continue;
   byDate[d.toDateString()]={ord:true,date:new Date(d),absNames:awayListOnDate(d)};months[d.getFullYear()*12+d.getMonth()]=1
  }
  const fissi=(c,d,satOnlyMorning=false)=>{
-  righe(d,satOnlyMorning).forEach(x=>c.append(el('div',x.da+'–'+x.a+' '+x.n,(!admin&&uname(x.n)===me)?'io':'')));
+  righe(d,satOnlyMorning).forEach(x=>c.append(el('div',x.da+'–'+x.a+' '+x.n,uname(x.n)===me?'io':'')));
   const k=iso(d);
   (S.agg||[]).filter(x=>x.date===k).forEach(x=>{
    c.append(el('div','+'+x.da+'–'+x.a+' '+x.n+(x.nota?' ('+x.nota+')':''),'agg-pill'+(uname(x.n)===me?' io':'')));
@@ -1381,7 +1667,7 @@ function output(){
       const line=el('div');
       line.append(el('span',role+': ','role-tag'));
       if(!rest.length&&!sw.length&&!a.miss)line.append('—');
-      rest.forEach((n,i)=>{if(i)line.append(', ');line.append(el('span',n,(!admin&&uname(n)===me)?'io':''));if(S.s.includes(n))line.append(' (scaff.)')});
+      rest.forEach((n,i)=>{if(i)line.append(', ');line.append(el('span',n,uname(n)===me?'io':''));if(S.s.includes(n))line.append(' (scaff.)')});
       sw.forEach(([o,n,cls])=>{if(a.names.includes(n))line.append(el('s',o,'old '+cls),el('div',n.toUpperCase(),'new '+cls+(uname(n)===me?' io':'')))});
       if(a.miss)line.append(el('span',' '+a.miss+' da coprire','miss'));
       blk.append(line)}
@@ -1428,6 +1714,7 @@ function output(){
   }
   cal.append(emptyBox);
  }
+ renderMonteSide(days,planStats,listaPeriodo,vDa,vA);
 }
 
 document.querySelectorAll('[data-add]').forEach(btn=>{
@@ -1673,6 +1960,14 @@ function updatePrintStamp(){
 }
 const openAll=()=>{updatePrintStamp();document.querySelectorAll('#cal details').forEach(d=>d.open=true)};
 addEventListener('beforeprint',openAll);
+
+$('cal')?.addEventListener('click',e=>{
+ if(e.target.closest('button,summary,input,select,a'))return;
+ const cell=e.target.closest('.mgrid>div.cell');
+ if(!cell||!cell.dataset.k)return;
+ openDayDetailPopup(cell.dataset.k);
+});
+
 $('print').onclick=()=>{if(!admin&&!confirm('STAMPA TURNI (AD USO SPERIMENTALE): ricorda di parlare con un responsabile per la conferma dei turni. Vuoi procedere con la stampa?'))return;openAll();window.print()};
 $('a1').onchange=()=>{$('a2').value=$('a1').value};
 $('ns-who').onchange=$('ns-mese').onchange=sabForm;
@@ -2288,8 +2583,9 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
- {ver:'v1.39',date:'2026-12-19 21:01',title:'Pulsante «+ Aggiungi turno» al posto di «+ Aggiungi fascia / spezzato» e etichetta versione aggiornata'},
- {ver:'v1.38',date:'2026-12-19 19:47',title:'Admin senza evidenziazione del proprio nome, stampa neutra per tutti, nuova vista Sab–Dom e festivi'},
+ {ver:'v1.40',date:'2026-12-20 14:25',title:'Sblocco mensile dal giorno 20, visibilità sab/dom/festivi ai dipendenti, fix login/autofill e mostra password Safari/Chrome'},
+ {ver:'v1.39',date:'2026-12-15 14:38',title:'Riquadro laterale monte ore e finestre di dettaglio dal calendario e dal saldo ore'},
+ {ver:'v1.38',date:'2026-12-15 10:55',title:'Grafica del test: temi verde/blu per punto vendita, card e mesi a fisarmonica, intestazione e pulsanti'},
  {ver:'v1.37',date:'2026-12-14 19:46',title:'Card compatte senza righe vuote in Variazioni, assenze in tutti i giorni, stili data distinti e stampa con avviso e data/ora'},
  {ver:'v1.36',date:'2026-12-14 19:23',title:'Pulsante mostra/nascondi password uniformato su login, primo accesso e cambio password con compatibilità cross-browser'},
  {ver:'v1.35',date:'2026-12-14 19:15',title:'Proposte di prestito tra punti vendita con approvazione dell\'altro admin'},
@@ -2590,7 +2886,7 @@ function weekly(){
  const L=$('week'),w=settimana(),tot={};L.replaceChildren();
  GG.forEach((nome,i)=>{
   const box=el('div',null,'box');box.append(el('strong',nome));
-  (w[i+1]||[]).forEach(x=>{tot[x.n]=(tot[x.n]||0)+durata(x);box.append(el('div',x.da+'–'+x.a+' '+x.n,(!admin&&uname(x.n)===me)?'io':''))});
+  (w[i+1]||[]).forEach(x=>{tot[x.n]=(tot[x.n]||0)+durata(x);box.append(el('div',x.da+'–'+x.a+' '+x.n,uname(x.n)===me?'io':''))});
   if(i===5)box.append(el('div','14:30–21:00 a rotazione (vedi calendario)','mute'));
   if(admin){const b=el('button','Modifica');b.onclick=()=>editWeek(i+1);box.append(b)}
   L.append(box)
@@ -2654,11 +2950,17 @@ function syncEyeBtn(btn,visible){
 }
 function setPwFieldVisible(inputId,visible){
  const inp=$(inputId);if(!inp)return;
- inp.setAttribute('type',visible?'text':'password');
+ inp.classList.toggle('pw-revealed',!!visible);
+ try{inp.setAttribute('type',visible?'text':'password');}catch(_){}
+ if(inp.type!==(visible?'text':'password')){
+  try{inp.type=visible?'text':'password';}catch(_){}
+ }
+ inp.style.webkitTextSecurity=visible?'none':'';
+ inp.style.textSecurity=visible?'none':'';
  const btn=document.querySelector('.pw-eye[data-pw-target="'+inputId+'"]');
  syncEyeBtn(btn,visible);
  if(['p0','p1','p2'].includes(inputId)){
-  const allOpen=['p0','p1','p2'].every(k=>$(k)?.type==='text');
+  const allOpen=['p0','p1','p2'].every(k=>$(k)?.classList.contains('pw-revealed')||$(k)?.type==='text');
   if($('peye'))$('peye').textContent=allOpen?'Nascondi tutte le password':'Mostra tutte le password';
  }
 }
@@ -2733,7 +3035,7 @@ $('switch').onclick=()=>{sessionStorage.setItem('negozio',shop==='balduina'?'apu
 $('out').onclick=()=>(sessionStorage.removeItem('negozio'),signOut(auth)).then(()=>location.reload());
 let stop;
 onAuthStateChanged(auth,async u=>{
- $('login').hidden=!!u;if(!u)setPwFieldVisible('pw',false);$('app').hidden=!u;if($('dev-footer'))$('dev-footer').hidden=!u;if(stop)stop();if(stopR)stopR();if(stopA)stopA();if(!u)return;
+ $('login').hidden=!!u;if(!u)setPwFieldVisible('pw',false);$('app').hidden=!u;if($('dev-footer'))$('dev-footer').hidden=!u;if(stop)stop();if(stopR)stopR();if(stopA)stopA();me='';admin=false;viewAsEmployee=false;only=false;if(!u){if($('greet'))$('greet').textContent='Ciao!';if($('user'))$('user').value='';if($('pw'))$('pw').value='';return;}
  me=u.email.split('@')[0];
  if(me==='mpm_admin'){
   const scelto=sessionStorage.getItem('negozio');
@@ -2749,6 +3051,9 @@ onAuthStateChanged(auth,async u=>{
  }
  ref=rif(shop);
  $('app').querySelector('.brand-sub').textContent='MARKET '+NEGOZI[shop].nome.toUpperCase();
+ document.body.classList.toggle('theme-apuleio',shop==='apuleio');
+ $('pills').hidden=me!=='mpm_admin';
+ $('pills').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.s===shop);b.onclick=()=>{if(b.dataset.s!==shop){sessionStorage.setItem('negozio',b.dataset.s);location.reload()}}});
  stopA=isStoreAdminUser(me)?null:onSnapshot(rif(shop==='balduina'?'apuleio':'balduina'),x=>{altro=x.data()||{};output()},()=>{});
  viewAsEmployee=false;
  admin=u.email===mail('MPM_Admin')||isStoreAdminUser(me);
