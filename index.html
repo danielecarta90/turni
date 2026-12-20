@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.44">
-<meta name="app-revision-count" content="44">
+<meta name="app-version" content="1.45">
+<meta name="app-revision-count" content="45">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.44 (Revisione #44) – Rilascio: 2026-12-20 15:38
+- Versione corrente: 1.45 (Revisione #45) – Rilascio: 2026-12-20 15:52
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna SEMPRE il numero e la data/ora visibili nel menu laterale (#app-ver-btn dentro #app-ver-label), nella schermata di login, nel meta app-version/app-revision-count e in cima a CHANGELOG (verifica anche lo script di sincronizzazione automatica del menu laterale), e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe e MAI nomi o username di persone, utenti o amministratori per privacy).
 - STORICO REVISIONI:
+  * v1.45 (2026-12-20 15:52): Pulsante Aggiungi turno e calcolo ore extra lun-sab con riferimento turni standard Ilaria
   * v1.44 (2026-12-20 15:38): Aggiunta opzione filtro Sab–Dom e festivi, impostata di default per admin
   * v1.43 (2026-12-20 15:30): Admin visualizza sempre tutti i mesi del periodo e stampa con selezione multipla dei mesi
   * v1.42 (2026-12-20 15:20): Banca ore nel menu laterale nascosta di default ai dipendenti (legata a showMonteEmp) e fix stampa pagina bianca (#cal-split visibile in @media print)
@@ -284,7 +285,7 @@ body:not(.viewer) .io{color:inherit!important;font-size:inherit!important;font-w
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.44 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.45 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -484,7 +485,7 @@ body:not(.viewer) .io{color:inherit!important;font-size:inherit!important;font-w
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p class="pw-wrap"><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"><button type="button" class="pw-eye" data-pw-target="p0" aria-label="Mostra password attuale" aria-pressed="false" title="Mostra/nascondi password"></button></p><p class="pw-wrap"><input type="password" id="p1" placeholder="Nuova (min. 6 car., maiusc., minusc., numero)" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p1" aria-label="Mostra nuova password" aria-pressed="false" title="Mostra/nascondi password"></button></p><ul id="pw-rules" class="pw-rules" aria-live="polite"><li id="pwr-len">○ Almeno 6 caratteri (senza spazi iniziali/finali)</li><li id="pwr-up">○ Almeno una lettera maiuscola (A–Z)</li><li id="pwr-lo">○ Almeno una lettera minuscola (a–z)</li><li id="pwr-num">○ Almeno un numero (0–9)</li></ul><p class="pw-wrap"><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p2" aria-label="Mostra conferma password" aria-pressed="false" title="Mostra/nascondi password"></button></p><p><button id="peye" type="button">Mostra tutte le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.44 (20/12/2026 15:38) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.45 (20/12/2026 15:52) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -532,7 +533,7 @@ body:not(.viewer) .io{color:inherit!important;font-size:inherit!important;font-w
  </div>
  <div id="dbody"></div>
  <p class="row" style="margin-top:12px;margin-bottom:0">
-  <button id="dadd-slot" type="button">+ Aggiungi fascia / spezzato</button>
+  <button id="dadd-slot" type="button">Aggiungi turno</button>
   <button id="dsave" type="button">Salva giornata</button>
   <button id="dreset" type="button">Ripristina standard</button>
  </p>
@@ -1072,6 +1073,24 @@ const orario=e=>{if(e.da)return e.da+'–'+e.a;const d=new Date(e.k+'T12:00');re
 
 function extraCalendarioRapido(u,personName,daysList){
  const items=[];
+ (daysList||plast).forEach(day=>{
+  if(day.sat||holiday(day))return;
+  const wd=day.date.getDay();
+  if(wd<1||wd>6)return;
+  const k=iso(day.date);
+  const info=getDayContractedShift(u,day.date);
+  if(!info)return;
+  if(u==='ilaria'){
+   info.slots.forEach(s=>{
+    const dur=durata(s);
+    const refH=getStandardShiftHours(u,s);
+    if(refH!==null&&dur>refH+0.01){
+     const diffS=Math.round((dur-refH)*100)/100;
+     items.push({k,ora:s.da+'–'+s.a,ore:diffS,desc:'Ore extra (lun–sab) · rif. '+refH+'h ('+NEGOZI[shop].nome+')',tipo:'extra_f'});
+    }
+   });
+  }
+ });
  // 1. Turni extra nei giorni festivi / domeniche sul punto vendita corrente
  (daysList||plast).forEach(day=>{
   if(day.sat)return;
@@ -2298,6 +2317,13 @@ function getAggForUser(u,lista){
  return (S.agg||[]).filter(x=>uname(x.n)===u&&(!setK||setK.has(x.date))).map(x=>({...x,ore:durata(x)}));
 }
 
+function getStandardShiftHours(u,slot){
+ if(u==='ilaria'&&slot&&slot.da&&slot.a){
+  const isPom=isPomSlot(slot.da,slot.a)&&!isMattSlot(slot.da,slot.a);
+  return isPom?6.0:6.0;
+ }
+ return null;
+}
 function getDayContractedShift(u,d){
  const k=iso(d),wd=d.getDay();
  if(wd===0||holiday(d)||['01/01','15/08','25/12'].includes(md(d)))return null;
@@ -2355,7 +2381,23 @@ function bancaOreCalcolo(u,lista){
   for(const d of lista){
    const info=getDayContractedShift(u,d);
    if(!info)continue;
-   if(info.oreEff>info.stdOre+0.01){
+   let extraLunSab=0;
+   const extraDescs=[];
+   if(u==='ilaria'&&d.getDay()>=1&&d.getDay()<=6){
+    info.slots.forEach(s=>{
+     const dur=durata(s);
+     const refH=getStandardShiftHours(u,s);
+     if(refH!==null&&dur>refH+0.01){
+      const diffS=Math.round((dur-refH)*100)/100;
+      extraLunSab+=diffS;
+      extraDescs.push(s.da+'–'+s.a+' (+'+fmt(diffS)+' vs rif. '+refH+'h)');
+     }
+    });
+   }
+   if(extraLunSab>0){
+    const plus=Math.round(extraLunSab*100)/100;
+    autoExtraItems.push({date:info.k,ore:plus,desc:'Ore extra (lun–sab): '+extraDescs.join(', ')});
+   }else if(info.oreEff>info.stdOre+0.01){
     const plus=Math.round((info.oreEff-info.stdOre)*2)/2;
     if(plus>0){
      autoExtraItems.push({date:info.k,ore:plus,desc:'Eccedenza turno ('+info.slots.map(s=>s.da+'–'+s.a).join(', ')+' vs '+fmt(info.stdOre)+'/g)'});
@@ -2659,6 +2701,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.45',date:'2026-12-20 15:52',title:'Pulsante Aggiungi turno e calcolo ore extra lun-sab con riferimento turni standard Ilaria'},
  {ver:'v1.44',date:'2026-12-20 15:38',title:'Aggiunta opzione filtro Sab–Dom e festivi, impostata di default per admin'},
  {ver:'v1.43',date:'2026-12-20 15:30',title:'Admin visualizza sempre tutti i mesi del periodo e stampa con selezione multipla dei mesi'},
  {ver:'v1.42',date:'2026-12-20 15:20',title:'Banca ore nel menu laterale nascosta di default ai dipendenti (legata a showMonteEmp) e fix stampa pagina bianca'},
