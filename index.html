@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.43">
-<meta name="app-revision-count" content="43">
+<meta name="app-version" content="1.44">
+<meta name="app-revision-count" content="44">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.43 (Revisione #43) – Rilascio: 2026-12-20 15:30
+- Versione corrente: 1.44 (Revisione #44) – Rilascio: 2026-12-20 15:38
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna SEMPRE il numero e la data/ora visibili nel menu laterale (#app-ver-btn dentro #app-ver-label), nella schermata di login, nel meta app-version/app-revision-count e in cima a CHANGELOG (verifica anche lo script di sincronizzazione automatica del menu laterale), e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe e MAI nomi o username di persone, utenti o amministratori per privacy).
 - STORICO REVISIONI:
+  * v1.44 (2026-12-20 15:38): Aggiunta opzione filtro Sab–Dom e festivi, impostata di default per admin
   * v1.43 (2026-12-20 15:30): Admin visualizza sempre tutti i mesi del periodo e stampa con selezione multipla dei mesi
   * v1.42 (2026-12-20 15:20): Banca ore nel menu laterale nascosta di default ai dipendenti (legata a showMonteEmp) e fix stampa pagina bianca (#cal-split visibile in @media print)
   * v1.41 (2026-12-20 15:04): Monte ore nascosto di default ai dipendenti con toggle admin, nome neutro in modalità admin, scelta mese in stampa e sync versione nel menu laterale
@@ -283,7 +284,7 @@ body:not(.viewer) .io{color:inherit!important;font-size:inherit!important;font-w
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.43 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.44 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -328,7 +329,7 @@ body:not(.viewer) .io{color:inherit!important;font-size:inherit!important;font-w
  <label>Al <input type="date" id="f2"></label>
  <button id="all" type="button">Tutto</button>
 </div>
-<label class="row">Mostra <select id="vm"><option value="all">Settimana intera</option><option value="sett">Solo lun–sab</option><option value="fest">Solo domeniche e festivi</option></select></label>
+<label class="row">Mostra <select id="vm"><option value="wkend">Solo sab, dom e festivi</option><option value="all">Settimana intera</option><option value="sett">Solo lun–sab</option><option value="fest">Solo domeniche e festivi</option></select></label>
 
 <div id="cal-split">
  <div id="cal-main">
@@ -483,7 +484,7 @@ body:not(.viewer) .io{color:inherit!important;font-size:inherit!important;font-w
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p class="pw-wrap"><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"><button type="button" class="pw-eye" data-pw-target="p0" aria-label="Mostra password attuale" aria-pressed="false" title="Mostra/nascondi password"></button></p><p class="pw-wrap"><input type="password" id="p1" placeholder="Nuova (min. 6 car., maiusc., minusc., numero)" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p1" aria-label="Mostra nuova password" aria-pressed="false" title="Mostra/nascondi password"></button></p><ul id="pw-rules" class="pw-rules" aria-live="polite"><li id="pwr-len">○ Almeno 6 caratteri (senza spazi iniziali/finali)</li><li id="pwr-up">○ Almeno una lettera maiuscola (A–Z)</li><li id="pwr-lo">○ Almeno una lettera minuscola (a–z)</li><li id="pwr-num">○ Almeno un numero (0–9)</li></ul><p class="pw-wrap"><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p2" aria-label="Mostra conferma password" aria-pressed="false" title="Mostra/nascondi password"></button></p><p><button id="peye" type="button">Mostra tutte le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.43 (20/12/2026 15:30) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.44 (20/12/2026 15:38) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -1638,7 +1639,7 @@ function output(){
  const inKeepRange=k=>k>=keepPastStart&&k<=keepPastEnd;
  const isMyDay=x=>hasFullViewAccess(me)||mie(x.date)||['m','p'].some(k=>['c','b'].some(r=>x[k][r].names.some(n=>uname(n)===me)));
  days.filter(x=>vedi(x.sat)&&inKeepRange(iso(x.date))&&(!only||!myRole()||isMyDay(x))&&(!$('f1').value||iso(x.date)>=$('f1').value)&&(!$('f2').value||iso(x.date)<=$('f2').value)).forEach(x=>{byDate[x.date.toDateString()]=x;months[x.date.getFullYear()*12+x.date.getMonth()]=1});
- if(vm!=='fest')for(let d=new Date(keepPastStart+'T12:00'),g=0;iso(d)<=keepPastEnd&&g<1200;d.setDate(d.getDate()+1),g++){
+ if(vm!=='fest'&&vm!=='wkend')for(let d=new Date(keepPastStart+'T12:00'),g=0;iso(d)<=keepPastEnd&&g<1200;d.setDate(d.getDate()+1),g++){
   const k=iso(d),wd=d.getDay();
   if(wd<1||wd>5||holiday(d)||['01/01','15/08','25/12'].includes(md(d))||($('f1').value&&k<$('f1').value)||($('f2').value&&k>$('f2').value))continue;
   if(!righe(d).length&&!(S.agg||[]).some(x=>x.date===k)||(only&&myRole()&&!mie(d))||(!admin&&myRole()&&worksOnlySunFest(me,days)))continue;
@@ -2180,7 +2181,7 @@ function renderPersonalStats(){
  });
  directMonths.forEach(d=>L.append(d));
 }
-try{$('vm').value=localStorage.getItem('vm')||'all'}catch(e){}
+try{const sv=localStorage.getItem('vm');if(sv&&['wkend','all','sett','fest'].includes(sv))$('vm').value=sv;else $('vm').value='all'}catch(e){}
 $('vm').onchange=()=>{try{localStorage.setItem('vm',$('vm').value)}catch(e){}output()};
 let oreMese;
 const contratto=n=>+((S.ore||{})[n]??(shop==='balduina'?{Alessia:42,Ilaria:36,Ruben:44}[n]:0))||0;
@@ -2658,6 +2659,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.44',date:'2026-12-20 15:38',title:'Aggiunta opzione filtro Sab–Dom e festivi, impostata di default per admin'},
  {ver:'v1.43',date:'2026-12-20 15:30',title:'Admin visualizza sempre tutti i mesi del periodo e stampa con selezione multipla dei mesi'},
  {ver:'v1.42',date:'2026-12-20 15:20',title:'Banca ore nel menu laterale nascosta di default ai dipendenti (legata a showMonteEmp) e fix stampa pagina bianca'},
  {ver:'v1.41',date:'2026-12-20 15:04',title:'Monte ore nascosto di default ai dipendenti con pulsante admin, nome admin neutro in stampa, scelta mese in stampa e sync versione nel menu laterale'},
@@ -3145,6 +3147,7 @@ onAuthStateChanged(auth,async u=>{
  stopA=isStoreAdminUser(me)?null:onSnapshot(rif(shop==='balduina'?'apuleio':'balduina'),x=>{altro=x.data()||{};output()},()=>{});
  viewAsEmployee=false;
  admin=u.email===mail('MPM_Admin')||isStoreAdminUser(me);
+ if(admin){try{if(!localStorage.getItem('vm'))$('vm').value='wkend';}catch(e){$('vm').value='wkend';}}
  if($('greet'))$('greet').textContent='Ciao, '+displayUser()+'!';
  only=!admin&&me!=='utente';
  document.body.classList.toggle('viewer',!admin);
