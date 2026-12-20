@@ -9,18 +9,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.41">
-<meta name="app-revision-count" content="41">
+<meta name="app-version" content="1.42">
+<meta name="app-revision-count" content="42">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.41 (Revisione #41) – Rilascio: 2026-12-20 15:04
+- Versione corrente: 1.42 (Revisione #42) – Rilascio: 2026-12-20 15:20
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
   aggiorna SEMPRE il numero e la data/ora visibili nel menu laterale (#app-ver-btn dentro #app-ver-label), nella schermata di login, nel meta app-version/app-revision-count e in cima a CHANGELOG (verifica anche lo script di sincronizzazione automatica del menu laterale), e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe e MAI nomi o username di persone, utenti o amministratori per privacy).
 - STORICO REVISIONI:
+  * v1.42 (2026-12-20 15:20): Banca ore nel menu laterale nascosta di default ai dipendenti (legata a showMonteEmp) e fix stampa pagina bianca (#cal-split visibile in @media print)
   * v1.41 (2026-12-20 15:04): Monte ore nascosto di default ai dipendenti con toggle admin, nome neutro in modalità admin, scelta mese in stampa e sync versione nel menu laterale
   * v1.40 (2026-12-20 14:25): Sblocco mensile dal giorno 20, visibilità sab/dom/festivi ai dipendenti, fix login/autofill e mostra password Safari/Chrome
   * v1.39 (2026-12-15 14:38): Riquadro laterale monte ore e finestre di dettaglio dal calendario e dal saldo ore
@@ -108,7 +109,7 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:fi
 .viewer .adm,.viewer #sum{display:none!important}
 .viewer #print,#print{display:inline-flex!important}.cell em{font-weight:700;font-style:normal}.edit{margin-top:8px;align-self:flex-start}
 dialog{color:var(--ink);max-width:92vw;border:1px solid var(--line);border-radius:12px;background:var(--card)}dialog::backdrop{background:rgba(10,18,24,.48);backdrop-filter:blur(2px)}[hidden]{display:none!important}
-@media print{.edit,.bar,#print,dialog{display:none!important}main>#app{display:block!important}#app>:not(#cal){display:none!important}}
+@media print{.edit,.bar,#print,dialog{display:none!important}main>#app{display:block!important}#app>:not(#cal-split):not(#cal){display:none!important}#cal-split{display:block!important}#cal-main{display:block!important}#cal{display:block!important;overflow:visible!important}#monte-side{display:none!important}}
 .old,.new{color:var(--red)}.old{display:block}.new{font-weight:700}.blu{color:#1565c0}@media(prefers-color-scheme:dark){.blu{color:#82b7ff}}@media print{.blu{color:#1565c0}}
 
 .agg-pill{display:inline-block;margin-top:3px;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--acc) 15%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));color:var(--acc);font-size:.76rem;font-weight:700}
@@ -281,7 +282,7 @@ body:not(.viewer) .io{color:inherit!important;font-size:inherit!important;font-w
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.41 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.42 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -481,7 +482,7 @@ body:not(.viewer) .io{color:inherit!important;font-size:inherit!important;font-w
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p class="pw-wrap"><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"><button type="button" class="pw-eye" data-pw-target="p0" aria-label="Mostra password attuale" aria-pressed="false" title="Mostra/nascondi password"></button></p><p class="pw-wrap"><input type="password" id="p1" placeholder="Nuova (min. 6 car., maiusc., minusc., numero)" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p1" aria-label="Mostra nuova password" aria-pressed="false" title="Mostra/nascondi password"></button></p><ul id="pw-rules" class="pw-rules" aria-live="polite"><li id="pwr-len">○ Almeno 6 caratteri (senza spazi iniziali/finali)</li><li id="pwr-up">○ Almeno una lettera maiuscola (A–Z)</li><li id="pwr-lo">○ Almeno una lettera minuscola (a–z)</li><li id="pwr-num">○ Almeno un numero (0–9)</li></ul><p class="pw-wrap"><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p2" aria-label="Mostra conferma password" aria-pressed="false" title="Mostra/nascondi password"></button></p><p><button id="peye" type="button">Mostra tutte le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.41 (20/12/2026 15:04) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.42 (20/12/2026 15:20) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -2129,14 +2130,17 @@ function renderPersonalStats(){
  const {minYM,anchorYM,endYM}=bounds;
  const endYear=Math.floor(endYM/12);
  const allSideDays=buildSideDaysList(bounds);
- const bTot=bancaOreCalcolo(me,allSideDays);
- const bBox=el('div',null,'box');
- bBox.style.marginBottom='10px';
- const bBtn=el('button','Banca ore: '+fmt(bTot.residuoBanca)+' (clicca per dettaglio giorni)','banca-link');
- bBtn.type='button';
- bBtn.onclick=()=>openBancaPopup(pName,allSideDays,true);
- bBox.append(el('strong','La mia Banca Ore'),el('div','Maturate: '+fmt(bTot.totCrediti)+' · Utilizzate: '+fmt(bTot.assorbitoDaBanca),'mute'),el('div',null,'',bBtn.parentNode).appendChild(bBtn));
- L.append(bBox);
+ const showBancaEmp=admin||!!S.showMonteEmp;
+ if(showBancaEmp){
+  const bTot=bancaOreCalcolo(me,allSideDays);
+  const bBox=el('div',null,'box');
+  bBox.style.marginBottom='10px';
+  const bBtn=el('button','Banca ore: '+fmt(bTot.residuoBanca)+' (clicca per dettaglio giorni)','banca-link');
+  bBtn.type='button';
+  bBtn.onclick=()=>openBancaPopup(pName,allSideDays,true);
+  bBox.append(el('strong','La mia Banca Ore'),el('div','Maturate: '+fmt(bTot.totCrediti)+' · Utilizzate: '+fmt(bTot.assorbitoDaBanca),'mute'),el('div',null,'',bBtn.parentNode).appendChild(bBtn));
+  L.append(bBox);
+ }
  const yearGroups={};
  const directMonths=[];
  for(let ym=minYM;ym<=endYM;ym++){
@@ -2148,11 +2152,14 @@ function renderPersonalStats(){
   const mLabel=new Date(y,m,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
   const capLabel=mLabel[0].toUpperCase()+mLabel.slice(1);
   det.open=(ym===anchorYM);
-  const mBBtn=el('button','Banca ore mese: +'+fmt(bm.totCrediti)+' / -'+fmt(bm.assorbitoDaBanca)+' (giorni)','banca-link');
-  mBBtn.type='button';
-  mBBtn.style.marginTop='6px';
-  mBBtn.onclick=()=>openBancaPopup(pName,mDays,false);
-  det.append(el('summary',capLabel+' · '+fmt(t.ord+t.extra+t.pre)),el('div','Domeniche lavorate: '+t.dom),...(admin||S.showWeek?[el('div','Ore ordinarie: '+fmt(t.ord))]:[]),el('div','Ore extra (domeniche/festivi): '+fmt(t.extra)),el('div','Ore in prestito: '+fmt(t.pre)),el('div','Giorni di assenza: '+t.ass),mBBtn);
+  det.append(el('summary',capLabel+' · '+fmt(t.ord+t.extra+t.pre)),el('div','Domeniche lavorate: '+t.dom),...(admin||S.showWeek?[el('div','Ore ordinarie: '+fmt(t.ord))]:[]),el('div','Ore extra (domeniche/festivi): '+fmt(t.extra)),el('div','Ore in prestito: '+fmt(t.pre)),el('div','Giorni di assenza: '+t.ass));
+  if(showBancaEmp){
+   const mBBtn=el('button','Banca ore mese: +'+fmt(bm.totCrediti)+' / -'+fmt(bm.assorbitoDaBanca)+' (giorni)','banca-link');
+   mBBtn.type='button';
+   mBBtn.style.marginTop='6px';
+   mBBtn.onclick=()=>openBancaPopup(pName,mDays,false);
+   det.append(mBBtn);
+  }
   if(ym<anchorYM&&y<endYear){
    yearGroups[y]=yearGroups[y]||[];
    yearGroups[y].push(det);
@@ -2647,6 +2654,7 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.42',date:'2026-12-20 15:20',title:'Banca ore nel menu laterale nascosta di default ai dipendenti (legata a showMonteEmp) e fix stampa pagina bianca'},
  {ver:'v1.41',date:'2026-12-20 15:04',title:'Monte ore nascosto di default ai dipendenti con pulsante admin, nome admin neutro in stampa, scelta mese in stampa e sync versione nel menu laterale'},
  {ver:'v1.40',date:'2026-12-20 14:25',title:'Sblocco mensile dal giorno 20, visibilità sab/dom/festivi ai dipendenti, fix login/autofill e mostra password Safari/Chrome'},
  {ver:'v1.39',date:'2026-12-15 14:38',title:'Riquadro laterale monte ore e finestre di dettaglio dal calendario e dal saldo ore'},
