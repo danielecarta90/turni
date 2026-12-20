@@ -9,18 +9,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni">
 <meta name="theme-color" content="#f3eedc">
-<meta name="app-version" content="1.40">
-<meta name="app-revision-count" content="40">
+<meta name="app-version" content="1.43">
+<meta name="app-revision-count" content="43">
 <!--
 =============================================================================
 AI REVISION & CHANGELOG TRACKER (ISTRUZIONI PER QUALSIASI AI)
-- Versione corrente: 1.39 (Revisione #39) – Rilascio: 2026-12-15 14:38
+- Versione corrente: 1.43 (Revisione #43) – Rilascio: 2026-12-20 15:30
 - REGOLA OBBLIGATORIA PER OGNI FUTURO AGGIORNAMENTO:
   Quando modifichi questo file, incrementa AUTOMATICAMENTE di +0.01 il valore
   di `app-version` (es. 1.25 -> 1.26); se la parte decimale raggiunge `.99` (es. `1.99`), passa alla versione maggiore successiva con un decimale (es. `1.99 -> 2.0`, poi `2.1`), aumenta di +1 `app-revision-count`,
-  aggiorna il numero visibile in #app-ver-label, nel footer e nella home, e aggiungi
+  aggiorna SEMPRE il numero e la data/ora visibili nel menu laterale (#app-ver-btn dentro #app-ver-label), nella schermata di login, nel meta app-version/app-revision-count e in cima a CHANGELOG (verifica anche lo script di sincronizzazione automatica del menu laterale), e aggiungi
   una nuova voce in cima allo storico qui sotto (e nell’array `CHANGELOG`) con DATA E ORA ESATTA del rilascio (`YYYY-MM-DD HH:MM`) e solo il titolo sintetico (senza descrizioni lunghe e MAI nomi o username di persone, utenti o amministratori per privacy).
 - STORICO REVISIONI:
+  * v1.43 (2026-12-20 15:30): Admin visualizza sempre tutti i mesi del periodo e stampa con selezione multipla dei mesi
+  * v1.42 (2026-12-20 15:20): Banca ore nel menu laterale nascosta di default ai dipendenti (legata a showMonteEmp) e fix stampa pagina bianca (#cal-split visibile in @media print)
+  * v1.41 (2026-12-20 15:04): Monte ore nascosto di default ai dipendenti con toggle admin, nome neutro in modalità admin, scelta mese in stampa e sync versione nel menu laterale
+  * v1.40 (2026-12-20 14:25): Sblocco mensile dal giorno 20, visibilità sab/dom/festivi ai dipendenti, fix login/autofill e mostra password Safari/Chrome
   * v1.39 (2026-12-15 14:38): Riquadro laterale monte ore e finestre di dettaglio dal calendario e dal saldo ore
   * v1.38 (2026-12-15 10:55): Grafica del test: temi verde/blu per punto vendita, card e mesi a fisarmonica, intestazione e pulsanti
   * v1.37 (2026-12-14 19:46): Card compatte senza righe vuote in Variazioni, assenze in tutti i giorni, stili data distinti e stampa con avviso e data/ora
@@ -106,7 +110,7 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:fi
 .viewer .adm,.viewer #sum{display:none!important}
 .viewer #print,#print{display:inline-flex!important}.cell em{font-weight:700;font-style:normal}.edit{margin-top:8px;align-self:flex-start}
 dialog{color:var(--ink);max-width:92vw;border:1px solid var(--line);border-radius:12px;background:var(--card)}dialog::backdrop{background:rgba(10,18,24,.48);backdrop-filter:blur(2px)}[hidden]{display:none!important}
-@media print{.edit,.bar,#print,dialog{display:none!important}main>#app{display:block!important}#app>:not(#cal){display:none!important}}
+@media print{.edit,.bar,#print,dialog{display:none!important}main>#app{display:block!important}#app>:not(#cal-split):not(#cal){display:none!important}#cal-split{display:block!important}#cal-main{display:block!important}#cal{display:block!important;overflow:visible!important}#monte-side{display:none!important}}
 .old,.new{color:var(--red)}.old{display:block}.new{font-weight:700}.blu{color:#1565c0}@media(prefers-color-scheme:dark){.blu{color:#82b7ff}}@media print{.blu{color:#1565c0}}
 
 .agg-pill{display:inline-block;margin-top:3px;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--acc) 15%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));color:var(--acc);font-size:.76rem;font-weight:700}
@@ -264,7 +268,8 @@ details.month>.mgrid{padding:10px}
 .ddet-sec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--bg)}
 .ddet-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:.88rem}
 .ddet-row:last-child{border-bottom:0}
-@media print{#monte-side{display:none!important}#cal-split{display:block!important}}
+body:not(.viewer) .io{color:inherit!important;font-size:inherit!important;font-weight:inherit!important;text-transform:none!important}
+@media print{#monte-side{display:none!important}#cal-split{display:block!important}.print-skip{display:none!important}}
 </style>
 </head>
 <body>
@@ -278,7 +283,7 @@ details.month>.mgrid{padding:10px}
   <button id="go" type="submit">Entra</button>
  </form>
  <p id="err" class="miss"></p>
- <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.40 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
+ <p class="mute" style="margin:12px 0 0;font-size:.8rem">Versione 1.43 · Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</p>
 </section>
 
 <div id="app" hidden>
@@ -468,7 +473,7 @@ details.month>.mgrid{padding:10px}
    <summary>Blocco e copia</summary>
    <div class="acc-body">
     <label class="row">Blocca fino al <input type="date" id="lockd"></label>
-    <p><button id="lock" type="button">Blocca turni</button> <button id="unlock" type="button">Sblocca tutto</button> <button id="swapbtn" type="button">Blocca cambi turni</button> <button id="weekvis" type="button">Mostra turni lun–sab ai dipendenti</button> <button id="dreqbtn" type="button">Blocca richieste date</button> <button id="backup" type="button">Scarica copia</button></p>
+    <p><button id="lock" type="button">Blocca turni</button> <button id="unlock" type="button">Sblocca tutto</button> <button id="swapbtn" type="button">Blocca cambi turni</button> <button id="weekvis" type="button">Mostra turni lun–sab ai dipendenti</button> <button id="montevis" type="button">Mostra monte ore ai dipendenti</button> <button id="dreqbtn" type="button">Blocca richieste date</button> <button id="backup" type="button">Scarica copia</button></p>
     <p class="mute" id="lockinfo"></p>
    </div>
   </details>
@@ -478,7 +483,7 @@ details.month>.mgrid{padding:10px}
   <p style="margin:0 0 8px"><button id="pshow" type="button">Cambia password</button></p>
   <div id="pbox"><h3>Cambia password</h3><p id="pfirst" class="miss">Primo accesso: scegli la tua password per continuare.</p><p class="pw-wrap"><input type="password" id="p0" placeholder="Password attuale" autocomplete="current-password"><button type="button" class="pw-eye" data-pw-target="p0" aria-label="Mostra password attuale" aria-pressed="false" title="Mostra/nascondi password"></button></p><p class="pw-wrap"><input type="password" id="p1" placeholder="Nuova (min. 6 car., maiusc., minusc., numero)" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p1" aria-label="Mostra nuova password" aria-pressed="false" title="Mostra/nascondi password"></button></p><ul id="pw-rules" class="pw-rules" aria-live="polite"><li id="pwr-len">○ Almeno 6 caratteri (senza spazi iniziali/finali)</li><li id="pwr-up">○ Almeno una lettera maiuscola (A–Z)</li><li id="pwr-lo">○ Almeno una lettera minuscola (a–z)</li><li id="pwr-num">○ Almeno un numero (0–9)</li></ul><p class="pw-wrap"><input type="password" id="p2" placeholder="Ripeti la nuova" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-target="p2" aria-label="Mostra conferma password" aria-pressed="false" title="Mostra/nascondi password"></button></p><p><button id="peye" type="button">Mostra tutte le password</button></p><button id="psave" type="button">Salva password</button><p id="pmsg"></p></div>
   <p class="row" style="margin-top:12px;margin-bottom:0"><button id="pout" type="button">Esci</button></p>
-  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.39 (15/12/2026 14:38) · Uso sperimentale · Storico modifiche</button></p>
+  <p class="mute" id="app-ver-label" style="margin-top:12px;margin-bottom:0;font-size:.78rem;text-align:right"><button id="app-ver-btn" type="button" style="border:0;background:transparent;padding:0;font-size:.78rem;text-decoration:underline;color:var(--acc)">Versione 1.43 (20/12/2026 15:30) · Uso sperimentale · Storico modifiche</button></p>
  </div>
 </dialog>
 
@@ -564,6 +569,20 @@ details.month>.mgrid{padding:10px}
   <button id="cclose" type="button">Chiudi</button>
  </div>
  <div id="clist"></div>
+</dialog>
+<dialog id="printdlg" class="box" style="width:min(440px,94vw);max-height:85vh;overflow:auto;padding:16px">
+ <div class="menu-head" style="margin-bottom:10px">
+  <div>
+   <h3 style="margin:0">Stampa turni</h3>
+   <small class="mute">Seleziona uno o più mesi da stampare.</small>
+  </div>
+  <button id="printdlg-close" type="button">Chiudi</button>
+ </div>
+ <div id="printdlg-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
+ <p class="row" style="margin-top:12px;margin-bottom:0">
+  <button id="printdlg-go" type="button">Stampa selezionati</button>
+  <button id="printdlg-cancel" type="button">Annulla</button>
+ </p>
 </dialog>
 <footer id="dev-footer" class="bar" hidden style="margin-top:28px;padding-top:12px;border-top:1px solid var(--line);text-align:center;font-size:.82rem;color:var(--mute)">
  <span>Sviluppato da <strong>greatdna2</strong> · Tutti i diritti riservati.</span>
@@ -1032,7 +1051,7 @@ function getWindowBounds(nowRef){
  return {minYM,nowYM,anchorYM,endYM};
 }
 function vista(){
- if(S.auto===false)return[S.from,S.to];
+ if(admin||S.auto===false)return[S.from,S.to];
  const {anchorYM,endYM}=getWindowBounds();
  const sy=Math.floor(anchorYM/12),sm=anchorYM%12;
  const ey=Math.floor(endYM/12),em=endYM%12;
@@ -1289,7 +1308,9 @@ function renderMonteSide(daysList,planStats,listaPeriodo,vDa,vA){
  aside.replaceChildren();
  if(forced){aside.hidden=true;return;}
  const rMe=myRole();
- if(!admin&&!rMe&&!hasFullViewAccess(me)){aside.hidden=true;return;}
+ if(!admin&&!S.showMonteEmp){aside.hidden=true;const cs=$('cal-split');if(cs)cs.style.gridTemplateColumns='minmax(0,1fr)';return;}
+ if(!admin&&!rMe&&!hasFullViewAccess(me)){aside.hidden=true;const cs=$('cal-split');if(cs)cs.style.gridTemplateColumns='minmax(0,1fr)';return;}
+ const cs=$('cal-split');if(cs)cs.style.gridTemplateColumns='';
  aside.hidden=false;
  const hdr=el('h3');
  hdr.append(el('span','Monte ore & saldi'),el('span',NEGOZI[shop].nome,'ms-role'));
@@ -1426,7 +1447,7 @@ function openDayDetailPopup(dateIso){
   if(allOrd.length){
    allOrd.forEach(x=>{
     const row=el('div',null,'ddet-row');
-    const nameEl=el('span',x.n,uname(x.n)===me?'io':'');
+    const nameEl=el('span',x.n,!admin&&uname(x.n)===me?'io':'');
     const oreTxt=x.da&&x.a?(x.da+'–'+x.a+' ('+fmt(durata(x))+')'):'';
     row.append(nameEl,el('strong',oreTxt));
     secOrd.append(row);
@@ -1500,6 +1521,7 @@ function output(){
  $('mine').textContent=only?'Mostra tutti i giorni':'Solo i miei giorni';
  $('auto3').checked=S.auto!==false;plast=days;const __errs=[];const __safe=(lbl,fn)=>{try{fn()}catch(e){console.error('Err '+lbl,e);__errs.push(lbl+': '+(e&&e.message?e.message:e))}};__safe('ferieUI',ferieUI);__safe('notices',notices);__safe('weekly',weekly);__safe('oreRiepilogo',oreRiepilogo);__safe('lpForm',lpForm);__safe('form',form);__safe('sabForm',sabForm);
  $('weekvis').textContent=S.showWeek?'Nascondi turni lun–sab ai dipendenti':'Mostra turni lun–sab ai dipendenti';
+ if($('montevis'))$('montevis').textContent=S.showMonteEmp?'Nascondi monte ore ai dipendenti':'Mostra monte ore ai dipendenti';
  $('swapbtn').textContent=S.noSwap?'Riattiva cambi turni':'Blocca cambi turni';
  if($('dreqbtn'))$('dreqbtn').textContent=S.noDateReq?'Riattiva richieste date':'Blocca richieste date';
  updateDateReqUI();
@@ -1623,17 +1645,17 @@ function output(){
   byDate[d.toDateString()]={ord:true,date:new Date(d),absNames:awayListOnDate(d)};months[d.getFullYear()*12+d.getMonth()]=1
  }
  const fissi=(c,d,satOnlyMorning=false)=>{
-  righe(d,satOnlyMorning).forEach(x=>c.append(el('div',x.da+'–'+x.a+' '+x.n,uname(x.n)===me?'io':'')));
+  righe(d,satOnlyMorning).forEach(x=>c.append(el('div',x.da+'–'+x.a+' '+x.n,!admin&&uname(x.n)===me?'io':'')));
   const k=iso(d);
   (S.agg||[]).filter(x=>x.date===k).forEach(x=>{
-   c.append(el('div','+'+x.da+'–'+x.a+' '+x.n+(x.nota?' ('+x.nota+')':''),'agg-pill'+(uname(x.n)===me?' io':'')));
+   c.append(el('div','+'+x.da+'–'+x.a+' '+x.n+(x.nota?' ('+x.nota+')':''),'agg-pill'+(!admin&&uname(x.n)===me?' io':'')));
   });
  };
  extra.forEach(e=>{const d=new Date(e.k+'T12:00');months[d.getFullYear()*12+d.getMonth()]=1});
  const nowRef=getTrustedNow(),curYearNow=nowRef.getFullYear();
  const {anchorYM:homeStartYM,endYM:homeEndYM}=getWindowBounds(nowRef);
  const prevYearBuckets={};
- Object.keys(months).filter(key=>(S.auto===false||!hasFilter)||(+key>=homeStartYM&&+key<=homeEndYM)).sort((a,b)=>+a-+b).forEach(key=>{
+ Object.keys(months).filter(key=>(admin||S.auto===false||!hasFilter)||(+key>=homeStartYM&&+key<=homeEndYM)).sort((a,b)=>+a-+b).forEach(key=>{
   const y=Math.floor(key/12),m=key%12,sec=el('details',null,'month'),g=el('div',null,'mgrid');
   const mm=new Date(y,m,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
   if(!opened){const nowYM=nowRef.getFullYear()*12+nowRef.getMonth(),ks=Object.keys(months);opened=new Set([ks.find(k=>+k>=nowYM)||ks[ks.length-1]])}
@@ -1667,8 +1689,8 @@ function output(){
       const line=el('div');
       line.append(el('span',role+': ','role-tag'));
       if(!rest.length&&!sw.length&&!a.miss)line.append('—');
-      rest.forEach((n,i)=>{if(i)line.append(', ');line.append(el('span',n,uname(n)===me?'io':''));if(S.s.includes(n))line.append(' (scaff.)')});
-      sw.forEach(([o,n,cls])=>{if(a.names.includes(n))line.append(el('s',o,'old '+cls),el('div',n.toUpperCase(),'new '+cls+(uname(n)===me?' io':'')))});
+      rest.forEach((n,i)=>{if(i)line.append(', ');line.append(el('span',n,!admin&&uname(n)===me?'io':''));if(S.s.includes(n))line.append(' (scaff.)')});
+      sw.forEach(([o,n,cls])=>{if(a.names.includes(n))line.append(el('s',o,'old '+cls),el('div',n.toUpperCase(),'new '+cls+(!admin&&uname(n)===me?' io':'')))});
       if(a.miss)line.append(el('span',' '+a.miss+' da coprire','miss'));
       blk.append(line)}
      c.append(blk)
@@ -1968,7 +1990,53 @@ $('cal')?.addEventListener('click',e=>{
  openDayDetailPopup(cell.dataset.k);
 });
 
-$('print').onclick=()=>{if(!admin&&!confirm('STAMPA TURNI (AD USO SPERIMENTALE): ricorda di parlare con un responsabile per la conferma dei turni. Vuoi procedere con la stampa?'))return;openAll();window.print()};
+const clearPrintFilter=()=>{document.querySelectorAll('#cal .print-skip').forEach(x=>x.classList.remove('print-skip'))};
+addEventListener('afterprint',clearPrintFilter);
+$('printdlg-close')?.addEventListener('click',()=>$('printdlg').close());
+$('printdlg-cancel')?.addEventListener('click',()=>$('printdlg').close());
+$('printdlg')?.addEventListener('click',e=>{if(e.target===$('printdlg'))$('printdlg').close()});
+$('print').onclick=()=>{
+ const list=$('printdlg-list');
+ const months=[...document.querySelectorAll('#cal > details.month')];
+ if(!list||!months.length){
+  if(!admin&&!confirm('STAMPA TURNI (AD USO SPERIMENTALE): ricorda di parlare con un responsabile per la conferma dei turni. Vuoi procedere con la stampa?'))return;
+  openAll();window.print();return;
+ }
+ list.replaceChildren();
+ const allLbl=el('label',null,'row');
+ allLbl.style.cssText='justify-content:flex-start;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:6px';
+ const allCb=el('input');allCb.type='checkbox';allCb.id='printdlg-all';allCb.checked=true;
+ allLbl.append(allCb,el('span','Tutti i mesi visibili ('+months.length+')'));
+ list.append(allLbl);
+ const monthCbs=[];
+ months.forEach((d,idx)=>{
+  const sumTxt=(d.querySelector('summary')?.textContent||'Mese '+(idx+1)).replace(/BANCO CHIUSO.*|TURNI SCOPERTI.*/g,'').trim();
+  const lbl=el('label',null,'row');
+  lbl.style.justifyContent='flex-start';
+  const cb=el('input');cb.type='checkbox';cb.className='printdlg-mcb';cb.value=String(idx);cb.checked=true;
+  cb.onchange=()=>{allCb.checked=monthCbs.every(x=>x.checked);};
+  monthCbs.push(cb);
+  lbl.append(cb,el('span',sumTxt));
+  list.append(lbl);
+ });
+ allCb.onchange=()=>{monthCbs.forEach(x=>x.checked=allCb.checked);};
+ $('printdlg').showModal();
+};
+$('printdlg-go')?.addEventListener('click',()=>{
+ const selected=new Set([...document.querySelectorAll('#printdlg-list .printdlg-mcb:checked')].map(c=>parseInt(c.value,10)));
+ if(!selected.size)return alert('Seleziona almeno un mese da stampare.');
+ $('printdlg').close();
+ if(!admin&&!confirm('STAMPA TURNI (AD USO SPERIMENTALE): ricorda di parlare con un responsabile per la conferma dei turni. Vuoi procedere con la stampa?'))return;
+ clearPrintFilter();
+ updatePrintStamp();
+ const months=[...document.querySelectorAll('#cal > details.month')];
+ months.forEach((d,idx)=>{
+  if(selected.has(idx)){d.open=true;d.classList.remove('print-skip');}
+  else{d.classList.add('print-skip');}
+ });
+ window.print();
+ setTimeout(clearPrintFilter,500);
+});
 $('a1').onchange=()=>{$('a2').value=$('a1').value};
 $('ns-who').onchange=$('ns-mese').onchange=sabForm;
 $('aclose').onclick=()=>$('adlg').close();
@@ -2017,6 +2085,7 @@ $('lock').onclick=()=>{
 };
 $('unlock').onclick=()=>{S.lock={};save();output()};
 $('weekvis').onclick=()=>{if(!confirm($('weekvis').textContent.toUpperCase()+'?'))return;S.showWeek=!S.showWeek;save();output()};
+if($('montevis'))$('montevis').onclick=()=>{if(!confirm($('montevis').textContent.toUpperCase()+'?'))return;S.showMonteEmp=!S.showMonteEmp;save();output()};
 $('swapbtn').onclick=()=>{S.noSwap=!S.noSwap;save();output()};
 $('backup').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({stato:S,richieste:req,ferie:ferieReq},null,1)],{type:'application/json'}));a.download='turni-copia-'+shop+'-'+iso(new Date())+'.json';a.click()};
 let forced=false;
@@ -2065,14 +2134,17 @@ function renderPersonalStats(){
  const {minYM,anchorYM,endYM}=bounds;
  const endYear=Math.floor(endYM/12);
  const allSideDays=buildSideDaysList(bounds);
- const bTot=bancaOreCalcolo(me,allSideDays);
- const bBox=el('div',null,'box');
- bBox.style.marginBottom='10px';
- const bBtn=el('button','Banca ore: '+fmt(bTot.residuoBanca)+' (clicca per dettaglio giorni)','banca-link');
- bBtn.type='button';
- bBtn.onclick=()=>openBancaPopup(pName,allSideDays,true);
- bBox.append(el('strong','La mia Banca Ore'),el('div','Maturate: '+fmt(bTot.totCrediti)+' · Utilizzate: '+fmt(bTot.assorbitoDaBanca),'mute'),el('div',null,'',bBtn.parentNode).appendChild(bBtn));
- L.append(bBox);
+ const showBancaEmp=admin||!!S.showMonteEmp;
+ if(showBancaEmp){
+  const bTot=bancaOreCalcolo(me,allSideDays);
+  const bBox=el('div',null,'box');
+  bBox.style.marginBottom='10px';
+  const bBtn=el('button','Banca ore: '+fmt(bTot.residuoBanca)+' (clicca per dettaglio giorni)','banca-link');
+  bBtn.type='button';
+  bBtn.onclick=()=>openBancaPopup(pName,allSideDays,true);
+  bBox.append(el('strong','La mia Banca Ore'),el('div','Maturate: '+fmt(bTot.totCrediti)+' · Utilizzate: '+fmt(bTot.assorbitoDaBanca),'mute'),el('div',null,'',bBtn.parentNode).appendChild(bBtn));
+  L.append(bBox);
+ }
  const yearGroups={};
  const directMonths=[];
  for(let ym=minYM;ym<=endYM;ym++){
@@ -2084,11 +2156,14 @@ function renderPersonalStats(){
   const mLabel=new Date(y,m,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
   const capLabel=mLabel[0].toUpperCase()+mLabel.slice(1);
   det.open=(ym===anchorYM);
-  const mBBtn=el('button','Banca ore mese: +'+fmt(bm.totCrediti)+' / -'+fmt(bm.assorbitoDaBanca)+' (giorni)','banca-link');
-  mBBtn.type='button';
-  mBBtn.style.marginTop='6px';
-  mBBtn.onclick=()=>openBancaPopup(pName,mDays,false);
-  det.append(el('summary',capLabel+' · '+fmt(t.ord+t.extra+t.pre)),el('div','Domeniche lavorate: '+t.dom),...(admin||S.showWeek?[el('div','Ore ordinarie: '+fmt(t.ord))]:[]),el('div','Ore extra (domeniche/festivi): '+fmt(t.extra)),el('div','Ore in prestito: '+fmt(t.pre)),el('div','Giorni di assenza: '+t.ass),mBBtn);
+  det.append(el('summary',capLabel+' · '+fmt(t.ord+t.extra+t.pre)),el('div','Domeniche lavorate: '+t.dom),...(admin||S.showWeek?[el('div','Ore ordinarie: '+fmt(t.ord))]:[]),el('div','Ore extra (domeniche/festivi): '+fmt(t.extra)),el('div','Ore in prestito: '+fmt(t.pre)),el('div','Giorni di assenza: '+t.ass));
+  if(showBancaEmp){
+   const mBBtn=el('button','Banca ore mese: +'+fmt(bm.totCrediti)+' / -'+fmt(bm.assorbitoDaBanca)+' (giorni)','banca-link');
+   mBBtn.type='button';
+   mBBtn.style.marginTop='6px';
+   mBBtn.onclick=()=>openBancaPopup(pName,mDays,false);
+   det.append(mBBtn);
+  }
   if(ym<anchorYM&&y<endYear){
    yearGroups[y]=yearGroups[y]||[];
    yearGroups[y].push(det);
@@ -2583,6 +2658,9 @@ function nextSemVer(vStr){
 }
 
 const CHANGELOG=[
+ {ver:'v1.43',date:'2026-12-20 15:30',title:'Admin visualizza sempre tutti i mesi del periodo e stampa con selezione multipla dei mesi'},
+ {ver:'v1.42',date:'2026-12-20 15:20',title:'Banca ore nel menu laterale nascosta di default ai dipendenti (legata a showMonteEmp) e fix stampa pagina bianca'},
+ {ver:'v1.41',date:'2026-12-20 15:04',title:'Monte ore nascosto di default ai dipendenti con pulsante admin, nome admin neutro in stampa, scelta mese in stampa e sync versione nel menu laterale'},
  {ver:'v1.40',date:'2026-12-20 14:25',title:'Sblocco mensile dal giorno 20, visibilità sab/dom/festivi ai dipendenti, fix login/autofill e mostra password Safari/Chrome'},
  {ver:'v1.39',date:'2026-12-15 14:38',title:'Riquadro laterale monte ore e finestre di dettaglio dal calendario e dal saldo ore'},
  {ver:'v1.38',date:'2026-12-15 10:55',title:'Grafica del test: temi verde/blu per punto vendita, card e mesi a fisarmonica, intestazione e pulsanti'},
@@ -2625,6 +2703,16 @@ function openChangelog(){
  });
  if($('cdlg')&&!$('cdlg').open)$('cdlg').showModal();
 }
+(function syncAppVersionUI(){
+ const latest=CHANGELOG[0];
+ const btn=$('app-ver-btn');
+ if(btn&&latest){
+  const vNum=latest.ver.replace(/^v/,'');
+  const dParts=latest.date.match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}:\d{2}))?/);
+  const dFmt=dParts?(dParts[3]+'/'+dParts[2]+'/'+dParts[1]+(dParts[4]?' '+dParts[4]:'')):latest.date;
+  btn.textContent='Versione '+vNum+' ('+dFmt+') · Uso sperimentale · Storico modifiche';
+ }
+})();
 $('app-ver-btn')?.addEventListener('click',openChangelog);
 $('cclose')?.addEventListener('click',()=>$('cdlg').close());
 
@@ -2886,7 +2974,7 @@ function weekly(){
  const L=$('week'),w=settimana(),tot={};L.replaceChildren();
  GG.forEach((nome,i)=>{
   const box=el('div',null,'box');box.append(el('strong',nome));
-  (w[i+1]||[]).forEach(x=>{tot[x.n]=(tot[x.n]||0)+durata(x);box.append(el('div',x.da+'–'+x.a+' '+x.n,uname(x.n)===me?'io':''))});
+  (w[i+1]||[]).forEach(x=>{tot[x.n]=(tot[x.n]||0)+durata(x);box.append(el('div',x.da+'–'+x.a+' '+x.n,!admin&&uname(x.n)===me?'io':''))});
   if(i===5)box.append(el('div','14:30–21:00 a rotazione (vedi calendario)','mute'));
   if(admin){const b=el('button','Modifica');b.onclick=()=>editWeek(i+1);box.append(b)}
   L.append(box)
